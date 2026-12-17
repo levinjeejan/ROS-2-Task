@@ -1,0 +1,2764 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Space Inspector – Build a Robot That Checks Spaceships</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+  :root {
+    --bg-canvas: #D8DADF;
+    --bg-card: #EAEBEC;
+    --bg-inset: #E4E5E7;
+    --ink: #262626;
+    --ink-muted: #5A5D62;
+    --border: #C8CACD;
+    --border-strong: #9EA3A8;
+    --orange: #F2541B;
+    --orange-ink: #C93B08;
+    --silver: #9EA3A8;
+    --lime: #A4C639;
+    --lime-ink: #4D6310;
+    --code-bg: #222426;
+    --code-fg: #E6E8EB;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-canvas);
+    color: var(--ink);
+    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 13.5px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono, code, pre {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .num { font-variant-numeric: tabular-nums; text-align: right; }
+  .fw6 { font-weight: 600; }
+
+  .sheet-doc {
+    width: 100%;
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 16px 0 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-x: clip;
+  }
+
+  body.standalone-sheet .sheet-doc {
+    padding: 18px 14px 32px;
+  }
+
+  .card {
+    position: relative;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    min-width: 0;
+    scroll-margin-top: 78px;
+    box-shadow: 0 12px 32px rgba(38, 38, 38, 0.06);
+  }
+
+  .pdf-export-page {
+    width: 794px;
+    height: 1123px;
+    background: #EAEBEC;
+    color: #262626;
+    padding: 36px 42px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-sizing: border-box;
+    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .pdf-export-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #C8CACD;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    color: #5A5D62;
+  }
+  .pdf-export-head strong { color: #262626; font-weight: 700; }
+  .pdf-export-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .pdf-export-page .card {
+    background: #F4F5F6;
+    box-shadow: none;
+    padding: 12px 15px;
+    border-radius: 10px;
+  }
+  .pdf-export-page .blueprint-header {
+    background-color: #EFF0F2;
+  }
+  .pdf-export-page code {
+    border: none;
+    border-radius: 0;
+    padding: 0 1px;
+    background: transparent;
+    font-weight: 600;
+    color: #1F2124;
+  }
+  .pdf-export-page .code-shell pre code {
+    background: transparent;
+    font-weight: 400;
+    color: var(--code-fg);
+    padding: 0;
+  }
+  .pdf-export-page .callout-question > div {
+    min-width: 0;
+    flex: 1;
+  }
+  .pdf-export-page .code-shell pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 9.2px;
+    line-height: 1.32;
+    padding: 8px 11px;
+  }
+  .pdf-export-page .data-table {
+    font-size: 11px;
+  }
+  .pdf-export-page .data-table th,
+  .pdf-export-page .data-table td {
+    padding: 5.5px 7px;
+  }
+  .pdf-export-page .data-table td.mono {
+    font-size: 9.8px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .pdf-export-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid #C8CACD;
+    padding-top: 8px;
+    margin-top: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    color: #5A5D62;
+  }
+  .pdf-export-foot .page-num { color: #262626; font-weight: 600; }
+
+  .header-card,
+  .checklist-card,
+  .mindmap-card,
+  .concept-card,
+  .expected-card,
+  .deliverables-card,
+  .rubric-card,
+  .resources-card,
+  .instructor-card,
+  .code-group {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .screw {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #D7D9DC 0%, #9EA3A8 70%, #7C8187 100%);
+    border: 0.5px solid #8A8F95;
+    pointer-events: none;
+  }
+  .screw.tl { top: 8px; left: 8px; }
+  .screw.tr { top: 8px; right: 8px; }
+  .screw.bl { bottom: 8px; left: 8px; }
+  .screw.br { bottom: 8px; right: 8px; }
+
+  .blueprint-header {
+    background-color: #ECEDEF;
+    background-image:
+      linear-gradient(to right, rgba(158, 163, 168, 0.16) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(158, 163, 168, 0.16) 1px, transparent 1px);
+    background-size: 18px 18px;
+    border-top: 3px solid var(--orange);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 14px;
+  }
+
+  .header-copy { flex: 1; min-width: 0; }
+
+  .kicker-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    margin: 0 0 6px;
+    font-family: 'Sora', sans-serif;
+    font-size: 22.5px;
+    line-height: 1.15;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    line-height: 1.25;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  h3 {
+    margin: 0 0 5px;
+    font-family: 'Sora', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .subtitle {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 13px;
+    max-width: 56ch;
+  }
+
+  .header-svg-wrap {
+    flex-shrink: 0;
+    max-width: 100%;
+    background: rgba(241, 242, 244, 0.85);
+    border-radius: 8px;
+  }
+  .header-svg-wrap svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .prop-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    font-size: 12.5px;
+  }
+  .prop-table th, .prop-table td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .prop-table tr:last-child th, .prop-table tr:last-child td { border-bottom: none; }
+  .prop-table th {
+    width: 155px;
+    color: var(--ink-muted);
+    font-weight: 500;
+    background: var(--bg-inset);
+    border-right: 1px solid var(--border);
+  }
+
+  .prop-priority {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #F6DFD6;
+    color: var(--orange-ink);
+    border: 1px solid #E4A893;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .tag-pill {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 500;
+    margin-right: 4px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 11px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .node-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--orange);
+    flex-shrink: 0;
+  }
+  .node-dot.lime { background: var(--lime); border: 1px solid var(--lime-ink); }
+
+  .part-num {
+    font-size: 11px;
+    font-weight: 600;
+    color: #EAEBEC;
+    background: var(--ink);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  .checklist-counter {
+    margin-left: auto;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--lime-ink);
+    background: #EDF3DB;
+    border: 1px solid #C2D685;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .checklist-list { display: flex; flex-direction: column; gap: 6px; }
+  .chk-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    cursor: pointer;
+    transition: border-color 140ms ease, background 140ms ease;
+  }
+  .chk-row:hover { border-color: var(--border-strong); background: #E9EAEC; }
+  .chk-row input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+  .chk-box {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border-strong);
+    background: #EAEBEC;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .chk-row input:checked + .chk-box {
+    background: var(--orange);
+    border-color: var(--orange-ink);
+  }
+  .chk-row input:checked + .chk-box::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 5px;
+    height: 9px;
+    border: solid #F1F2F4;
+    border-width: 0 2px 2px 0;
+    transform: rotate(42deg);
+  }
+  .chk-row input:checked ~ .chk-text {
+    text-decoration: line-through;
+    color: var(--ink-muted);
+  }
+  .chk-text { flex: 1; font-size: 12.8px; }
+  .chk-ref {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  p { margin: 0 0 9px; }
+  p:last-child { margin-bottom: 0; }
+  .lead { font-size: 13.5px; color: var(--ink); }
+
+  code {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    padding: 0 4px;
+    border-radius: 4px;
+    font-size: 11.8px;
+    color: #1F2124;
+  }
+
+  .build-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .build-strip-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .build-pill {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .concept-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 10px 0 12px;
+  }
+  .concept-item {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .concept-item p { margin: 0; font-size: 12.5px; color: var(--ink-muted); }
+
+  .svg-figure {
+    margin: 10px 0;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .svg-figure svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 8px;
+  }
+  .svg-figure figcaption {
+    margin-top: 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+  }
+
+  .code-shell {
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1px solid #3A3D42;
+    background: var(--code-bg);
+    margin: 8px 0 10px;
+  }
+  .code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #2C2F33;
+    border-bottom: 1px solid #3C4046;
+    padding: 5px 10px;
+  }
+  .code-dots { display: inline-flex; gap: 5px; }
+  .code-dots i {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #5C6168;
+  }
+  .code-dots i:first-child { background: var(--orange); }
+  .code-lang {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: #B4B8BE;
+  }
+  .code-shell pre {
+    margin: 0;
+    padding: 10px 13px;
+    overflow-x: auto;
+    color: var(--code-fg);
+    font-size: 11px;
+    line-height: 1.45;
+    tab-size: 4;
+  }
+  .code-shell pre code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+  .kw { color: #FF8254; font-weight: 600; }
+
+  .verify-tag {
+    display: inline-block;
+    background: var(--orange);
+    color: #F4F5F6;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 0 5px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    vertical-align: middle;
+  }
+  .given-badge {
+    display: inline-block;
+    background: #DFE1E4;
+    border: 1px solid #B6BAC0;
+    color: #262626;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 0 5px;
+    border-radius: 3px;
+  }
+  .turn-badge {
+    display: inline-block;
+    background: #F6DFD6;
+    border: 1px solid #E4A893;
+    color: var(--orange-ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 0 5px;
+    border-radius: 3px;
+  }
+
+  .split-two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 8px 0;
+    align-items: stretch;
+  }
+  .split-two.align-top { align-items: start; }
+
+  .callout-info {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    margin: 8px 0;
+  }
+  .callout-question {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #F6ECE8;
+    border: 1px solid #E4A893;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 10px 0 2px;
+    font-size: 12.5px;
+  }
+  .q-icon { font-size: 17px; line-height: 1.2; flex-shrink: 0; }
+
+  .capture-slot {
+    border: 1.5px dashed var(--border-strong);
+    background: var(--bg-inset);
+    border-radius: 8px;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 5px;
+    min-height: 148px;
+    color: var(--ink-muted);
+    font-size: 12px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .capture-slot strong { color: var(--ink); font-size: 12.5px; }
+  .cam-glyph { font-size: 20px; }
+
+  .tips-list, .deliv-list, .res-list, .adv-list, .notes-list {
+    margin: 6px 0 8px;
+    padding-left: 18px;
+  }
+  .tips-list li, .deliv-list li, .res-list li, .adv-list li, .notes-list li {
+    margin-bottom: 5px;
+    font-size: 12.8px;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 8px 0 4px;
+    font-size: 12.2px;
+  }
+  .data-table th, .data-table td {
+    padding: 7px 9px;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .data-table th:last-child, .data-table td:last-child { border-right: none; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table thead th {
+    background: #DFE1E4;
+    font-family: 'Sora', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .total-row td { background: #DFE1E4; }
+  .winner-row td { background: #EDF3DB; font-weight: 600; }
+
+  .expected-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+  .scoreboard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .score-tile {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .score-val {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--orange-ink);
+    margin-bottom: 3px;
+  }
+  .score-lbl { font-size: 11.8px; color: var(--ink-muted); }
+
+  .success-box {
+    background: #EDF3DB;
+    border: 1px solid #B5CA74;
+    border-radius: 8px;
+    padding: 11px 14px;
+  }
+  .done-copy { margin: 0; font-size: 12.8px; color: #262626; }
+
+  .res-list a {
+    color: var(--orange-ink);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(201, 59, 8, 0.35);
+  }
+  .res-list a:hover { border-bottom-color: var(--orange-ink); }
+  .res-desc { color: var(--ink-muted); }
+
+  .micro-note { font-size: 11.5px; color: var(--ink-muted); margin-top: 4px; }
+
+  .instructor-card {
+    background: #E8E9EC;
+    border-style: dashed;
+  }
+
+  .day-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #262626;
+    color: #EAEBEC;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-family: 'Sora', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .day-banner .day-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: #A4C639;
+  }
+
+  .time-budget {
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    margin: 8px 0;
+  }
+  .palette-card {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 11.5px;
+  }
+  .swatch-row {
+    display: flex;
+    gap: 4px;
+    margin: 6px 0;
+  }
+  .swatch-chip {
+    height: 16px;
+    flex: 1;
+    border-radius: 3px;
+    border: 1px solid rgba(38,38,38,0.18);
+  }
+
+  .cutline-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .cutline-must {
+    background: #EDF3DB;
+    border: 1px solid #B5CA74;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .cutline-stretch {
+    background: var(--bg-inset);
+    border: 1px dashed var(--border-strong);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .ticket-box {
+    background: #F4F5F6;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin: 8px 0;
+    font-size: 12px;
+  }
+  .ticket-box .ticket-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--orange-ink);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 3px;
+    display: block;
+  }
+  .ruthless-box {
+    background: #F6DFD6;
+    border: 1px solid #E4A893;
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin: 8px 0;
+    font-size: 12px;
+  }
+
+  @media (max-width: 720px) {
+    .palette-grid, .cutline-grid { grid-template-columns: 1fr; }
+  }
+
+  .standalone-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(228, 229, 231, 0.95);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(6px);
+  }
+  .standalone-bar-inner {
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .standalone-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Sora', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .standalone-print-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--ink);
+    color: #F1F2F4;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .standalone-print-btn:hover { background: #383A3E; }
+
+  .screen-footer {
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-muted);
+    padding: 8px 0 22px;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 13mm 12mm 16mm 12mm;
+    @top-left {
+      content: "SPACE INSPECTOR – PYTHON ROBOTICS + AI PROJECT";
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7.5pt;
+      color: #6B7076;
+    }
+    @top-right {
+      content: "PYTHON 3.10+ · FASTAPI · OPENCV · YOLO · AI STUDIO";
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7.5pt;
+      color: #6B7076;
+    }
+    @bottom-center {
+      content: "Space Inspector · page " counter(page);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5pt;
+      color: #4A4D52;
+    }
+  }
+
+  @media print {
+    html, body {
+      background: #FFFFFF !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .no-print, .screen-footer {
+      display: none !important;
+    }
+    .sheet-doc {
+      max-width: none;
+      padding: 0;
+      gap: 11px;
+    }
+    .card {
+      background: #F7F8F9 !important;
+      border: 1px solid #C8CACD !important;
+      box-shadow: none !important;
+      padding: 13px 15px;
+    }
+    .blueprint-header {
+      background-color: #F2F3F5 !important;
+    }
+    .code-shell pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 9.2px;
+      line-height: 1.32;
+      padding: 8px 11px;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .header-top { flex-direction: column; align-items: flex-start; }
+    .concept-grid, .split-two, .build-strip, .build-strip-4, .scoreboard-grid { grid-template-columns: 1fr; }
+    .prop-table th { width: 115px; }
+    .data-table { display: block; overflow-x: auto; }
+  }
+</style>
+</head>
+<body class="standalone-sheet">
+  <div class="standalone-bar no-print">
+    <div class="standalone-bar-inner">
+      <span class="standalone-brand">
+        <span class="node-dot" aria-hidden="true"></span>
+        Space Inspector – Student Project Sheet (A4 Print-Ready)
+      </span>
+      <button type="button" class="standalone-print-btn" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+  </div>
+  
+<article class="sheet-doc">
+  <!-- COVER + PROBLEM STATEMENT + THE BIG PICTURE -->
+  <section id="si-overview" class="card header-card blueprint-header">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <span class="screw bl" aria-hidden="true"></span>
+    <span class="screw br" aria-hidden="true"></span>
+
+    <div class="header-top">
+      <div class="header-copy">
+        <div class="kicker-line">
+          <span class="node-dot" aria-hidden="true"></span>
+          <span>PYTHON + AI + ROBOTICS PORTFOLIO · ZERO ROS REQUIRED TODAY</span>
+        </div>
+        <h1>Space Inspector – Build a Robot That Checks Spaceships</h1>
+        <p class="subtitle">
+          Fly a simulated free-flying inspector robot around a satellite, inspect panels with 3 camera eyes, score damage with AI, and ship a live web dashboard.
+        </p>
+      </div>
+      <div class="header-svg-wrap">
+        <svg viewBox="0 0 210 104" width="210" height="104" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minimalist line-art free-flying space inspector robot scanning a satellite solar panel">
+  <rect x="1" y="1" width="208" height="102" rx="8" fill="#F4F5F6" stroke="#C8CACD"/>
+  <!-- Satellite solar array on right -->
+  <rect x="122" y="18" width="70" height="58" rx="3" fill="#E4E5E7" stroke="#262626" stroke-width="1.4"/>
+  <line x1="122" y1="37" x2="192" y2="37" stroke="#9EA3A8" stroke-width="1"/>
+  <line x1="122" y1="56" x2="192" y2="56" stroke="#9EA3A8" stroke-width="1"/>
+  <line x1="145" y1="18" x2="145" y2="76" stroke="#9EA3A8" stroke-width="1"/>
+  <line x1="169" y1="18" x2="169" y2="76" stroke="#9EA3A8" stroke-width="1"/>
+  <!-- Crack + hot spot marker on panel -->
+  <polyline points="154,42 160,48 157,53" fill="none" stroke="#F2541B" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="158" cy="47" r="7" fill="#F2541B" fill-opacity="0.16" stroke="#F2541B" stroke-dasharray="2 2"/>
+
+  <!-- Scan cone from free-flying cube robot -->
+  <polygon points="62,48 148,30 148,66" fill="#F2541B" fill-opacity="0.12" stroke="#F2541B" stroke-width="1" stroke-dasharray="3 3"/>
+
+  <!-- Free-flying Astrobee-style cube robot -->
+  <rect x="26" y="30" width="36" height="36" rx="7" fill="#262626" stroke="#111" stroke-width="1.2"/>
+  <rect x="33" y="37" width="16" height="12" rx="3" fill="#3B3F45" stroke="#9EA3A8" stroke-width="1"/>
+  <circle cx="41" cy="43" r="3" fill="#A4C639"/>
+  <!-- Thruster puffs -->
+  <line x1="16" y1="42" x2="23" y2="42" stroke="#9EA3A8" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="14" y1="52" x2="23" y2="52" stroke="#9EA3A8" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Small orange status LED -->
+  <circle cx="56" cy="36" r="3.2" fill="#F2541B"/>
+  <circle cx="56" cy="36" r="5.5" fill="none" stroke="#F2541B" stroke-opacity="0.45"/>
+
+  <text x="105" y="93" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="600" fill="#5A5D62">ASTROBEE-STYLE INSPECTOR · 3 CAMERAS</text>
+</svg>
+      </div>
+    </div>
+
+    <table class="prop-table" aria-label="Project properties">
+      <tbody><tr><th>Priority</th><td><span class="prop-priority">High (Portfolio Flagship)</span></td></tr><tr><th>Field</th><td><span class="tag-pill">Python</span> <span class="tag-pill">AI/ML</span> <span class="tag-pill">Computer Vision</span> <span class="tag-pill">Robotics</span> <span class="tag-pill">Web</span></td></tr><tr><th>Estimated time</th><td>2 days, AI-assisted</td></tr><tr><th>Difficulty</th><td>Advanced, made friendly</td></tr></tbody>
+    </table>
+  </section>
+
+  <!-- PROBLEM STATEMENT & WHY THIS PROJECT -->
+  <section class="card concept-card">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot lime" aria-hidden="true"></span>
+      <h2>Problem Statement &amp; Why This Project</h2>
+    </div>
+    <p class="lead">
+      Checking spacecraft and satellites for damage usually means risky, expensive spacewalks. A small robot can do the first check: fly around, look with three kinds of eyes (colour, heat, depth), find problems, and tell astronauts what is wrong and how bad it is.
+    </p>
+    <p>
+      I chose this because it joins Python, AI, sensors, dashboards, and robotics in one story that hiring managers and competition judges understand in 30 seconds.
+    </p>
+    <div class="build-strip">
+      <div class="build-pill"><strong>🛰️ Real Problem:</strong> Cuts risky astronaut spacewalks by scanning panels first.</div>
+      <div class="build-pill"><strong>🧱 Full Stack:</strong> Python sensors, OpenCV + YOLO + Gemini AI, FastAPI, and React UI.</div>
+      <div class="build-pill"><strong>🎬 Easy to Demo:</strong> Anyone opens your public URL and watches live or auto-replay!</div>
+    </div>
+  </section>
+
+  <!-- THE BIG PICTURE -->
+  <section class="card mindmap-card">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot" aria-hidden="true"></span>
+      <h2>The Big Picture: One Robot, Six Jobs, Clean Future Upgrade</h2>
+    </div>
+    <p class="lead">Every piece snaps onto a simple message bus, so you can swap fake sensors for real ESP32 hardware or ROS 2 later without rewriting your app.</p>
+    <figure class="svg-figure">
+      <svg viewBox="0 0 700 315" width="700" height="315" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mind map with Space Inspector at the center, 6 core branches, and Real Hardware plus ROS 2 later side branches">
+  <rect x="0" y="0" width="700" height="315" rx="8" fill="#E4E5E7" stroke="#C8CACD"/>
+  <rect x="598" y="10" width="88" height="20" rx="4" fill="#EAEBEC" stroke="#C8CACD"/>
+  <text x="642" y="23" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600" fill="#5A5D62">Illustration</text>
+
+  <!-- Main connectors -->
+  <line x1="275" y1="128" x2="178" y2="74" stroke="#F2541B" stroke-width="2"/>
+  <line x1="350" y1="115" x2="350" y2="86" stroke="#4D6310" stroke-width="2"/>
+  <line x1="425" y1="128" x2="522" y2="74" stroke="#F2541B" stroke-width="2"/>
+  <line x1="275" y1="168" x2="178" y2="216" stroke="#5A5D62" stroke-width="2"/>
+  <line x1="350" y1="178" x2="350" y2="206" stroke="#F2541B" stroke-width="2"/>
+  <line x1="425" y1="168" x2="522" y2="216" stroke="#5A5D62" stroke-width="2"/>
+
+  <!-- Side dashed branches (Real Hardware / ROS 2 Later) -->
+  <line x1="115" y1="100" x2="115" y2="246" stroke="#5A5D62" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <line x1="585" y1="100" x2="585" y2="246" stroke="#4D6310" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <line x1="215" y1="274" x2="265" y2="178" stroke="#5A5D62" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <line x1="485" y1="274" x2="435" y2="178" stroke="#4D6310" stroke-width="1.3" stroke-dasharray="4 3"/>
+
+  <!-- Center hub -->
+  <rect x="260" y="116" width="180" height="62" rx="10" fill="#262626" stroke="#F2541B" stroke-width="2"/>
+  <circle cx="276" cy="130" r="4" fill="#F2541B"/>
+  <text x="350" y="141" text-anchor="middle" font-family="Sora, sans-serif" font-size="14" font-weight="800" fill="#EAEBEC">Space Inspector</text>
+  <text x="350" y="159" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#A4C639">Python · AI · Web · Zero ROS Today</text>
+
+  <!-- 1. Sense -->
+  <rect x="22" y="34" width="194" height="66" rx="8" fill="#F4F5F6" stroke="#9EA3A8"/>
+  <text x="34" y="54" font-family="Sora, sans-serif" font-size="11.5" font-weight="700" fill="#262626">👀 Sense (9 Sensors)</text>
+  <text x="34" y="70" font-family="Inter Tight, sans-serif" font-size="10" fill="#5A5D62">RGB + Thermal + Depth eyes</text>
+  <text x="34" y="85" font-family="JetBrains Mono, monospace" font-size="9" fill="#C93B08">IMU, Battery, Range, Rad, Comms</text>
+
+  <!-- 2. Think -->
+  <rect x="245" y="20" width="210" height="66" rx="8" fill="#F4F5F6" stroke="#9EA3A8"/>
+  <text x="258" y="40" font-family="Sora, sans-serif" font-size="11.5" font-weight="700" fill="#262626">🧠 Think (AI Eyes)</text>
+  <text x="258" y="56" font-family="Inter Tight, sans-serif" font-size="10" fill="#5A5D62">OpenCV rules + Colab YOLO</text>
+  <text x="258" y="71" font-family="JetBrains Mono, monospace" font-size="9" fill="#4D6310">Gemini second opinion + score</text>
+
+  <!-- 3. Fly -->
+  <rect x="484" y="34" width="194" height="66" rx="8" fill="#F4F5F6" stroke="#9EA3A8"/>
+  <text x="496" y="54" font-family="Sora, sans-serif" font-size="11.5" font-weight="700" fill="#262626">🛰️ Fly (Waypoints)</text>
+  <text x="496" y="70" font-family="Inter Tight, sans-serif" font-size="10" fill="#5A5D62">Undock → Inspect → Return</text>
+  <text x="496" y="85" font-family="JetBrains Mono, monospace" font-size="9" fill="#C93B08">State machine + Replay log</text>
+
+  <!-- 4. Watch -->
+  <rect x="22" y="182" width="194" height="62" rx="8" fill="#F4F5F6" stroke="#9EA3A8"/>
+  <text x="34" y="202" font-family="Sora, sans-serif" font-size="11.5" font-weight="700" fill="#262626">🖥️ Watch (Public Link)</text>
+  <text x="34" y="218" font-family="Inter Tight, sans-serif" font-size="10" fill="#5A5D62">Anyone sees live map &amp; cameras</text>
+  <text x="34" y="233" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5D62">Auto Replay Mode if offline</text>
+
+  <!-- 5. Override -->
+  <rect x="250" y="204" width="200" height="58" rx="8" fill="#F6DFD6" stroke="#E4A893"/>
+  <text x="262" y="223" font-family="Sora, sans-serif" font-size="11.5" font-weight="700" fill="#262626">🔐 Override (Admin)</text>
+  <text x="262" y="238" font-family="Inter Tight, sans-serif" font-size="10" fill="#5A5D62">Env passcode unlocks E-Stop</text>
+  <text x="262" y="252" font-family="JetBrains Mono, monospace" font-size="9" fill="#C93B08">Manual control + Audit log</text>
+
+  <!-- 6. Report -->
+  <rect x="484" y="182" width="194" height="62" rx="8" fill="#F4F5F6" stroke="#9EA3A8"/>
+  <text x="496" y="202" font-family="Sora, sans-serif" font-size="11.5" font-weight="700" fill="#262626">📊 Report (Admin PDF)</text>
+  <text x="496" y="218" font-family="Inter Tight, sans-serif" font-size="10" fill="#5A5D62">4 graphs + severity ranking</text>
+  <text x="496" y="233" font-family="JetBrains Mono, monospace" font-size="9" fill="#4D6310">AI-written astronaut summary</text>
+
+  <!-- Side future boxes -->
+  <rect x="78" y="262" width="196" height="40" rx="7" fill="#EAEBEC" stroke="#9EA3A8"/>
+  <text x="176" y="279" text-anchor="middle" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#262626">🔌 Real Hardware Later</text>
+  <text x="176" y="294" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#5A5D62">Swap SimSource → ESP32 pod</text>
+
+  <rect x="426" y="262" width="196" height="40" rx="7" fill="#EDF3DB" stroke="#B5CA74"/>
+  <text x="524" y="279" text-anchor="middle" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#262626">🌉 ROS 2 Later (Next Class)</text>
+  <text x="524" y="294" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#4D6310">Humble · Fortress / Isaac Sim</text>
+</svg>
+      <figcaption>Figure 1 · Space Inspector mind map: Sense, Think, Fly, Watch, Override, Report, plus Hardware &amp; ROS 2 later.</figcaption>
+    </figure>
+    <figure class="svg-figure">
+      <svg viewBox="0 0 700 108" width="700" height="108" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="7-stage data-path flowchart from SensorSource through Bus, Vision, Brain, FastAPI, Dashboard, to Report">
+  <rect x="0" y="0" width="700" height="108" rx="8" fill="#E4E5E7" stroke="#C8CACD"/>
+  <text x="16" y="22" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#262626">Data Pipeline (Everything Talks Through the Bus)</text>
+  <rect x="598" y="8" width="88" height="18" rx="4" fill="#EAEBEC" stroke="#C8CACD"/>
+  <text x="642" y="20" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#5A5D62">Illustration</text>
+  
+        <rect x="16" y="38" width="88" height="48" rx="7" fill="#262626" stroke="#9EA3A8"/>
+        <text x="60" y="58" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#EAEBEC">1. SensorSource</text>
+        <text x="60" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#A4C639">Sim or ESP32</text>
+        <line x1="104" y1="62" x2="112" y2="62" stroke="#F2541B" stroke-width="2"/>
+      
+        <rect x="112" y="38" width="88" height="48" rx="7" fill="#F4F5F6" stroke="#9EA3A8"/>
+        <text x="156" y="58" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#262626">2. Bus</text>
+        <text x="156" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#5A5D62">13 topics</text>
+        <line x1="200" y1="62" x2="208" y2="62" stroke="#F2541B" stroke-width="2"/>
+      
+        <rect x="208" y="38" width="88" height="48" rx="7" fill="#F4F5F6" stroke="#9EA3A8"/>
+        <text x="252" y="58" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#262626">3. Vision</text>
+        <text x="252" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#5A5D62">CV + YOLO + AI</text>
+        <line x1="296" y1="62" x2="304" y2="62" stroke="#F2541B" stroke-width="2"/>
+      
+        <rect x="304" y="38" width="88" height="48" rx="7" fill="#F6DFD6" stroke="#9EA3A8"/>
+        <text x="348" y="58" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#262626">4. Brain</text>
+        <text x="348" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#C93B08">state machine</text>
+        <line x1="392" y1="62" x2="400" y2="62" stroke="#F2541B" stroke-width="2"/>
+      
+        <rect x="400" y="38" width="88" height="48" rx="7" fill="#F4F5F6" stroke="#9EA3A8"/>
+        <text x="444" y="58" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#262626">5. FastAPI</text>
+        <text x="444" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#5A5D62">SSE + REST</text>
+        <line x1="488" y1="62" x2="496" y2="62" stroke="#F2541B" stroke-width="2"/>
+      
+        <rect x="496" y="38" width="88" height="48" rx="7" fill="#F4F5F6" stroke="#9EA3A8"/>
+        <text x="540" y="58" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#262626">6. Dashboard</text>
+        <text x="540" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#5A5D62">Live / Replay</text>
+        <line x1="584" y1="62" x2="592" y2="62" stroke="#F2541B" stroke-width="2"/>
+      
+        <rect x="592" y="38" width="88" height="48" rx="7" fill="#EDF3DB" stroke="#9EA3A8"/>
+        <text x="636" y="58" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#262626">7. Report</text>
+        <text x="636" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#4D6310">4 graphs + AI</text>
+        
+      
+  <text x="350" y="100" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#5A5D62">Rule: Steps 2–7 NEVER care if step 1 is SimSource (fake) or HardwareSource (real ESP32)!</text>
+</svg>
+      <figcaption>Figure 2 · Full data pipeline from SensorSource (fake or ESP32) all the way to the 4-graph Report.</figcaption>
+    </figure>
+    <div class="callout-info">
+      <strong>Kid-friendly dictionary (save these!):</strong>
+      <strong>Topic</strong> = a radio channel. <strong>Bus</strong> = a school bus carrying messages. <strong>Sensor</strong> = a robot's sense. <strong>Thermal camera</strong> = sees heat like a snake. <strong>Depth camera</strong> = measures distance like a bat. <strong>API</strong> = a restaurant waiter carrying orders. <strong>AI model</strong> = a fast learner who studied many pictures.
+    </div>
+  </section>
+
+  <!-- HOW WE WORK (HERO PAGE) -->
+  <section id="si-how-we-work" class="card mindmap-card">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot" aria-hidden="true"></span>
+      <span class="part-num mono">WORKFLOW</span>
+      <h2>How We Work: Engineer → Project Manager → Builder</h2>
+    </div>
+    <p class="lead">You are never just clicking buttons—you run the team like a real robotics lead.</p>
+    <figure class="svg-figure">
+      <svg viewBox="0 0 700 226" width="700" height="226" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three-person AI teamwork loop between Engineer, Claude Project Manager, and Google AI Studio Builder">
+  <rect x="0" y="0" width="700" height="226" rx="8" fill="#E4E5E7" stroke="#C8CACD"/>
+  <text x="16" y="22" font-family="Sora, sans-serif" font-size="11.5" font-weight="700" fill="#262626">How We Work: The 3-Role Team Loop</text>
+  <rect x="598" y="8" width="88" height="18" rx="4" fill="#EAEBEC" stroke="#C8CACD"/>
+  <text x="642" y="20" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#5A5D62">Illustration</text>
+
+  <!-- 1. YOU = ENGINEER -->
+  <rect x="20" y="42" width="188" height="114" rx="9" fill="#262626" stroke="#F2541B" stroke-width="1.8"/>
+  <text x="114" y="64" text-anchor="middle" font-family="Sora, sans-serif" font-size="12" font-weight="800" fill="#EAEBEC">1. YOU = ENGINEER</text>
+  <text x="114" y="83" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10" fill="#C8CACD">• Decide what to build</text>
+  <text x="114" y="99" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10" fill="#C8CACD">• Carry tickets as messenger</text>
+  <text x="114" y="115" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10" fill="#A4C639">• Run tests &amp; read errors</text>
+  <text x="114" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#F2541B">Boss of the project!</text>
+
+  <!-- 2. CLAUDE = PROJECT MANAGER -->
+  <rect x="256" y="42" width="188" height="114" rx="9" fill="#F4F5F6" stroke="#262626" stroke-width="1.4"/>
+  <text x="350" y="64" text-anchor="middle" font-family="Sora, sans-serif" font-size="11.5" font-weight="800" fill="#262626">2. CLAUDE = PM</text>
+  <text x="350" y="83" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10" fill="#4A4D52">• Reads Master Prompt once</text>
+  <text x="350" y="99" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10" fill="#4A4D52">• Splits work into tiny tickets</text>
+  <text x="350" y="115" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10" fill="#C93B08">• Reviews bugs RUTHLESSLY</text>
+  <text x="350" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#5A5D62">Writes: PROJECT_STATE.md</text>
+
+  <!-- 3. AI STUDIO = BUILDER -->
+  <rect x="492" y="42" width="188" height="114" rx="9" fill="#EDF3DB" stroke="#4D6310" stroke-width="1.4"/>
+  <text x="586" y="64" text-anchor="middle" font-family="Sora, sans-serif" font-size="11.5" font-weight="800" fill="#262626">3. AI STUDIO = BUILDER</text>
+  <text x="586" y="83" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10" fill="#262626">• Gets 1 small ticket at a time</text>
+  <text x="586" y="99" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10" fill="#262626">• Writes React/UI + code</text>
+  <text x="586" y="115" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10" fill="#4D6310">• Ships live Cloud Run link</text>
+  <text x="586" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#4D6310">Cannot talk to Claude directly</text>
+
+  <!-- Forward arrows top -->
+  <line x1="208" y1="78" x2="254" y2="78" stroke="#F2541B" stroke-width="2"/>
+  <polygon points="256,78 248,74 248,82" fill="#F2541B"/>
+  <text x="232" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700" fill="#C93B08">prompt</text>
+
+  <line x1="444" y1="78" x2="490" y2="78" stroke="#F2541B" stroke-width="2"/>
+  <polygon points="492,78 484,74 484,82" fill="#F2541B"/>
+  <text x="468" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700" fill="#C93B08">ticket</text>
+
+  <!-- Return test loop at bottom -->
+  <path d="M586,156 L586,182 L114,182 L114,158" fill="none" stroke="#262626" stroke-width="1.8"/>
+  <polygon points="114,156 110,164 118,164" fill="#262626"/>
+  <rect x="200" y="170" width="300" height="22" rx="5" fill="#F4F5F6" stroke="#9EA3A8"/>
+  <text x="350" y="184" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#262626">You test code → paste output/bugs back to Claude → Review!</text>
+
+  <text x="350" y="212" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9.5" fill="#5A5D62">Tip: Paste PROJECT_STATE.md when starting a fresh AI chat so the new PM picks up cleanly.</text>
+</svg>
+      <figcaption>Figure 3 · You lead; Claude plans and reviews ruthlessly; Google AI Studio builds tickets.</figcaption>
+    </figure>
+    <div class="concept-grid">
+      <div class="concept-item">
+        <h3>1. You = Engineer (The Messenger)</h3>
+        <p>Claude cannot talk directly to AI Studio, so YOU carry small tickets over, run the code, and paste real errors back. <strong>Use any AI you like and the newest tools—testing and understanding the code is YOUR job.</strong></p>
+      </div>
+      <div class="concept-item">
+        <h3>2. Master Prompt, Tickets &amp; PROJECT_STATE.md</h3>
+        <p>Paste the <strong>Master Prompt</strong> once into Claude so it acts as your strict PM. It splits big work into tiny <strong>tickets</strong> and updates <code>PROJECT_STATE.md</code> so any new chat continues seamlessly.</p>
+      </div>
+    </div>
+    <div class="split-two">
+      
+    <div class="ticket-box">
+      <span class="ticket-label">Worked Ticket Example (Claude → AI Studio)</span>
+      <p><strong>Ticket #06 · Add Sensor Health Chips.</strong> Read <code>/inspector/health</code> from SSE. Show one chip per sensor (online=green, degraded=amber, offline=red). Do NOT touch SensorSource code. Verify on localhost.</p>
+    </div>
+  
+      <div class="ruthless-box">
+        <span class="ticket-label" style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:#C93B08;display:block;margin-bottom:3px">WORKED RUTHLESS PM REVIEW (CLAUDE)</span>
+        <p style="margin:0">"This will break at 2 drones because the bus is a global singleton. Pass a <code>bus</code> instance into <code>MissionBrain(bus)</code> and <code>VisionPipeline(bus)</code> before moving to Phase 4."</p>
+      </div>
+    </div>
+    <div class="callout-info">
+      <strong>Appendix Cards (Provided Separately by Instructor):</strong> Ask your instructor or grab the two helper cards from class notes: <strong>Master Prompt (Claude)</strong> · <strong>Ticket Template (AI Studio)</strong>.
+    </div>
+  </section>
+
+  <!-- FINISH CHECKLIST -->
+  <section id="si-checklist" class="card checklist-card">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot lime" aria-hidden="true"></span>
+      <h2>Finish Checklist (Check As You Go)</h2>
+      <span id="checklist-counter" class="checklist-counter mono">0 / 10 done</span>
+    </div>
+    <div class="checklist-list">
+      <label class="chk-row">
+        <input type="checkbox" id="si-chk-colab" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Colab notebook trains panel detector and saves best.pt weights</span>
+        <span class="chk-ref">Task 0</span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" id="si-chk-contracts" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Folder tree, 13 topic contracts, PROJECT_STATE.md, and .env.example approved</span>
+        <span class="chk-ref">Phase 1</span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" id="si-chk-bus" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Python bus + SimSource streams IMU, battery, range, radiation, comms, and health</span>
+        <span class="chk-ref">Phase 2</span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" id="si-chk-cameras" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">2D spacecraft generates RGB, thermal, and depth views with planted damage</span>
+        <span class="chk-ref">Phase 3</span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" id="si-chk-vision" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">OpenCV + YOLO + AI Router rate damage by severity and hit ≥85% detection</span>
+        <span class="chk-ref">Phase 4</span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" id="si-chk-brain" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Mission state machine flies waypoints, logs commands, and saves replay file</span>
+        <span class="chk-ref">Phase 5</span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" id="si-chk-ui" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Dashboard shows live/replay view, palette switch, and FastAPI SSE stream</span>
+        <span class="chk-ref">Phase 6</span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" id="si-chk-report" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Admin-only Report page draws 4 graphs + AI summary and exports clean PDF</span>
+        <span class="chk-ref">Phase 7</span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" id="si-chk-public" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Public link works in a private window (read-only view, replay fallback if offline)</span>
+        <span class="chk-ref">Phase 8</span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" id="si-chk-admin" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Admin passcode works from env var, unlocks controls, and logs to audit trail</span>
+        <span class="chk-ref">Phase 8</span>
+      </label>
+    </div>
+  </section>
+
+  <!-- DAY 1 BANNER -->
+  <div class="day-banner">
+    <span>DAY 1 BUILD PLAN · Task 0 + Phases 1–4</span>
+    <span class="day-meta">Colab AI · Contracts · Sensor Bus · Fake World · Vision Eyes</span>
+  </div>
+
+  <!-- TASK 0: WARM-UP IN GOOGLE COLAB + FREE AI APIS -->
+  <section id="si-task-0" class="card concept-card">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot" aria-hidden="true"></span>
+      <span class="part-num mono">TASK 0</span>
+      <h2>Warm-Up in Google Colab &amp; The Free AI Router</h2>
+      <span class="time-budget">⏱ ~1 hour</span>
+    </div>
+    <p class="lead">Train a tiny defect detector on 200 synthetic panel photos using Colab’s free GPU, then build a smart AI Router so free API rate limits never crash your robot.</p>
+    <div class="split-two">
+      
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">colab · train tiny panel detector + save to Drive</span>
+      </div>
+      <pre><code>!pip install -q ultralytics
+from ultralytics import YOLO
+from google.colab import drive
+drive.mount('/content/drive')
+
+# Train tiny YOLO detector on 200 synthetic panels (clean/crack/hotspot/dent)
+model = YOLO(&quot;yolo11n.pt&quot;)
+model.train(data=&quot;/content/panels/data.yaml&quot;, epochs=30, imgsz=320)
+!cp runs/detect/train/weights/best.pt /content/drive/MyDrive/space_inspector_best.pt</code></pre>
+    </div>
+  
+      
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">python · ai_router.py (failover on HTTP 429)</span>
+      </div>
+      <pre><code># Free-tier safety net: try Provider A -&gt; B -&gt; C on 429 limits!
+import time
+
+def ask_ai_with_router(prompt, image_b64, providers):
+    for name, call_fn in providers:
+        status, text = call_fn(prompt, image_b64)
+        if status == 200:
+            return {&quot;provider&quot;: name, &quot;reply&quot;: text}
+        if status == 429:  # Restaurant busy! Wait a moment, try next waiter
+            time.sleep(1.5)
+            continue
+    return {&quot;provider&quot;: &quot;opencv_only&quot;, &quot;reply&quot;: &quot;All AI waiters busy; local CV active.&quot;}</code></pre>
+    </div>
+  
+    </div>
+    <h3>Free AI API Options (Warning: Free Quotas Change — Check Official Pages!)</h3>
+    <table class="data-table">
+      <thead><tr><th>Provider</th><th>Best For</th><th>Sign-Up &amp; Privacy Note</th><th>Live Quota Link</th></tr></thead>
+      <tbody>
+      <tr>
+        <td class="fw6">Google AI Studio (Gemini)</td>
+        <td>Vision + text second opinion, mission report summary</td>
+        <td>Personal Gmail login; free-tier prompts may train models (never send secrets/PII!)</td>
+        <td><a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">Check official pricing page</a></td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Groq</td>
+        <td>Super-fast open Llama/Gemma JSON helpers</td>
+        <td>Email/GitHub login; no credit card for free dev tier</td>
+        <td><a href="https://console.groq.com/docs/rate-limits" target="_blank" rel="noopener noreferrer">Check official limits page</a></td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">OpenRouter (:free)</td>
+        <td>One OpenAI-style key routing to many :free models</td>
+        <td>Account sign-in; check each free model host privacy rule</td>
+        <td><a href="https://openrouter.ai/docs/api-reference/limits" target="_blank" rel="noopener noreferrer">Check official limits page</a></td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Mistral La Plateforme <span class="verify-tag">verify</span></td>
+        <td>Experiment tier text + vision checks</td>
+        <td>Phone verification on Experiment tier; check data opt-out settings</td>
+        <td><a href="https://docs.mistral.ai/getting-started/quickstart/" target="_blank" rel="noopener noreferrer">Check quickstart &amp; pricing page</a></td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">NVIDIA NIM</td>
+        <td>Accelerated vision &amp; Llama test playground</td>
+        <td>NVIDIA Developer account login; free trial credits</td>
+        <td><a href="https://build.nvidia.com/" target="_blank" rel="noopener noreferrer">Check NIM portal quotas</a></td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Hugging Face Inference</td>
+        <td>Serverless testing of open vision classifiers</td>
+        <td>HF account + token; models may cold-start</td>
+        <td><a href="https://huggingface.co/docs/api-inference/index" target="_blank" rel="noopener noreferrer">Check inference pricing page</a></td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Cloudflare Workers AI</td>
+        <td>Fast lightweight JSON formatting at the edge</td>
+        <td>Cloudflare account; free daily neuron allotment</td>
+        <td><a href="https://developers.cloudflare.com/workers-ai/platform/pricing/" target="_blank" rel="noopener noreferrer">Check Workers AI pricing page</a></td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Cerebras Inference</td>
+        <td>High-speed open text reasoning fallback</td>
+        <td>Email/OAuth login; free developer tier</td>
+        <td><a href="https://inference-docs.cerebras.ai/" target="_blank" rel="noopener noreferrer">Check Cerebras docs page</a></td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">GitHub Models</td>
+        <td>Quick prototyping with a GitHub PAT token</td>
+        <td>GitHub account only; low rate limits for testing</td>
+        <td><a href="https://docs.github.com/en/github-models" target="_blank" rel="noopener noreferrer">Check GitHub Models docs</a></td>
+      </tr>
+    </tbody>
+    </table>
+    <p class="micro-note">Live community quota directory: <a href="https://github.com/cheahjs/free-llm-api-resources" target="_blank" rel="noopener noreferrer" style="color:var(--orange-ink);font-weight:600">github.com/cheahjs/free-llm-api-resources</a>. Never send personal secrets or phone numbers to free tiers that train on prompts.</p>
+    
+    <div class="ticket-box">
+      <span class="ticket-label">Task 0 Worked Ticket + Checkpoint</span>
+      <p><strong>Goal:</strong> Generate 200 synthetic panel PNGs with OpenCV, train YOLO in Colab, save <code>best.pt</code> + one mAP accuracy number, and verify <code>ai_router.py</code> skips a mocked 429 error.</p>
+    </div>
+  
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">🤔</span>
+      <div><strong>Think like an engineer:</strong> Why should our AI Router try Groq or OpenRouter automatically when Gemini returns HTTP 429, instead of stopping the whole inspection?</div>
+    </div>
+  </section>
+
+  <!-- PHASE 1: MEET THE TEAM & SET THE RULES -->
+  <section id="si-phase-1" class="card">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot" aria-hidden="true"></span>
+      <span class="part-num mono">PHASE 1</span>
+      <h2>Meet the Team &amp; Set the Contracts</h2>
+      <span class="time-budget">⏱ ~1.5 hours</span>
+    </div>
+    <p class="lead">Agree on folder structure, all 13 bus topic names, and <code>.env.example</code> before writing features. Notice our topic names map 1:1 to ROS 2 Humble later—yet zero ROS is installed today!</p>
+    <figure class="svg-figure">
+      <svg viewBox="0 0 700 184" width="700" height="184" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Space Inspector clean modular project folder structure">
+  <rect x="0" y="0" width="700" height="184" rx="8" fill="#222426" stroke="#3A3D42"/>
+  <text x="16" y="22" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#EAEBEC">space_inspector/ — Clean Modular Folder Tree</text>
+  <rect x="598" y="8" width="88" height="18" rx="4" fill="#2E3136" stroke="#4A4E54"/>
+  <text x="642" y="20" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#C8CACD">Illustration</text>
+
+  <text x="20" y="46" font-family="JetBrains Mono, monospace" font-size="10" fill="#A4C639">space_inspector/</text>
+  <text x="20" y="64" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#EAEBEC">├── PROJECT_STATE.md      <tspan fill="#9EA3A8"># Memory file for any fresh AI chat</tspan></text>
+  <text x="20" y="80" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#EAEBEC">├── .env.example          <tspan fill="#9EA3A8"># SOURCE=sim, ADMIN_PASSCODE=, API keys (no real secrets!)</tspan></text>
+  <text x="20" y="96" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#F2541B">├── contracts/topics.py   <tspan fill="#C8CACD"># 13 topic names &amp; Python message shapes</tspan></text>
+  <text x="20" y="112" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#EAEBEC">├── core/bus.py           <tspan fill="#9EA3A8"># Plain-Python pub/sub topic bus + health</tspan></text>
+  <text x="20" y="128" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#EAEBEC">├── sensors/source.py     <tspan fill="#9EA3A8"># SensorSource + SimSource + HardwareSource</tspan></text>
+  <text x="20" y="144" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#EAEBEC">├── world/sim_world.py    <tspan fill="#9EA3A8"># 2D satellite + RGB/Thermal/Depth generators</tspan></text>
+  <text x="20" y="160" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#EAEBEC">├── vision/ &amp; brain/      <tspan fill="#9EA3A8"># detectors + ai_router + mission state + replay</tspan></text>
+  <text x="20" y="176" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#38BDF8">└── api/ &amp; web/           <tspan fill="#C8CACD"># FastAPI SSE + REST · AI Studio React dashboard</tspan></text>
+</svg>
+      <figcaption>Figure 4 · Modular repo tree. Every module stays small so Claude &amp; AI Studio stay fast and accurate.</figcaption>
+    </figure>
+    <table class="data-table">
+      <thead><tr><th>Internal Topic (Python Bus)</th><th>Flow</th><th>Message Fields</th><th>Later ROS 2 Humble Type</th></tr></thead>
+      <tbody>
+      <tr>
+        <td class="mono fw6">/inspector/rgb/image_raw</td>
+        <td>Sensor → Bus → Vision/UI</td>
+        <td class="mono">ts, frame_id, width, height, bgr_bytes</td>
+        <td class="mono">sensor_msgs/msg/Image</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">/inspector/thermal/image_raw</td>
+        <td>Sensor → Bus → Vision/UI</td>
+        <td class="mono">ts, frame_id, width, height, temp_c_grid</td>
+        <td class="mono">sensor_msgs/msg/Image</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">/inspector/depth/image_raw</td>
+        <td>Sensor → Bus → Vision/UI</td>
+        <td class="mono">ts, frame_id, width, height, depth_m_grid</td>
+        <td class="mono">sensor_msgs/msg/Image</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">/inspector/imu</td>
+        <td>Sensor → Bus → Brain/UI</td>
+        <td class="mono">ts, roll, pitch, yaw, gyro[3], accel[3]</td>
+        <td class="mono">sensor_msgs/msg/Imu</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">/inspector/battery</td>
+        <td>Sensor → Bus → Brain/UI</td>
+        <td class="mono">ts, pct, voltage, current_a, temp_c</td>
+        <td class="mono">sensor_msgs/msg/BatteryState</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">/inspector/odom</td>
+        <td>World → Bus → Brain/UI</td>
+        <td class="mono">ts, x, y, yaw_rad, vx, vy, wz</td>
+        <td class="mono">nav_msgs/msg/Odometry</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">/inspector/range</td>
+        <td>Sensor → Bus → Brain/UI</td>
+        <td class="mono">ts, min_m, max_m, distance_m</td>
+        <td class="mono">sensor_msgs/msg/Range</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">/inspector/radiation</td>
+        <td>Sensor → Bus → Brain/UI</td>
+        <td class="mono">ts, uSv_per_hr, alert_level</td>
+        <td class="mono">std_msgs/msg/Float32</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">/inspector/comms</td>
+        <td>Sensor → Bus → UI</td>
+        <td class="mono">ts, rssi_dbm, packet_loss_pct, link_ok</td>
+        <td class="mono">diagnostic_msgs/msg/DiagnosticStatus</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">/inspector/health</td>
+        <td>Monitor → Bus → UI</td>
+        <td class="mono">ts, sensors: {name: online|degraded|offline}</td>
+        <td class="mono">diagnostic_msgs/msg/DiagnosticArray</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">/inspector/findings</td>
+        <td>Vision → Bus → Brain/UI</td>
+        <td class="mono">id, panel_id, kind, severity, conf, box, note</td>
+        <td class="mono">diagnostic_msgs/msg/DiagnosticArray</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">/mission/command</td>
+        <td>Admin API → Bus → Brain</td>
+        <td class="mono">cmd, actor, waypoint_idx, ts</td>
+        <td class="mono">std_msgs/msg/String</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">/inspector/cmd_vel</td>
+        <td>Brain/Manual → Bus → World</td>
+        <td class="mono">vx, vy, wz</td>
+        <td class="mono">geometry_msgs/msg/Twist</td>
+      </tr>
+    </tbody>
+    </table>
+    
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">.env.example (never commit real passcodes or API keys!)</span>
+      </div>
+      <pre><code>SOURCE=sim
+BACKEND_URL=http://localhost:8000
+ADMIN_PASSCODE=replace_me_in_your_private_env_only
+GEMINI_API_KEY=your_key_here
+OPENROUTER_API_KEY=optional_backup_key</code></pre>
+    </div>
+  
+    
+    <div class="ticket-box">
+      <span class="ticket-label">Phase 1 Checkpoint &amp; Worked Ticket</span>
+      <p><strong>Ask Claude:</strong> "Review my <code>contracts/topics.py</code>, <code>PROJECT_STATE.md</code>, and <code>.env.example</code> ruthlessly. Do all 13 topics work identically for SimSource and ESP32?" Checkpoint: Claude approves contracts.</p>
+    </div>
+  
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">🤔</span>
+      <div><strong>Spot the safety bug:</strong> Why must <code>ADMIN_PASSCODE</code> live only in environment variables and NEVER inside your React or Python source files?</div>
+    </div>
+  </section>
+
+  <!-- PHASE 2: THE BUS AND THE SENSORSOURCE -->
+  <section id="si-phase-2" class="card">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot" aria-hidden="true"></span>
+      <span class="part-num mono">PHASE 2</span>
+      <h2>The Bus &amp; Pluggable SensorSource</h2>
+      <span class="time-budget">⏱ ~2 hours</span>
+    </div>
+    <p class="lead">Build the plain-Python pub/sub bus and the golden rule: <strong>only <code>SensorSource</code> knows if data is fake or real</strong>.</p>
+    <div class="split-two">
+      <figure class="svg-figure" style="margin:0"><svg viewBox="0 0 700 170" width="700" height="170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SensorSource plug-in design showing SimSource and HardwareSource swapping cleanly via one config line">
+  <rect x="0" y="0" width="700" height="170" rx="8" fill="#E4E5E7" stroke="#C8CACD"/>
+  <text x="16" y="22" font-family="Sora, sans-serif" font-size="11.5" font-weight="700" fill="#262626">Core Rule: The Core Never Changes — Only the Plug Changes!</text>
+  <rect x="598" y="8" width="88" height="18" rx="4" fill="#EAEBEC" stroke="#C8CACD"/>
+  <text x="642" y="20" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#5A5D62">Illustration</text>
+
+  <!-- Plug A: SimSource -->
+  <rect x="20" y="38" width="186" height="54" rx="8" fill="#F4F5F6" stroke="#262626" stroke-width="1.3"/>
+  <text x="34" y="58" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#262626">SimSource (Today)</text>
+  <text x="34" y="75" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#5A5D62">SOURCE=sim · Synthetic OpenCV</text>
+
+  <!-- Plug B: HardwareSource -->
+  <rect x="20" y="102" width="186" height="54" rx="8" fill="#EDF3DB" stroke="#4D6310" stroke-width="1.3"/>
+  <text x="34" y="122" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#262626">HardwareSource (Later)</text>
+  <text x="34" y="139" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#4D6310">SOURCE=hardware · ESP32 Pod</text>
+
+  <!-- Socket -->
+  <line x1="206" y1="65" x2="256" y2="96" stroke="#F2541B" stroke-width="2"/>
+  <line x1="206" y1="129" x2="256" y2="96" stroke="#4D6310" stroke-width="1.8" stroke-dasharray="4 3"/>
+
+  <rect x="256" y="52" width="150" height="88" rx="9" fill="#262626" stroke="#F2541B" stroke-width="2"/>
+  <text x="331" y="78" text-anchor="middle" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#EAEBEC">SensorSource</text>
+  <text x="331" y="95" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#A4C639">read_frames()</text>
+  <text x="331" y="110" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#A4C639">read_telemetry()</text>
+  <text x="331" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#F2541B">Identical JSON socket</text>
+
+  <!-- Arrow to frozen downstream -->
+  <line x1="406" y1="96" x2="442" y2="96" stroke="#F2541B" stroke-width="2.2"/>
+  <polygon points="444,96 436,92 436,100" fill="#F2541B"/>
+
+  <rect x="444" y="46" width="236" height="100" rx="9" fill="#F4F5F6" stroke="#9EA3A8"/>
+  <text x="562" y="68" text-anchor="middle" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#262626">Untouched Downstream Core</text>
+  <text x="562" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5D62">MessageBus (13 topics)</text>
+  <text x="562" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5D62">Vision Eyes + Brain + Audit Log</text>
+  <text x="562" y="120" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5D62">FastAPI SSE + Dashboard + Report</text>
+  <text x="562" y="137" text-anchor="middle" font-family="Sora, sans-serif" font-size="9" font-weight="700" fill="#C93B08">Zero code changes downstream!</text>
+</svg></figure>
+      <figure class="svg-figure" style="margin:0"><svg viewBox="0 0 700 132" width="700" height="132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plain-Python publish/subscribe bus visualized as a school bus carrying radio topic messages">
+  <rect x="0" y="0" width="700" height="132" rx="8" fill="#E4E5E7" stroke="#C8CACD"/>
+  <text x="16" y="22" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#262626">Topic Bus Analogy: A School Bus Carrying Radio Channels</text>
+  <rect x="598" y="8" width="88" height="18" rx="4" fill="#EAEBEC" stroke="#C8CACD"/>
+  <text x="642" y="20" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#5A5D62">Illustration</text>
+
+  <!-- Central Bus Bar -->
+  <rect x="20" y="54" width="660" height="32" rx="6" fill="#262626" stroke="#F2541B" stroke-width="1.5"/>
+  <text x="350" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#EAEBEC">bus.publish(topic, msg)  ═══════════════▶  bus.subscribe(topic, fn)</text>
+
+  <!-- Topic pills along top & bottom -->
+  <text x="95" y="45" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#C93B08">/inspector/rgb/image_raw</text>
+  <text x="275" y="45" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#C93B08">/inspector/thermal/image_raw</text>
+  <text x="455" y="45" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#C93B08">/inspector/depth/image_raw</text>
+  <text x="612" y="45" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#4D6310">/inspector/health</text>
+
+  <text x="95" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#262626">/inspector/imu · battery</text>
+  <text x="275" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#262626">/inspector/odom · range</text>
+  <text x="455" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#C93B08">/inspector/findings</text>
+  <text x="612" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#4D6310">/mission/command</text>
+
+  <text x="350" y="122" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#5A5D62">Publishers drop dicts onto named channels; Vision, Brain, and FastAPI subscribe without knowing who sent them.</text>
+</svg></figure>
+    </div>
+    <figcaption style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-muted);margin:6px 0 8px">
+      Figures 5 &amp; 6 · Left: Swap SimSource and HardwareSource with <code>SOURCE=sim|hardware</code>. Right: School bus pub/sub channels.
+    </figcaption>
+    <div class="split-two">
+      
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">python · core/bus.py &amp; sensors/source.py</span>
+      </div>
+      <pre><code>class MessageBus:
+    def __init__(self):
+        self._subs = {}
+    def subscribe(self, topic, fn):
+        self._subs.setdefault(topic, []).append(fn)
+    def publish(self, topic, msg):
+        for fn in self._subs.get(topic, []):
+            fn(msg)
+
+class SensorSource:
+    def step(self, dt: float) -&gt; dict: ...
+
+def make_source(mode: str, bus: MessageBus):
+    return SimSource(bus) if mode == &quot;sim&quot; else HardwareSource(bus)</code></pre>
+    </div>
+  
+      
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">Expected console output · Phase 2 Checkpoint</span>
+      </div>
+      <pre><code>[BUS] /inspector/imu      yaw=+12.4deg gz=0.03
+[BUS] /inspector/battery  94.2% (12.1V, 1.4A)
+[BUS] /inspector/range    0.84m  rad=0.12 uSv/h
+[BUS] /inspector/comms    -56dBm loss=0.0%
+[BUS] /inspector/health   rgb=online therm=online</code></pre>
+    </div>
+  
+    </div>
+    
+    <div class="ticket-box">
+      <span class="ticket-label">Phase 2 Checkpoint + Worked Ticket</span>
+      <p><strong>Worked Prompt:</strong> "Build <code>core/bus.py</code>, <code>sensors/sim_source.py</code>, and a <code>HealthMonitor</code> that flags a sensor <code>degraded</code> if silent &gt; 1.5s or <code>offline</code> if &gt; 4s."</p>
+    </div>
+  
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">🤔</span>
+      <div><strong>Architecture check:</strong> If a new teammate writes a <code>HealthMonitor</code> subscriber, why does it keep working without edits when you plug in an ESP32 next month?</div>
+    </div>
+  </section>
+
+  <!-- PHASE 3: THE FAKE WORLD -->
+  <section id="si-phase-3" class="card">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot" aria-hidden="true"></span>
+      <span class="part-num mono">PHASE 3</span>
+      <h2>The Fake 2D World &amp; Three Robot Eyes</h2>
+      <span class="time-budget">⏱ ~2 hours</span>
+    </div>
+    <p class="lead">Draw a 2D spacecraft with solar arrays, radiators, 6 waypoints, and planted cracks, hot spots, and dents—then snap RGB, Thermal, and Depth views at every panel.</p>
+    <figure class="svg-figure">
+      <svg viewBox="0 0 700 226" width="700" height="226" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2D spacecraft map showing solar panels, radiators, 6 waypoints W1 to W6, and planted dent, crack, and hot-spot damage">
+  <rect x="0" y="0" width="700" height="226" rx="8" fill="#181C21" stroke="#3A3D42"/>
+  <text x="16" y="22" font-family="Sora, sans-serif" font-size="11.5" font-weight="700" fill="#EAEBEC">2D Spacecraft Inspection Arena (Top-Down Map + Waypoints W1–W6)</text>
+  <rect x="598" y="8" width="88" height="18" rx="4" fill="#26292E" stroke="#4A4E54"/>
+  <text x="642" y="20" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#C8CACD">Illustration</text>
+
+  <!-- Faint space grid -->
+  <line x1="20" y1="60" x2="470" y2="60" stroke="#282C33" stroke-width="1"/>
+  <line x1="20" y1="115" x2="470" y2="115" stroke="#282C33" stroke-width="1"/>
+  <line x1="20" y1="170" x2="470" y2="170" stroke="#282C33" stroke-width="1"/>
+  <line x1="120" y1="35" x2="120" y2="210" stroke="#282C33" stroke-width="1"/>
+  <line x1="245" y1="35" x2="245" y2="210" stroke="#282C33" stroke-width="1"/>
+  <line x1="370" y1="35" x2="370" y2="210" stroke="#282C33" stroke-width="1"/>
+
+  <!-- Spacecraft Hull & Solar Panels -->
+  <rect x="195" y="96" width="100" height="44" rx="8" fill="#5A606A" stroke="#C8CACD" stroke-width="1.5"/>
+  <text x="245" y="122" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#EAEBEC">CORE BUS</text>
+
+  <!-- Left Solar Array -->
+  <rect x="65" y="102" width="122" height="32" rx="3" fill="#234263" stroke="#38BDF8" stroke-width="1.2"/>
+  <text x="126" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#EAEBEC">PANEL_PORT_A</text>
+  <!-- Planted Crack on Port Panel -->
+  <polyline points="104,104 112,115 107,125" fill="none" stroke="#F2541B" stroke-width="2"/>
+  <circle cx="108" cy="115" r="8" fill="#F2541B" fill-opacity="0.22" stroke="#F2541B"/>
+
+  <!-- Right Solar Array -->
+  <rect x="303" y="102" width="122" height="32" rx="3" fill="#234263" stroke="#38BDF8" stroke-width="1.2"/>
+  <text x="364" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#EAEBEC">PANEL_STBD_B</text>
+  <!-- Planted Hot Spot -->
+  <circle cx="388" cy="117" r="9" fill="#FF5500" fill-opacity="0.45" stroke="#FF5500" stroke-width="1.5"/>
+  <circle cx="388" cy="117" r="3" fill="#FFF3B0"/>
+
+  <!-- Top Radiator + Dent -->
+  <rect x="220" y="54" width="50" height="36" rx="3" fill="#3A3F47" stroke="#9EA3A8"/>
+  <text x="245" y="75" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#EAEBEC">RAD_1</text>
+  <circle cx="232" cy="64" r="6" fill="#A4C639" fill-opacity="0.35" stroke="#A4C639"/>
+
+  <!-- Dock port bottom -->
+  <rect x="227" y="144" width="36" height="14" rx="2" fill="#A4C639"/>
+  <text x="245" y="154" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700" fill="#1E2407">DOCK</text>
+
+  <!-- Waypoint Route W1 -> W6 -->
+  <polyline points="245,180 108,162 108,74 245,38 388,74 388,162 245,180" fill="none" stroke="#F2541B" stroke-width="1.8" stroke-dasharray="5 3"/>
+  <circle cx="245" cy="180" r="6" fill="#A4C639" stroke="#111"/><text x="245" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#A4C639">W1/Dock</text>
+  <circle cx="108" cy="162" r="5" fill="#F2541B"/><text x="86" y="176" font-family="JetBrains Mono, monospace" font-size="8" fill="#EAEBEC">W2</text>
+  <circle cx="108" cy="74" r="5" fill="#F2541B"/><text x="86" y="68" font-family="JetBrains Mono, monospace" font-size="8" fill="#EAEBEC">W3</text>
+  <circle cx="245" cy="38" r="5" fill="#F2541B"/><text x="260" y="42" font-family="JetBrains Mono, monospace" font-size="8" fill="#EAEBEC">W4</text>
+  <circle cx="388" cy="74" r="5" fill="#F2541B"/><text x="402" y="68" font-family="JetBrains Mono, monospace" font-size="8" fill="#EAEBEC">W5</text>
+  <circle cx="388" cy="162" r="5" fill="#F2541B"/><text x="402" y="176" font-family="JetBrains Mono, monospace" font-size="8" fill="#EAEBEC">W6</text>
+
+  <!-- Inspector Robot at W3 -->
+  <rect x="96" y="64" width="22" height="20" rx="4" fill="#EAEBEC" stroke="#F2541B" stroke-width="2"/>
+  <circle cx="111" cy="71" r="2.5" fill="#F2541B"/>
+
+  <!-- Legend Box on Right -->
+  <rect x="484" y="38" width="198" height="170" rx="8" fill="#23262B" stroke="#3E4248"/>
+  <text x="498" y="60" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#EAEBEC">Planted Damage Key</text>
+  <circle cx="506" cy="82" r="6" fill="#F2541B" fill-opacity="0.3" stroke="#F2541B"/>
+  <text x="520" y="86" font-family="Inter Tight, sans-serif" font-size="10" fill="#C8CACD">Crack on PANEL_PORT_A</text>
+  <circle cx="506" cy="108" r="6" fill="#FF5500" stroke="#FFF3B0"/>
+  <text x="520" y="112" font-family="Inter Tight, sans-serif" font-size="10" fill="#C8CACD">88°C Hotspot on STBD_B</text>
+  <circle cx="506" cy="134" r="6" fill="#A4C639" fill-opacity="0.35" stroke="#A4C639"/>
+  <text x="520" y="138" font-family="Inter Tight, sans-serif" font-size="10" fill="#C8CACD">7mm Dent on RAD_1</text>
+  <text x="498" y="168" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#38BDF8">Bot flies W1 → W6 → Dock</text>
+  <text x="498" y="185" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#9EA3A8">Stops at each panel &amp; snaps</text>
+  <text x="498" y="199" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#9EA3A8">3 synchronized views</text>
+</svg>
+      <figcaption>Figure 7 · 2D spacecraft arena with waypoints W1–W6 and 3 planted defects ready to test our detectors.</figcaption>
+    </figure>
+    <figure class="svg-figure">
+      <svg viewBox="0 0 700 184" width="700" height="184" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three synchronized camera views of one damaged panel: RGB color, Thermal heat map, and Depth distance map">
+  <rect x="0" y="0" width="700" height="184" rx="8" fill="#1F2124" stroke="#3A3D42"/>
+  <text x="16" y="22" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#EAEBEC">Three Robot Eyes Looking at the Same Panel (RGB + Thermal + Depth)</text>
+  <rect x="598" y="8" width="88" height="18" rx="4" fill="#2B2E33" stroke="#4A4E54"/>
+  <text x="642" y="20" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#C8CACD">Illustration</text>
+
+  <!-- 1. RGB View -->
+  <rect x="18" y="38" width="210" height="114" rx="7" fill="#172A41" stroke="#38BDF8"/>
+  <line x1="18" y1="76" x2="228" y2="76" stroke="#2B4B72"/>
+  <line x1="18" y1="114" x2="228" y2="114" stroke="#2B4B72"/>
+  <line x1="88" y1="38" x2="88" y2="152" stroke="#2B4B72"/>
+  <line x1="158" y1="38" x2="158" y2="152" stroke="#2B4B72"/>
+  <polyline points="72,62 92,88 86,112 106,126" fill="none" stroke="#EAEBEC" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="64" y="54" width="50" height="80" fill="none" stroke="#F2541B" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <text x="123" y="170" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#38BDF8">1. RGB: Finds surface CRACK</text>
+
+  <!-- 2. Thermal View -->
+  <rect x="245" y="38" width="210" height="114" rx="7" fill="#1E1442" stroke="#F2541B"/>
+  <circle cx="378" cy="96" r="34" fill="#A02060" fill-opacity="0.55"/>
+  <circle cx="378" cy="96" r="21" fill="#F2541B" fill-opacity="0.8"/>
+  <circle cx="378" cy="96" r="9" fill="#FFE680"/>
+  <text x="378" y="60" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#FFE680">88.4°C MAX</text>
+  <text x="350" y="170" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#F2541B">2. Thermal: Finds HOT SPOT</text>
+
+  <!-- 3. Depth View -->
+  <rect x="472" y="38" width="210" height="114" rx="7" fill="#3B3E42" stroke="#A4C639"/>
+  <circle cx="556" cy="96" r="26" fill="#232528" stroke="#A4C639" stroke-dasharray="3 2"/>
+  <circle cx="556" cy="96" r="14" fill="#111214"/>
+  <text x="615" y="88" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#EAEBEC">Flat: 0.80m</text>
+  <text x="615" y="106" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#A4C639">Dent: +7mm</text>
+  <text x="577" y="170" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#A4C639">3. Depth: Measures DENT</text>
+</svg>
+      <figcaption>Figure 8 · Three synchronized camera feeds: RGB catches surface cracks, Thermal catches 88°C heat, Depth catches 7mm dents.</figcaption>
+    </figure>
+    <div class="split-two">
+      
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">python · world/cameras.py (synthetic generator)</span>
+      </div>
+      <pre><code>def snap_panel_views(panel_state):
+    # 1) Solar grid + crack lines
+    rgb = draw_panel_rgb(panel_state)
+    # 2) Float32 22C..105C heat grid
+    thermal_c = draw_heat_float(panel_state)
+    # 3) Distance 800mm + dent dip
+    depth_mm = draw_depth_float(panel_state)
+    return rgb, thermal_c, depth_mm</code></pre>
+    </div>
+  
+      
+    <div class="capture-slot">
+      <span class="cam-glyph" aria-hidden="true">📷</span>
+      <strong>Put your own screenshot here</strong>
+      <span>Paste your 3-camera gallery PNG from Phase 3 (RGB + Thermal + Depth side by side).</span>
+    </div>
+  
+    </div>
+    
+    <div class="ticket-box">
+      <span class="ticket-label">Phase 3 Checkpoint + Worked Ticket</span>
+      <p><strong>Worked Prompt:</strong> "Create <code>world/sim_world.py</code> with 6 waypoints around a 2D satellite and render 3 synchronized 256×256 NumPy/OpenCV views (RGB, float thermal °C, float depth mm)." Checkpoint: gallery PNG shows all 3 views.</p>
+    </div>
+  
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">🤔</span>
+      <div><strong>Why 3 eyes?</strong> Why does an RGB color camera alone struggle to spot an overheating solar wire or a tiny shallow dent in dark shadow?</div>
+    </div>
+  </section>
+
+  <!-- PHASE 4: THE EYES -->
+  <section id="si-phase-4" class="card">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot" aria-hidden="true"></span>
+      <span class="part-num mono">PHASE 4</span>
+      <h2>The Eyes: 3-Tier AI Team &amp; Severity Score</h2>
+      <span class="time-budget">⏱ ~2.5 hours</span>
+    </div>
+    <p class="lead">Combine fast classic OpenCV rules, your Colab-trained YOLO detector, and Gemini Vision (via the AI Router) as a smart second opinion.</p>
+    <div class="split-two">
+      
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">python · vision/detectors.py + severity</span>
+      </div>
+      <pre><code># 1) OpenCV fast checks: Canny edges (cracks), T&gt;65C (hot), depth gradient (dent)
+# 2) YOLO weights best.pt from Task 0 -&gt; class + bounding box + confidence
+# 3) Gemini second opinion via ask_ai_with_router() on ambiguous hits
+severity = 25 * (0.4*size + 0.35*heat + 0.25*depth) * zone_weight</code></pre>
+    </div>
+  
+      <table class="data-table" style="margin:0">
+        <thead><tr><th>Detector Tier</th><th>What It Catches Best</th><th>Speed &amp; Limit</th></tr></thead>
+        <tbody>
+          <tr><td class="fw6">1. OpenCV Rules</td><td>Clear hotspots (&gt;65°C) &amp; deep dents</td><td>&lt;5 ms · offline free</td></tr>
+          <tr><td class="fw6">2. Colab YOLO</td><td>Cracks + multi-defect boxes</td><td>~20 ms · offline free</td></tr>
+          <tr><td class="fw6">3. Gemini (Router)</td><td>Tricky edge cases + human note</td><td>~0.8s · HTTP 429 safe</td></tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <div class="ticket-box">
+      <span class="ticket-label">Phase 4 Checkpoint + Worked Ticket</span>
+      <p><strong>Checkpoint:</strong> Run <code>python -m vision.eval</code> on 20 synthetic test panels and print your 3-method accuracy comparison table + findings JSON with severity labels (LOW / MEDIUM / HIGH / CRITICAL).</p>
+    </div>
+  
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">🤔</span>
+      <div><strong>Critical thinking:</strong> Why is a small crack next to a thruster nozzle scored higher than the same crack on an empty outer panel border?</div>
+    </div>
+  </section>
+
+  <!-- PHASE 5: THE BRAIN -->
+  <section id="si-phase-5" class="card">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot" aria-hidden="true"></span>
+      <span class="part-num mono">PHASE 5</span>
+      <h2>The Brain: State Machine, Overrides &amp; Replay File</h2>
+      <span class="time-budget">⏱ ~2 hours</span>
+    </div>
+    <p class="lead">Give the robot safe manners: follow waypoints cleanly, pause or return home when told by Admin, record every admin action to an audit log, and save a replay file.</p>
+    <figure class="svg-figure">
+      <svg viewBox="0 0 700 176" width="700" height="176" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mission state machine diagram showing IDLE, UNDOCK, INSPECT, RETURN, DOCKED, plus PAUSED, EMERGENCY_STOP, and MANUAL overrides">
+  <rect x="0" y="0" width="700" height="176" rx="8" fill="#E4E5E7" stroke="#C8CACD"/>
+  <text x="16" y="22" font-family="Sora, sans-serif" font-size="11.5" font-weight="700" fill="#262626">Mission Brain State Machine + Admin Safety Overrides</text>
+  <rect x="598" y="8" width="88" height="18" rx="4" fill="#EAEBEC" stroke="#C8CACD"/>
+  <text x="642" y="20" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#5A5D62">Illustration</text>
+
+  
+        <rect x="18" y="40" width="114" height="44" rx="8" fill="#E4E5E7" stroke="#262626" stroke-width="1.3"/>
+        <text x="75" y="59" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#262626">IDLE</text>
+        <text x="75" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#5A5D62">at dock</text>
+        <line x1="132" y1="62" x2="148" y2="62" stroke="#F2541B" stroke-width="2"/><polygon points="150,62 143,58 143,66" fill="#F2541B"/>
+      
+        <rect x="150" y="40" width="114" height="44" rx="8" fill="#F4F5F6" stroke="#262626" stroke-width="1.3"/>
+        <text x="207" y="59" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#262626">UNDOCK</text>
+        <text x="207" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#5A5D62">clear port</text>
+        <line x1="264" y1="62" x2="280" y2="62" stroke="#F2541B" stroke-width="2"/><polygon points="282,62 275,58 275,66" fill="#F2541B"/>
+      
+        <rect x="282" y="40" width="114" height="44" rx="8" fill="#F6DFD6" stroke="#262626" stroke-width="1.3"/>
+        <text x="339" y="59" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#262626">INSPECT</text>
+        <text x="339" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#5A5D62">W2..W6 loop</text>
+        <line x1="396" y1="62" x2="412" y2="62" stroke="#F2541B" stroke-width="2"/><polygon points="414,62 407,58 407,66" fill="#F2541B"/>
+      
+        <rect x="414" y="40" width="114" height="44" rx="8" fill="#F4F5F6" stroke="#262626" stroke-width="1.3"/>
+        <text x="471" y="59" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#262626">RETURN</text>
+        <text x="471" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#5A5D62">fly home</text>
+        <line x1="528" y1="62" x2="544" y2="62" stroke="#F2541B" stroke-width="2"/><polygon points="546,62 539,58 539,66" fill="#F2541B"/>
+      
+        <rect x="546" y="40" width="114" height="44" rx="8" fill="#EDF3DB" stroke="#262626" stroke-width="1.3"/>
+        <text x="603" y="59" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#262626">DOCKED</text>
+        <text x="603" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#5A5D62">save replay</text>
+        
+      
+
+  <!-- Interrupt arrows from INSPECT down to Admin override states -->
+  <line x1="339" y1="84" x2="152" y2="112" stroke="#5A5D62" stroke-width="1.4" stroke-dasharray="3 2"/>
+  <line x1="339" y1="84" x2="350" y2="112" stroke="#C93B08" stroke-width="1.6"/>
+  <line x1="339" y1="84" x2="548" y2="112" stroke="#5A5D62" stroke-width="1.4" stroke-dasharray="3 2"/>
+
+  <rect x="72" y="112" width="160" height="44" rx="7" fill="#F4F5F6" stroke="#9EA3A8"/>
+  <text x="152" y="131" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#262626">PAUSED</text>
+  <text x="152" y="146" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#5A5D62">Hold position · Resume</text>
+
+  <rect x="270" y="112" width="160" height="44" rx="7" fill="#262626" stroke="#F2541B" stroke-width="1.8"/>
+  <text x="350" y="131" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#F2541B">EMERGENCY_STOP</text>
+  <text x="350" y="146" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#EAEBEC">Zero cmd_vel · Admin audit</text>
+
+  <rect x="468" y="112" width="160" height="44" rx="7" fill="#F4F5F6" stroke="#9EA3A8"/>
+  <text x="548" y="131" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#262626">MANUAL</text>
+  <text x="548" y="146" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#5A5D62">Admin arrow keys → cmd_vel</text>
+</svg>
+      <figcaption>Figure 9 · State machine (IDLE → UNDOCK → INSPECT → RETURN → DOCKED) plus Admin safety overrides.</figcaption>
+    </figure>
+    <div class="split-two">
+      
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">python · brain/mission.py (state + audit)</span>
+      </div>
+      <pre><code>STATES = (&quot;IDLE&quot;,&quot;UNDOCK&quot;,&quot;INSPECT&quot;,&quot;RETURN&quot;,&quot;DOCKED&quot;,&quot;PAUSED&quot;,&quot;EMERGENCY_STOP&quot;,&quot;MANUAL&quot;)
+def on_command(cmd, actor):
+    audit_log.append({&quot;ts&quot;: now(), &quot;actor&quot;: actor, &quot;cmd&quot;: cmd})
+    if cmd == &quot;EMERGENCY_STOP&quot;:
+        state = &quot;EMERGENCY_STOP&quot;
+        bus.publish(&quot;/inspector/cmd_vel&quot;, {&quot;vx&quot;: 0.0, &quot;vy&quot;: 0.0, &quot;wz&quot;: 0.0})</code></pre>
+    </div>
+  
+      
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">Checkpoint · data/mission_replay.json</span>
+      </div>
+      <pre><code>{&quot;state&quot;:&quot;DOCKED&quot;,&quot;waypoints_done&quot;:6,
+ &quot;findings_count&quot;:3,&quot;battery_end&quot;:74.2,
+ &quot;audit&quot;:[{&quot;actor&quot;:&quot;admin&quot;,&quot;cmd&quot;:&quot;PAUSE&quot;}]}</code></pre>
+    </div>
+  
+    </div>
+    
+    <div class="ticket-box">
+      <span class="ticket-label">Phase 5 Worked Ticket</span>
+      <p><strong>Ask AI Studio / Claude:</strong> "Add a ReplayRecorder subscriber that captures every telemetry frame and audit event into <code>data/mission_replay.json</code> when state hits <code>DOCKED</code>."</p>
+    </div>
+  
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">🤔</span>
+      <div><strong>Why record replay?</strong> When your laptop is turned off tomorrow morning, how does <code>mission_replay.json</code> keep your public demo link alive for recruiters?</div>
+    </div>
+  </section>
+
+  <!-- DAY 2 BANNER -->
+  <div class="day-banner">
+    <span>DAY 2 BUILD PLAN · Phases 6–8 + Hardware &amp; ROS 2 Bridge</span>
+    <span class="day-meta">FastAPI SSE · AI Studio UI · 4-Graph Report · Cloud Run Ship</span>
+  </div>
+
+  <!-- PHASE 6: THE FACE (API + DASHBOARD) -->
+  <section id="si-phase-6" class="card">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot" aria-hidden="true"></span>
+      <span class="part-num mono">PHASE 6</span>
+      <h2>The Face: FastAPI SSE + AI Studio Dashboard</h2>
+      <span class="time-budget">⏱ ~2.5 hours</span>
+    </div>
+    <p class="lead">Stream live sensor frames via Server-Sent Events (SSE) and send admin commands over REST—so it works seamlessly on localhost, Cloud Run, and Vercel.</p>
+    <div class="callout-info">
+      <strong>Honest Live vs. Replay Rule:</strong> Anyone opening your URL sees the robot read-only. If <code>BACKEND_URL</code> answers, you see <strong>LIVE MODE</strong>. If your laptop backend is sleeping, the dashboard plays <code>mission_replay.json</code> with a clear <strong>REPLAY MODE</strong> badge (and Admin controls act on playback, labelled "replay").
+    </div>
+    <div class="split-two">
+      
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">python · api/server.py (FastAPI SSE + Env Passcode)</span>
+      </div>
+      <pre><code>ADMIN_KEY = os.getenv(&quot;ADMIN_PASSCODE&quot;, &quot;&quot;).strip()
+
+@app.get(&quot;/api/stream&quot;)
+async def stream(req: Request):
+    async def gen():
+        while not await req.is_disconnected():
+            yield f&quot;data: {json.dumps(latest_frame)}\n\n&quot;
+            await asyncio.sleep(0.25)
+    return StreamingResponse(gen(), media_type=&quot;text/event-stream&quot;,
+        headers={&quot;X-Accel-Buffering&quot;: &quot;no&quot;})
+
+@app.post(&quot;/api/admin/command&quot;)
+def admin_cmd(body: CmdIn, x_passcode: str = Header(&quot;&quot;)):
+    if not ADMIN_KEY or not secrets.compare_digest(x_passcode, ADMIN_KEY):
+        raise HTTPException(401, &quot;Invalid passcode&quot;)</code></pre>
+    </div>
+  
+      <div>
+        <h3>Choose Your UI Palette (+ CSS Vars Prompt)</h3>
+        <div class="palette-grid">
+      <div class="palette-card">
+        <strong>1. Orbital Blueprint (Light)</strong>
+        <div class="swatch-row">
+          <span class="swatch-chip" style="background:#E4E5E7" title="Background #E4E5E7"></span>
+          <span class="swatch-chip" style="background:#F4F5F6" title="Panel #F4F5F6"></span>
+          <span class="swatch-chip" style="background:#F2541B" title="Accent #F2541B"></span>
+          <span class="swatch-chip" style="background:#C93B08" title="Alert #C93B08"></span>
+        </div>
+        <p class="mono" style="font-size:10px;margin:0 0 3px">#E4E5E7 · #F4F5F6 · #F2541B · #C93B08</p>
+        <p style="margin:0;color:var(--ink-muted)">Crisp matte grey hardware sheet + bright orange alert LEDs</p>
+      </div>
+    
+      <div class="palette-card">
+        <strong>2. Mission Control (Dark)</strong>
+        <div class="swatch-row">
+          <span class="swatch-chip" style="background:#0F141B" title="Background #0F141B"></span>
+          <span class="swatch-chip" style="background:#18202B" title="Panel #18202B"></span>
+          <span class="swatch-chip" style="background:#38BDF8" title="Accent #38BDF8"></span>
+          <span class="swatch-chip" style="background:#F97316" title="Alert #F97316"></span>
+        </div>
+        <p class="mono" style="font-size:10px;margin:0 0 3px">#0F141B · #18202B · #38BDF8 · #F97316</p>
+        <p style="margin:0;color:var(--ink-muted)">Deep night console + cyan telemetry + ember warning</p>
+      </div>
+    
+      <div class="palette-card">
+        <strong>3. Astrobee Flight Deck</strong>
+        <div class="swatch-row">
+          <span class="swatch-chip" style="background:#16181C" title="Background #16181C"></span>
+          <span class="swatch-chip" style="background:#22262C" title="Panel #22262C"></span>
+          <span class="swatch-chip" style="background:#A4C639" title="Accent #A4C639"></span>
+          <span class="swatch-chip" style="background:#F2541B" title="Alert #F2541B"></span>
+        </div>
+        <p class="mono" style="font-size:10px;margin:0 0 3px">#16181C · #22262C · #A4C639 · #F2541B</p>
+        <p style="margin:0;color:var(--ink-muted)">Graphite spacecraft hull + volt lime healthy + amber hazard</p>
+      </div>
+    </div>
+        <div class="ticket-box" style="margin-top:6px">
+          <span class="ticket-label">Pasteable "Design Your Own" Prompt (AI Studio)</span>
+          <p style="margin:0;font-size:11px">"Create CSS variables <code>--bg</code>, <code>--panel</code>, <code>--accent</code>, <code>--alert</code> in <code>index.css</code> and add a 3-preset Palette Picker + custom hex color inputs in the dashboard header."</p>
+        </div>
+      </div>
+    </div>
+    <figure class="svg-figure">
+      <svg viewBox="0 0 700 264" width="700" height="264" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mock sleek dark web dashboard showing sensor health chips, live camera feeds, battery and IMU gauges, and findings feed">
+  <rect x="0" y="0" width="700" height="264" rx="10" fill="#0F141B" stroke="#2D3748" stroke-width="1.5"/>
+  <!-- Top Bar -->
+  <rect x="0" y="0" width="700" height="32" rx="10" fill="#18202B"/>
+  <circle cx="18" cy="16" r="4.5" fill="#F2541B"/>
+  <text x="32" y="20" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#F4F5F6">Space Inspector Control</text>
+  <rect x="200" y="7" width="84" height="18" rx="4" fill="#143227" stroke="#A4C639"/>
+  <text x="242" y="19" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#A4C639">LIVE SSE</text>
+  <rect x="292" y="7" width="122" height="18" rx="4" fill="#232B38" stroke="#38BDF8"/>
+  <text x="353" y="19" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#38BDF8">STATE: INSPECT (W4)</text>
+  <rect x="524" y="7" width="74" height="18" rx="4" fill="#F2541B"/>
+  <text x="561" y="19" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#FFF">Admin 🔐</text>
+  <rect x="606" y="7" width="80" height="18" rx="4" fill="#232B38" stroke="#475569"/>
+  <text x="646" y="19" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#C8CACD">Illustration</text>
+
+  <!-- Sensor Health Chip Strip -->
+  <text x="16" y="50" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#94A3B8">SENSORS:</text>
+  <rect x="68" y="39" width="66" height="16" rx="3" fill="#143227"/><text x="101" y="50" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#A4C639">RGB: ON</text>
+  <rect x="140" y="39" width="74" height="16" rx="3" fill="#143227"/><text x="177" y="50" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#A4C639">THERM: ON</text>
+  <rect x="220" y="39" width="72" height="16" rx="3" fill="#143227"/><text x="256" y="50" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#A4C639">DEPTH: ON</text>
+  <rect x="298" y="39" width="64" height="16" rx="3" fill="#143227"/><text x="330" y="50" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#A4C639">IMU: ON</text>
+  <rect x="368" y="39" width="84" height="16" rx="3" fill="#3B2B14"/><text x="410" y="50" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#FBBF24">RAD: DEGRADED</text>
+  <rect x="458" y="39" width="74" height="16" rx="3" fill="#143227"/><text x="495" y="50" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#A4C639">COMMS: -58dB</text>
+
+  <!-- Left: 2D Map + Cameras -->
+  <rect x="16" y="64" width="268" height="122" rx="7" fill="#18202B" stroke="#2D3748"/>
+  <text x="28" y="80" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#F4F5F6">2D Spacecraft + Telemetry Path</text>
+  <rect x="48" y="106" width="204" height="22" rx="3" fill="#234263" stroke="#38BDF8"/>
+  <rect x="122" y="96" width="56" height="42" rx="4" fill="#475569" stroke="#CBD5E1"/>
+  <circle cx="88" cy="117" r="6" fill="#F2541B"/><circle cx="218" cy="117" r="6" fill="#FF5500"/>
+  <circle cx="150" cy="84" r="6" fill="#EAEBEC" stroke="#A4C639" stroke-width="2"/>
+  <text x="26" y="174" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#94A3B8">Pos: (4.2m, 1.8m) · Range: 0.82m · Read-Only View</text>
+
+  <!-- Middle: 3 Camera Strip -->
+  <rect x="16" y="194" width="268" height="56" rx="7" fill="#18202B" stroke="#2D3748"/>
+  <rect x="24" y="202" width="78" height="40" rx="4" fill="#172A41" stroke="#38BDF8"/><text x="63" y="226" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#38BDF8">RGB CAM</text>
+  <rect x="110" y="202" width="78" height="40" rx="4" fill="#2C1338" stroke="#F2541B"/><text x="149" y="226" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#F2541B">THERMAL</text>
+  <rect x="196" y="202" width="78" height="40" rx="4" fill="#272A2E" stroke="#A4C639"/><text x="235" y="226" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#A4C639">DEPTH</text>
+
+  <!-- Center Right: Battery & IMU Gauges -->
+  <rect x="296" y="64" width="176" height="186" rx="7" fill="#18202B" stroke="#2D3748"/>
+  <text x="308" y="82" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#F4F5F6">Power &amp; IMU Gauges</text>
+  <text x="308" y="102" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#A4C639">Battery: 78.4% (11.8V)</text>
+  <rect x="308" y="108" width="150" height="10" rx="3" fill="#0F141B" stroke="#475569"/>
+  <rect x="310" y="110" width="116" height="6" rx="2" fill="#A4C639"/>
+  <text x="308" y="138" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#38BDF8">IMU Yaw  : +90.4°</text>
+  <text x="308" y="155" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#CBD5E1">Gyro Z   : +0.02 rad/s</text>
+  <text x="308" y="172" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#CBD5E1">Accel X  : +0.14 m/s²</text>
+  <text x="308" y="192" font-family="JetBrains Mono, monospace" font-size="8" fill="#94A3B8">Timeline: W1 ✓ W2 ✓ W3 ✓ W4 →</text>
+  <rect x="308" y="206" width="150" height="32" rx="4" fill="#131922" stroke="#334155"/>
+  <text x="316" y="220" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#94A3B8">Palette: Mission Control</text>
+  <text x="316" y="232" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#38BDF8">Fallback: Replay Ready</text>
+
+  <!-- Far Right: Findings Feed -->
+  <rect x="484" y="64" width="202" height="186" rx="7" fill="#18202B" stroke="#2D3748"/>
+  <text x="496" y="82" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#F4F5F6">Live Findings Feed (3)</text>
+  <rect x="496" y="92" width="178" height="42" rx="5" fill="#2A1717" stroke="#F2541B"/>
+  <text x="504" y="107" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#F2541B">[CRITICAL · 86] Hotspot</text>
+  <text x="504" y="123" font-family="Inter Tight, sans-serif" font-size="8.5" fill="#E2E8F0">STBD_B · 88.4°C · AI agrees</text>
+
+  <rect x="496" y="142" width="178" height="42" rx="5" fill="#282014" stroke="#F59E0B"/>
+  <text x="504" y="157" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#FBBF24">[HIGH · 68] Hairline Crack</text>
+  <text x="504" y="173" font-family="Inter Tight, sans-serif" font-size="8.5" fill="#E2E8F0">PORT_A · 4.2cm · YOLO 0.91</text>
+
+  <rect x="496" y="192" width="178" height="42" rx="5" fill="#18261B" stroke="#A4C639"/>
+  <text x="504" y="207" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#A4C639">[MEDIUM · 44] Impact Dent</text>
+  <text x="504" y="223" font-family="Inter Tight, sans-serif" font-size="8.5" fill="#E2E8F0">RAD_1 · 7.0mm depth dip</text>
+</svg>
+      <figcaption>Figure 10 · Sleek dark Space Inspector dashboard: sensor health chips, live 2D map, 3 cameras, gauges, and severity feed.</figcaption>
+    </figure>
+    <figure class="svg-figure">
+      <svg viewBox="0 0 700 186" width="700" height="186" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mock Admin override drawer requiring an environment-variable passcode to unlock Pause, Return Home, E-Stop, Manual control, Report, and Audit log">
+  <rect x="0" y="0" width="700" height="186" rx="8" fill="#14181F" stroke="#2D3748"/>
+  <text x="16" y="22" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#F4F5F6">Admin Override Drawer (Locked by ADMIN_PASSCODE Env Var)</text>
+  <rect x="598" y="8" width="88" height="18" rx="4" fill="#232A35" stroke="#475569"/>
+  <text x="642" y="20" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#C8CACD">Illustration</text>
+
+  <!-- Left: Passcode + Buttons -->
+  <rect x="18" y="38" width="320" height="134" rx="7" fill="#1E2530" stroke="#38BDF8"/>
+  <text x="30" y="56" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#94A3B8">Passcode verified server-side (never in client code):</text>
+  <rect x="30" y="64" width="210" height="24" rx="4" fill="#0F141B" stroke="#475569"/>
+  <text x="40" y="80" font-family="JetBrains Mono, monospace" font-size="10" fill="#EAEBEC">••••••••••  (Unlocked ✓)</text>
+
+  <rect x="30" y="96" width="88" height="24" rx="4" fill="#334155"/><text x="74" y="112" text-anchor="middle" font-family="Sora, sans-serif" font-size="8.5" font-weight="700" fill="#FFF">⏸ Pause</text>
+  <rect x="124" y="96" width="96" height="24" rx="4" fill="#334155"/><text x="172" y="112" text-anchor="middle" font-family="Sora, sans-serif" font-size="8.5" font-weight="700" fill="#FFF">🏠 Return Home</text>
+  <rect x="226" y="96" width="98" height="24" rx="4" fill="#C93B08"/><text x="275" y="112" text-anchor="middle" font-family="Sora, sans-serif" font-size="8.5" font-weight="700" fill="#FFF">🛑 E-STOP</text>
+
+  <rect x="30" y="128" width="92" height="24" rx="4" fill="#334155"/><text x="76" y="144" text-anchor="middle" font-family="Sora, sans-serif" font-size="8.5" font-weight="700" fill="#FFF">⏭ Skip WP</text>
+  <rect x="128" y="128" width="92" height="24" rx="4" fill="#334155"/><text x="174" y="144" text-anchor="middle" font-family="Sora, sans-serif" font-size="8.5" font-weight="700" fill="#FFF">🕹 Manual</text>
+  <rect x="226" y="128" width="98" height="24" rx="4" fill="#4D6310"/><text x="275" y="144" text-anchor="middle" font-family="Sora, sans-serif" font-size="8.5" font-weight="700" fill="#FFF">📊 Open Report</text>
+
+  <!-- Right: Audit Log -->
+  <rect x="352" y="38" width="330" height="134" rx="7" fill="#1E2530" stroke="#475569"/>
+  <text x="364" y="56" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#EAEBEC">Admin Audit Log (Live / Replay Labelled)</text>
+  <text x="364" y="78" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#A4C639">[12:04:01] admin · AUTH_OK (live mode)</text>
+  <text x="364" y="96" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#CBD5E1">[12:04:15] admin · CMD: SKIP_WAYPOINT (W3→W4)</text>
+  <text x="364" y="114" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#FBBF24">[12:04:29] admin · CMD: PAUSE (inspect hotspot)</text>
+  <text x="364" y="132" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#38BDF8">[12:04:55] admin · CMD: OPEN_REPORT</text>
+  <text x="364" y="154" font-family="Inter Tight, sans-serif" font-size="8.5" fill="#94A3B8">If BACKEND_URL is offline, buttons control Replay Mode cleanly.</text>
+</svg>
+      <figcaption>Figure 11 · Admin override drawer: password checked server-side against ADMIN_PASSCODE env var, every action audit-logged.</figcaption>
+    </figure>
+    
+    <div class="ticket-box">
+      <span class="ticket-label">Phase 6 Checkpoint + Worked Ticket</span>
+      <p><strong>Worked Ticket (#09):</strong> "Build the React dashboard reading <code>/api/stream</code> via <code>EventSource</code>. Auto-switch to bundled Replay Mode if <code>BACKEND_URL</code> times out, and show a lockable Admin drawer." Checkpoint: works cleanly on localhost.</p>
+    </div>
+  
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">🤔</span>
+      <div><strong>Security first:</strong> Why must the server verify <code>ADMIN_PASSCODE</code> using <code>secrets.compare_digest()</code> instead of checking the password inside React JavaScript?</div>
+    </div>
+  </section>
+
+  <!-- PHASE 7: THE REPORT -->
+  <section id="si-phase-7" class="card">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot lime" aria-hidden="true"></span>
+      <span class="part-num mono">PHASE 7</span>
+      <h2>The Report: 4 Graphs &amp; AI Plain-English Summary</h2>
+      <span class="time-budget">⏱ ~1.5 hours</span>
+    </div>
+    <p class="lead">Keep the final inspection report behind Admin login: 4 clean charts, prioritized repair table, and a 3-line summary written by your AI Router.</p>
+    <figure class="svg-figure">
+      <svg viewBox="0 0 700 228" width="700" height="228" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mock Admin inspection report showing 4 graphs: Severity by Panel, Heat Histogram, Battery and IMU Timeline, and Coverage Map plus AI Summary">
+  <rect x="0" y="0" width="700" height="228" rx="8" fill="#EAEBEC" stroke="#9EA3A8"/>
+  <text x="16" y="22" font-family="Sora, sans-serif" font-size="11.5" font-weight="700" fill="#262626">Admin Inspection Report — 4 Telemetry Graphs + AI Plain-English Summary</text>
+  <rect x="598" y="8" width="88" height="18" rx="4" fill="#E4E5E7" stroke="#C8CACD"/>
+  <text x="642" y="20" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#5A5D62">Illustration</text>
+
+  <!-- Chart 1: Severity by Panel -->
+  <rect x="16" y="34" width="160" height="114" rx="6" fill="#F4F5F6" stroke="#C8CACD"/>
+  <text x="24" y="50" font-family="Sora, sans-serif" font-size="9" font-weight="700" fill="#262626">1. Severity by Panel</text>
+  <rect x="28" y="96" width="24" height="36" fill="#F2541B"/><text x="40" y="142" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#5A5D62">PRT</text>
+  <rect x="64" y="70" width="24" height="62" fill="#C93B08"/><text x="76" y="142" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#5A5D62">STB</text>
+  <rect x="100" y="108" width="24" height="24" fill="#A4C639"/><text x="112" y="142" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#5A5D62">RAD</text>
+  <rect x="136" y="122" width="24" height="10" fill="#9EA3A8"/><text x="148" y="142" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#5A5D62">BUS</text>
+
+  <!-- Chart 2: Heat Histogram -->
+  <rect x="184" y="34" width="160" height="114" rx="6" fill="#F4F5F6" stroke="#C8CACD"/>
+  <text x="192" y="50" font-family="Sora, sans-serif" font-size="9" font-weight="700" fill="#262626">2. Heat Histogram (°C)</text>
+  <rect x="196" y="72" width="22" height="60" fill="#38BDF8"/><text x="207" y="142" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#5A5D62">25°</text>
+  <rect x="224" y="88" width="22" height="44" fill="#9EA3A8"/><text x="235" y="142" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#5A5D62">45°</text>
+  <rect x="252" y="114" width="22" height="18" fill="#F59E0B"/><text x="263" y="142" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#5A5D62">65°</text>
+  <rect x="280" y="96" width="22" height="36" fill="#F2541B"/><text x="291" y="142" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#C93B08">88°!</text>
+
+  <!-- Chart 3: Battery & IMU Timeline -->
+  <rect x="352" y="34" width="160" height="114" rx="6" fill="#F4F5F6" stroke="#C8CACD"/>
+  <text x="360" y="50" font-family="Sora, sans-serif" font-size="9" font-weight="700" fill="#262626">3. Battery &amp; IMU Line</text>
+  <polyline points="364,68 400,78 438,90 474,104 498,112" fill="none" stroke="#4D6310" stroke-width="2"/>
+  <polyline points="364,116 392,102 420,124 456,104 498,120" fill="none" stroke="#F2541B" stroke-width="1.6"/>
+  <text x="364" y="140" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#4D6310">Batt 100→74%</text>
+  <text x="444" y="140" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#C93B08">Yaw spikes</text>
+
+  <!-- Chart 4: Coverage Map -->
+  <rect x="520" y="34" width="164" height="114" rx="6" fill="#F4F5F6" stroke="#C8CACD"/>
+  <text x="528" y="50" font-family="Sora, sans-serif" font-size="9" font-weight="700" fill="#262626">4. Panel Coverage (96%)</text>
+  <rect x="534" y="66" width="136" height="46" rx="4" fill="#234263"/>
+  <rect x="536" y="68" width="128" height="42" fill="#A4C639" fill-opacity="0.35"/>
+  <text x="602" y="93" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#FFF">6/6 WAYPOINTS OK</text>
+  <text x="602" y="138" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#4D6310">All panels scanned cleanly</text>
+
+  <!-- AI Summary Box -->
+  <rect x="16" y="158" width="668" height="58" rx="6" fill="#262626"/>
+  <text x="28" y="176" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#A4C639">AI ASTRONAUT SUMMARY (via AI Router):</text>
+  <text x="28" y="193" font-family="Inter Tight, sans-serif" font-size="9.5" fill="#EAEBEC">Priority 1: Shut down STBD_B solar string before EVA — thermal sensor caught an 88.4°C short-circuit hotspot.</text>
+  <text x="28" y="207" font-family="Inter Tight, sans-serif" font-size="9.5" fill="#C8CACD">Priority 2: Schedule tape patch on PORT_A crack (HIGH) and monitor RAD_1 7mm dent on next orbit.</text>
+</svg>
+      <figcaption>Figure 12 · Admin Report page: Severity by Panel, Heat Histogram, Battery &amp; IMU Timeline, Coverage Map + AI Summary.</figcaption>
+    </figure>
+    
+    <div class="ticket-box">
+      <span class="ticket-label">Phase 7 Checkpoint + Worked Ticket</span>
+      <p><strong>Checkpoint:</strong> Unlock Admin drawer, click <em>Open Report</em>, confirm all 4 charts + AI summary render cleanly and export cleanly with Print / Save as PDF.</p>
+    </div>
+  
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">🤔</span>
+      <div><strong>Judge’s view:</strong> Why does showing 4 visual telemetry graphs plus a 3-sentence AI summary communicate faster to astronauts (and competition judges) than raw CSV logs?</div>
+    </div>
+  </section>
+
+  <!-- PHASE 8: SHIP IT + AI STUDIO PUBLISH + VERCEL CHECKLIST -->
+  <section id="si-phase-8" class="card">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot" aria-hidden="true"></span>
+      <span class="part-num mono">PHASE 8</span>
+      <h2>Ship It Live (Google AI Studio + Vercel Stretch)</h2>
+      <span class="time-budget">⏱ ~1.5 hours</span>
+    </div>
+    <figure class="svg-figure">
+      <svg viewBox="0 0 700 118" width="700" height="118" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="4-step picture guide to publish a Google AI Studio Build app to Cloud Run on the Starter Tier using a personal Gmail">
+  <rect x="0" y="0" width="700" height="118" rx="8" fill="#E4E5E7" stroke="#C8CACD"/>
+  <text x="16" y="22" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#262626">Picture-Step Guide: Ship Live from Google AI Studio to Cloud Run</text>
+  <rect x="598" y="8" width="88" height="18" rx="4" fill="#EAEBEC" stroke="#C8CACD"/>
+  <text x="642" y="20" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#5A5D62">Illustration</text>
+  
+        <rect x="16" y="38" width="158" height="62" rx="7" fill="#F4F5F6" stroke="#9EA3A8"/>
+        <text x="26" y="56" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#262626">1. Click Publish</text>
+        <text x="26" y="73" font-family="Inter Tight, sans-serif" font-size="8.8" fill="#4A4D52">In AI Studio Build mode</text>
+        <text x="26" y="88" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#C93B08">click Publish (top-right)</text>
+        <line x1="174" y1="68" x2="184" y2="68" stroke="#F2541B" stroke-width="2"/>
+      
+        <rect x="184" y="38" width="158" height="62" rx="7" fill="#F6DFD6" stroke="#9EA3A8"/>
+        <text x="194" y="56" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#262626">2. Click Get Started</text>
+        <text x="194" y="73" font-family="Inter Tight, sans-serif" font-size="8.8" fill="#4A4D52">In Deploy app dialog</text>
+        <text x="194" y="88" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#C93B08">pick Starter Tier (no card)</text>
+        <line x1="342" y1="68" x2="352" y2="68" stroke="#F2541B" stroke-width="2"/>
+      
+        <rect x="352" y="38" width="158" height="62" rx="7" fill="#F4F5F6" stroke="#9EA3A8"/>
+        <text x="362" y="56" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#262626">3. Use Personal Gmail</text>
+        <text x="362" y="73" font-family="Inter Tight, sans-serif" font-size="8.8" fill="#4A4D52">School/Workspace blocked</text>
+        <text x="362" y="88" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#C93B08">on free Starter Tier!</text>
+        <line x1="510" y1="68" x2="520" y2="68" stroke="#F2541B" stroke-width="2"/>
+      
+        <rect x="520" y="38" width="158" height="62" rx="7" fill="#EDF3DB" stroke="#9EA3A8"/>
+        <text x="530" y="56" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#262626">4. Publish App</text>
+        <text x="530" y="73" font-family="Inter Tight, sans-serif" font-size="8.8" fill="#4A4D52">Deploys to Cloud Run</text>
+        <text x="530" y="88" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#C93B08">Test link in Private tab</text>
+        
+      
+  <text x="350" y="111" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#5A5D62">Verify current Starter Tier app limits &amp; Workspace rules at ai.google.dev/gemini-api/docs/aistudio-deploying</text>
+</svg>
+      <figcaption>Figure 13 · Google AI Studio Build mode → Cloud Run deployment steps (use personal Gmail for Starter Tier!).</figcaption>
+    </figure>
+    <div class="split-two">
+      <div class="callout-info" style="margin:0">
+        <h3>Public &amp; Admin Launch Test</h3>
+        <ul class="tips-list">
+          <li>Open your Cloud Run URL in an <strong>Incognito / Private Window</strong>: watch live/replay view load read-only with no login needed.</li>
+          <li>Try clicking Pause without passcode → blocked (HTTP 401).</li>
+          <li>Enter your <code>ADMIN_PASSCODE</code> secret from Cloud Run env vars → overrides unlock &amp; log!</li>
+        </ul>
+      </div>
+      <div class="callout-info" style="margin:0">
+        <h3>"Move It to Vercel" Checklist (Stretch)</h3>
+        <ul class="tips-list">
+          <li>Standard folder structure + zero hardcoded <code>localhost</code> URLs (use <code>VITE_BACKEND_URL</code> env var).</li>
+          <li>Keep secrets like <code>ADMIN_PASSCODE</code> &amp; API keys in Vercel Project Env Vars.</li>
+          <li><strong>Why SSE + REST, not WebSockets:</strong> Vercel Functions WebSockets are in Public Beta with max duration limits (300s Hobby / 800–1800s Pro); SSE auto-reconnects cleanly via <code>EventSource</code>.</li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="ticket-box">
+      <span class="ticket-label">Phase 8 Checkpoint + Ship Ticket</span>
+      <p><strong>Worked Ticket:</strong> "Audit all frontend fetch URLs so zero localhost strings remain, add <code>README.md</code> + architecture SVG, and verify public read-only link + Admin override in an Incognito browser."</p>
+    </div>
+  
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">🤔</span>
+      <div><strong>Ship check:</strong> Why do we always test the deployed Cloud Run URL inside an Incognito / Private browser window right after clicking Publish?</div>
+    </div>
+  </section>
+
+  <!-- EXTRA: REAL HARDWARE + HOW THIS BECOMES ROS 2 -->
+  <section id="si-hardware-ros" class="card">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot lime" aria-hidden="true"></span>
+      <span class="part-num mono">NEXT STEP</span>
+      <h2>Real Hardware Pod (Design) &amp; How This Becomes ROS 2</h2>
+    </div>
+    <figure class="svg-figure">
+      <svg viewBox="0 0 700 206" width="700" height="206" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ESP32 3.3V shared I2C wiring diagram connecting MLX90640 thermal camera, MPU-6050 IMU, VL53L0X distance sensor, ESP32-CAM, and battery divider">
+  <rect x="0" y="0" width="700" height="206" rx="8" fill="#E4E5E7" stroke="#C8CACD"/>
+  <text x="16" y="22" font-family="Sora, sans-serif" font-size="11.5" font-weight="700" fill="#262626">Real Hardware Pod Wiring Block (ESP32 · Clean 3.3V · Shared I2C)</text>
+  <rect x="598" y="8" width="88" height="18" rx="4" fill="#EAEBEC" stroke="#C8CACD"/>
+  <text x="642" y="20" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#5A5D62">Illustration</text>
+
+  <!-- ESP32 Brain -->
+  <rect x="20" y="54" width="166" height="118" rx="8" fill="#262626" stroke="#F2541B" stroke-width="1.8"/>
+  <text x="103" y="76" text-anchor="middle" font-family="Sora, sans-serif" font-size="12" font-weight="800" fill="#EAEBEC">ESP32 / S3</text>
+  <text x="34" y="98" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#A4C639">3V3  ── Clean 3.3V ONLY!</text>
+  <text x="34" y="114" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#38BDF8">GPIO21 ── I2C SDA</text>
+  <text x="34" y="130" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#38BDF8">GPIO22 ── I2C SCL</text>
+  <text x="34" y="146" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#EAEBEC">GPIO34 ── ADC Battery</text>
+  <text x="34" y="162" font-family="JetBrains Mono, monospace" font-size="8" fill="#F2541B">USB / Wi-Fi HTTP → Python</text>
+
+  <!-- Shared I2C Bus Spine -->
+  <line x1="186" y1="118" x2="262" y2="118" stroke="#38BDF8" stroke-width="2.5"/>
+  <line x1="262" y1="54" x2="262" y2="176" stroke="#38BDF8" stroke-width="2"/>
+  <line x1="262" y1="54" x2="292" y2="54" stroke="#38BDF8" stroke-width="1.8"/>
+  <line x1="262" y1="95" x2="292" y2="95" stroke="#38BDF8" stroke-width="1.8"/>
+  <line x1="262" y1="136" x2="292" y2="136" stroke="#38BDF8" stroke-width="1.8"/>
+  <line x1="262" y1="176" x2="292" y2="176" stroke="#9EA3A8" stroke-width="1.8"/>
+
+  <!-- Sensor Blocks -->
+  <rect x="292" y="38" width="214" height="34" rx="6" fill="#F6DFD6" stroke="#E4A893"/>
+  <text x="302" y="54" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#262626">MLX90640 Thermal (32×24)</text>
+  <text x="302" y="66" font-family="JetBrains Mono, monospace" font-size="8" fill="#C93B08">I2C 0x33 · Needs clean 3.3V</text>
+
+  <rect x="292" y="79" width="214" height="34" rx="6" fill="#F4F5F6" stroke="#9EA3A8"/>
+  <text x="302" y="95" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#262626">MPU-6050 / 9250 IMU</text>
+  <text x="302" y="107" font-family="JetBrains Mono, monospace" font-size="8" fill="#5A5D62">I2C 0x68 (or 0x69) · Accel + Gyro</text>
+
+  <rect x="292" y="120" width="214" height="34" rx="6" fill="#F4F5F6" stroke="#9EA3A8"/>
+  <text x="302" y="136" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#262626">VL53L0X ToF Distance</text>
+  <text x="302" y="148" font-family="JetBrains Mono, monospace" font-size="8" fill="#5A5D62">I2C 0x29 · Laser range in mm</text>
+
+  <rect x="292" y="160" width="214" height="34" rx="6" fill="#EDF3DB" stroke="#B5CA74"/>
+  <text x="302" y="176" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#262626">Battery Voltage Divider</text>
+  <text x="302" y="188" font-family="JetBrains Mono, monospace" font-size="8" fill="#4D6310">Two 10kΩ resistors → ADC pin ≤3.3V</text>
+
+  <!-- Camera + Transport on right -->
+  <rect x="524" y="38" width="158" height="72" rx="7" fill="#F4F5F6" stroke="#262626"/>
+  <text x="603" y="58" text-anchor="middle" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#262626">ESP32-CAM / S3</text>
+  <text x="603" y="74" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#5A5D62">Captures JPEG RGB frames</text>
+  <text x="603" y="90" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#C93B08">HTTP / Serial → OpenCV</text>
+
+  <rect x="524" y="122" width="158" height="72" rx="7" fill="#262626" stroke="#A4C639"/>
+  <text x="603" y="144" text-anchor="middle" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#A4C639">HardwareSource</text>
+  <text x="603" y="160" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#EAEBEC">Emits EXACT same JSON</text>
+  <text x="603" y="176" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#38BDF8">SOURCE=hardware</text>
+</svg>
+      <figcaption>Figure 14 · Optional ESP32 hardware pod (3.3V shared I2C: MLX90640 0x33, MPU-6050 0x68, VL53L0X 0x29) feeding HardwareSource.</figcaption>
+    </figure>
+    <div class="build-strip">
+      <div class="build-pill"><strong>Option A (ESP32 Pod):</strong> MLX90640 (32×24, 0x33) + MPU-6050 (0x68) + VL53L0X (0x29) + ESP32-CAM. Clean 3.3V only!</div>
+      <div class="build-pill"><strong>Option B (Raspberry Pi):</strong> Pi 4/5 + Pi Camera + MLX90640 running Python directly onboard.</div>
+      <div class="build-pill"><strong>Option C (Laptop Hybrid):</strong> Plug in a USB webcam for real RGB + simulated thermal/IMU — <em>same JSON, different source!</em></div>
+    </div>
+    <figure class="svg-figure">
+      <svg viewBox="0 0 700 150" width="700" height="150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture bridge diagram showing how the Python MessageBus connects to ROS 2 Humble, Gazebo Fortress, and NVIDIA Isaac Sim in the next course">
+  <rect x="0" y="0" width="700" height="150" rx="8" fill="#E4E5E7" stroke="#C8CACD"/>
+  <text x="16" y="22" font-family="Sora, sans-serif" font-size="11.5" font-weight="700" fill="#262626">Next Lesson Preview: Python Bus ⇄ ROS 2 Humble ⇄ 3D Digital Twin</text>
+  <rect x="598" y="8" width="88" height="18" rx="4" fill="#EAEBEC" stroke="#C8CACD"/>
+  <text x="642" y="20" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#5A5D62">Illustration</text>
+
+  <!-- Left: Today's Python Project -->
+  <rect x="20" y="42" width="194" height="86" rx="8" fill="#F4F5F6" stroke="#262626" stroke-width="1.4"/>
+  <text x="117" y="64" text-anchor="middle" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#262626">Your Python Bus (Today)</text>
+  <text x="117" y="82" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#C93B08">/inspector/rgb/image_raw</text>
+  <text x="117" y="96" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#5A5D62">/inspector/imu · /cmd_vel</text>
+  <text x="117" y="114" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#4D6310">Same 13 topic names!</text>
+
+  <!-- Center: ROS 2 Bridge Node -->
+  <line x1="214" y1="85" x2="256" y2="85" stroke="#F2541B" stroke-width="2.2"/>
+  <rect x="256" y="42" width="188" height="86" rx="8" fill="#262626" stroke="#F2541B" stroke-width="1.8"/>
+  <text x="350" y="64" text-anchor="middle" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#EAEBEC">ros2_bridge_node</text>
+  <text x="350" y="82" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#A4C639">ROS 2 Humble (rclpy)</text>
+  <text x="350" y="98" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#C8CACD">Ubuntu 22.04 · 1:1 msgs</text>
+  <text x="350" y="114" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#38BDF8">Image, Imu, Range, Twist</text>
+  <line x1="444" y1="85" x2="486" y2="85" stroke="#F2541B" stroke-width="2.2"/>
+
+  <!-- Right: Simulators -->
+  <rect x="486" y="42" width="194" height="86" rx="8" fill="#EDF3DB" stroke="#4D6310" stroke-width="1.4"/>
+  <text x="583" y="64" text-anchor="middle" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#262626">3D Digital Twin (Later)</text>
+  <text x="583" y="83" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#262626">Gazebo Fortress (ign gazebo)</text>
+  <text x="583" y="98" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#5A5D62">via ros-humble-ros-gz</text>
+  <text x="583" y="114" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#4D6310">or NVIDIA Isaac Sim Bridge</text>
+</svg>
+      <figcaption>Figure 15 · Next course lesson: bridge our exact 13 Python topics to ROS 2 Humble, Gazebo Fortress (ign gazebo), or Isaac Sim.</figcaption>
+    </figure>
+    <p class="micro-note">
+      <strong>Note for the next course:</strong> Today requires zero ROS 2. Next module runs on <strong>Ubuntu 22.04 + ROS 2 Humble</strong> using <strong>Gazebo Fortress</strong> (<code>ign gazebo</code>, <code>ros-humble-ros-gz</code>) or <strong>NVIDIA Isaac Sim</strong> (whose <code>isaacsim.ros2.bridge</code> supports Humble and Jazzy).
+    </p>
+  </section>
+
+  <!-- EXPECTED OUTPUTS + TROUBLESHOOTING + RUBRIC -->
+  <section id="si-outputs" class="card expected-card">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot lime" aria-hidden="true"></span>
+      <h2>Expected Outputs, Success Rules &amp; Troubleshooting</h2>
+    </div>
+    <div class="split-two">
+      
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">Example Finding JSON (/inspector/findings)</span>
+      </div>
+      <pre><code>{
+  &quot;id&quot;: &quot;F-002&quot;, &quot;panel_id&quot;: &quot;PANEL_STBD_B&quot;,
+  &quot;kind&quot;: &quot;hotspot&quot;, &quot;peak_temp_c&quot;: 88.4,
+  &quot;severity_score&quot;: 86.2, &quot;severity&quot;: &quot;CRITICAL&quot;,
+  &quot;yolo_conf&quot;: 0.93, &quot;gemini_agrees&quot;: true,
+  &quot;note&quot;: &quot;Short-circuit hotspot near power bus&quot;
+}</code></pre>
+    </div>
+  
+      
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">Example Mission + Audit Log</span>
+      </div>
+      <pre><code>[00:01] STATE IDLE -&gt; UNDOCK (batt 100%)
+[00:14] WAYPOINT W3 -&gt; PORT_A crack [HIGH 68]
+[00:26] WAYPOINT W5 -&gt; STBD_B hotspot [CRITICAL 86]
+[00:31] ADMIN_CMD: PAUSE (actor=admin, mode=live)
+[00:48] STATE RETURN -&gt; DOCKED (replay saved)</code></pre>
+    </div>
+  
+    </div>
+    <div class="scoreboard-grid" style="margin:8px 0">
+      <div class="score-tile"><div class="score-val mono">≥ 85%</div><div class="score-lbl">Planted damage detected</div></div>
+      <div class="score-tile"><div class="score-val mono">&lt; 10%</div><div class="score-lbl">False alarm rate</div></div>
+      <div class="score-tile"><div class="score-val mono">Private Tab</div><div class="score-lbl">Public live/replay + Admin override verified</div></div>
+    </div>
+
+    <h3 style="margin-top:10px">Friendly Troubleshooting Table (9 Fixes)</h3>
+    <table class="data-table">
+      <thead><tr><th>What Happened</th><th>Why It Happened</th><th>Quick Fix</th></tr></thead>
+      <tbody>
+      <tr>
+        <td class="fw6">AI Studio app opens to a blank white page</td>
+        <td>A React syntax error or missing env var crashed on boot before rendering.</td>
+        <td>Open Browser DevTools Console (F12), copy the red error, and paste it straight back to Claude for a patch ticket.</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">HTTP 429 &quot;Too Many Requests&quot; stops AI inspection</td>
+        <td>Your free tier hit its requests-per-minute or daily limit.</td>
+        <td>Route calls through ai_router.py so it sleeps 2s and falls back cleanly from Provider A → B → C.</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">YOLO finds 0 defects on synthetic panels</td>
+        <td>Too few epochs, wrong label coordinates, or normalized box numbers outside 0..1.</td>
+        <td>Draw YOLO labels back onto 10 training images to inspect boxes visually, then train 30+ epochs with imgsz=320.</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Admin passcode is rejected even when typed right</td>
+        <td>ADMIN_PASSCODE env var was not set in Cloud Run/Vercel, or trailing whitespace slipped into .env.</td>
+        <td>Strip spaces in Python (os.getenv(&quot;ADMIN_PASSCODE&quot;, &quot;&quot;).strip()) and verify the secret in your deploy panel.</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Live SSE feed stops updating after 60 seconds</td>
+        <td>Idle proxy timeout or response buffering (Nginx/Cloudflare/serverless duration cap).</td>
+        <td>Send an SSE heartbeat comment (&quot;: ping\n\n&quot;) every 10s, set X-Accel-Buffering: no, and use EventSource auto-reconnect.</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Live deployed link shows &quot;Offline&quot; when laptop sleeps</td>
+        <td>Public Cloud Run/Vercel frontend cannot reach localhost:8000 on your closed laptop.</td>
+        <td>Fall back automatically to bundled mission_replay.json (&quot;Replay Mode&quot; badge) whenever BACKEND_URL is unreachable.</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Thermal hotspot shows normal grey in OpenCV check</td>
+        <td>Thermal array was clipped to uint8 wrong or checked Blue channel instead of scaled °C.</td>
+        <td>Keep raw float °C array (20°C–110°C) in ThermalMsg and threshold &gt; 65°C before applying a colormap for display.</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Hardware build is fine alone, crashes when all 3 sensors plug in</td>
+        <td>Wrong voltage (5V into 3.3V ESP32/MLX90640) or duplicate I2C address without pull-up stability.</td>
+        <td>Power everything from clean 3.3V, keep wires &lt; 15 cm, and run an I2C scanner expecting 0x29, 0x33, and 0x68.</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Gemini returns prose instead of clean JSON findings</td>
+        <td>Free-form prompt didn’t force a JSON schema.</td>
+        <td>Ask for raw JSON keys (label, confidence, reason) and wrap json.loads() in a try/except fallback using OpenCV + YOLO.</td>
+      </tr>
+    </tbody>
+    </table>
+
+    <div class="split-two" style="margin-top:10px">
+      <div>
+        <h3>What to Hand In (Deliverables)</h3>
+        <ul class="deliv-list">
+          <li><strong>Live URL + GitHub repo</strong> (tested in Incognito/Private window)</li>
+          <li><strong>Screen recording</strong> showing live flyover, findings, &amp; Admin override</li>
+          <li><strong>Exported Report PDF</strong> with all 4 telemetry graphs + AI summary</li>
+          <li><strong>Architecture diagram + <code>PROJECT_STATE.md</code></strong> + LinkedIn post</li>
+        </ul>
+      </div>
+      
+    <div class="capture-slot">
+      <span class="cam-glyph" aria-hidden="true">📷</span>
+      <strong>Put your own screenshot here</strong>
+      <span>Paste your live AI Studio dashboard + Admin Report screenshot here.</span>
+    </div>
+  
+    </div>
+
+    <h3 style="margin-top:8px">Grading Rubric (100 Points)</h3>
+    <table class="data-table">
+      <thead><tr><th>Area</th><th>What Earns Full Credit</th><th class="num">Pts</th></tr></thead>
+      <tbody>
+        
+      <tr>
+        <td class="fw6">Task 0 &amp; Phase 1 · Prep, Contracts &amp; Workflow</td>
+        <td>Colab model trained + saved; repo tree, 13 topic contracts, PROJECT_STATE.md, and .env.example clean.</td>
+        <td class="mono num fw6">15</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Phases 2–3 · Bus, SensorSource &amp; 2D Fake World</td>
+        <td>Pluggable SimSource feeds bus; 2D spacecraft draws 3 synchronized camera views (RGB, Thermal, Depth).</td>
+        <td class="mono num fw6">20</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Phases 4–5 · AI Eyes &amp; Mission Brain</td>
+        <td>OpenCV + YOLO + AI Router detect ≥85% damage, compute severity, complete waypoints, log audit actions.</td>
+        <td class="mono num fw6">25</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Phases 6–7 · Dashboard, Auth &amp; 4-Graph Report</td>
+        <td>Live/Replay SSE UI, palette picker, env-var Admin passcode, and Admin-only Report with 4 charts + AI summary.</td>
+        <td class="mono num fw6">25</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Phase 8 · Shipped Link, Hardware/ROS Map &amp; Pitch</td>
+        <td>Public link works in Private Window, 2-min pitch ready, README + architecture + deliverables complete.</td>
+        <td class="mono num fw6">15</td>
+      </tr>
+    
+        <tr class="total-row"><td colspan="2" class="fw6">Total Score</td><td class="mono num fw6">100</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- INTERVIEW PAGE + RESOURCES + CHALLENGES + CUT LINE + INSTRUCTOR NOTES -->
+  <section id="si-interview" class="card rubric-card">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot" aria-hidden="true"></span>
+      <h2>2-Minute Portfolio Interview Pitch &amp; Cut Line</h2>
+    </div>
+    <div class="callout-info">
+      <strong>30-Second Pitch:</strong> "I built <em>Space Inspector</em>, an autonomous free-flying satellite inspection system in Python, OpenCV, YOLO, and Gemini Vision with a live FastAPI + React console. It fuses RGB, thermal, and depth sensors over a ROS-2-shaped topic bus, guards overrides behind an audited env-var admin gate, and swaps seamlessly from 2D simulation to a real ESP32 sensor pod or ROS 2 Humble later."
+    </div>
+    <div class="split-two">
+      <div>
+        <h3>3 Technical Talking Points</h3>
+        <ul class="tips-list">
+          <li><strong>Decoupled Contracts:</strong> Same 13 internal topics and <code>SensorSource</code> plugin mean downstream AI &amp; UI never change for hardware.</li>
+          <li><strong>3-Tier Resilient Vision:</strong> OpenCV catches thermal/depth physics, Colab YOLO boxes cracks, and the AI Router fails over cleanly on 429 limits.</li>
+          <li><strong>Production Web Engineering:</strong> Server-Sent Events with replay fallback &amp; timing-safe server passcode verification.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>3 Hard Questions (Ready Answers)</h3>
+        <ul class="tips-list">
+          <li><em>Why SSE over WebSockets?</em> One-way telemetry fits SSE natively with browser auto-reconnect and zero Vercel Beta timeout risk.</li>
+          <li><em>What if Gemini hits quota?</em> Our AI Router fails over across free providers and falls back to local OpenCV + YOLO offline.</li>
+          <li><em>How do you move to 3D Gazebo?</em> Write one <code>ros2_bridge_node</code> mapping our 13 dicts 1:1 onto ROS 2 Humble messages.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="cutline-grid">
+      <div class="cutline-must">
+        <h3 style="color:var(--lime-ink)">Must Ship (Before Deadline)</h3>
+        <ul class="tips-list" style="margin-bottom:0">
+          <li>Task 0 Colab model saved (<code>best.pt</code>) + 13 topic contracts</li>
+          <li>Phases 2–5: Bus, SimSource, 2D world, 3-eye AI + Replay file</li>
+          <li>Phases 6–8: Public Cloud Run link, Admin passcode &amp; 4-graph Report</li>
+        </ul>
+      </div>
+      <div class="cutline-stretch">
+        <h3>Stretch Goals (Only After Must-Ship Works!)</h3>
+        <ul class="tips-list" style="margin-bottom:0">
+          <li>Move frontend/API to Vercel + Cloud Run hybrid</li>
+          <li>Build physical ESP32 + MLX90640 + MPU-6050 sensor pod</li>
+          <li>Add Gazebo Fortress / Isaac Sim 3D bridge &amp; voice alerts</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="split-two" style="margin-top:10px">
+      <div>
+        <h3>Free Verified Resources</h3>
+        <ul class="res-list">
+      <li>
+        <a href="https://ai.google.dev/gemini-api/docs/aistudio-deploying" target="_blank" rel="noopener noreferrer">Google AI Studio Deployment Docs</a>
+        <span class="res-desc"> — Official Publish → Cloud Run steps, Starter Tier rules, and personal Gmail vs Workspace eligibility.</span>
+      </li>
+    
+      <li>
+        <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">Gemini API Pricing &amp; Free Tier Docs</a>
+        <span class="res-desc"> — Official current free-tier rate limits and privacy/training terms.</span>
+      </li>
+    
+      <li>
+        <a href="https://github.com/cheahjs/free-llm-api-resources" target="_blank" rel="noopener noreferrer">Live Free LLM API Tracker (cheahjs)</a>
+        <span class="res-desc"> — Community-updated list of free AI API quotas across Gemini, Groq, OpenRouter, Mistral, NIM, Cerebras, and GitHub Models.</span>
+      </li>
+    
+      <li>
+        <a href="https://docs.ultralytics.com/modes/train/" target="_blank" rel="noopener noreferrer">Ultralytics YOLO Training Docs</a>
+        <span class="res-desc"> — Verified Colab !pip install ultralytics and yolo detect train commands.</span>
+      </li>
+    
+      <li>
+        <a href="https://fastapi.tiangolo.com/tutorial/server-sent-events/" target="_blank" rel="noopener noreferrer">FastAPI Server-Sent Events (SSE) Docs</a>
+        <span class="res-desc"> — Official EventSourceResponse &amp; StreamingResponse patterns for live Python streams.</span>
+      </li>
+    
+      <li>
+        <a href="https://vercel.com/docs/functions/streaming-functions" target="_blank" rel="noopener noreferrer">Vercel Functions Streaming &amp; WebSockets</a>
+        <span class="res-desc"> — Explains SSE support and Public Beta WebSocket duration limits on Vercel.</span>
+      </li>
+    
+      <li>
+        <a href="https://docs.ros.org/en/humble/p/sensor_msgs/" target="_blank" rel="noopener noreferrer">ROS 2 Humble sensor_msgs &amp; Gazebo Fortress Bridge</a>
+        <span class="res-desc"> — Official ROS 2 Humble message contracts (Image, Imu, BatteryState, Range) and ros_gz bridge.</span>
+      </li>
+    
+      <li>
+        <a href="https://docs.isaacsim.omniverse.nvidia.com/" target="_blank" rel="noopener noreferrer">NVIDIA Isaac Sim ROS 2 Bridge Docs</a>
+        <span class="res-desc"> — Shows current Humble &amp; Jazzy ROS 2 bridge setup for the next course module.</span>
+      </li>
+    </ul>
+      </div>
+      <div>
+        <h3>Optional Challenges</h3>
+        <ul class="adv-list"><li>3D Digital Twin: Launch a Gazebo Fortress (ros-humble-ros-gz) or Isaac Sim satellite model via Phase 9’s bridge.</li><li>Real Hardware Pod: Build the ESP32 + MLX90640 + MPU-6050 pod and swap SOURCE=hardware without changing dashboard code.</li><li>Multi-Robot Fleet: Give every bus topic a robot namespace (/bot_1/..., /bot_2/...) so two inspectors split panels.</li><li>Voice Mission Alerts: Use browser Web Speech API when a CRITICAL severity finding arrives.</li><li>Vercel Hybrid Deploy: Host the Next.js/React frontend on Vercel calling your Cloud Run Python SSE backend.</li><li>Zero-Label Anomaly Check: Train an autoencoder on clean panels so unseen scratch shapes still trigger flags.</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTRUCTOR NOTES -->
+  <section class="card instructor-card">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot" aria-hidden="true"></span>
+      <h2>Notes for the Instructor (Design Fixes &amp; Verified Rules)</h2>
+    </div>
+    <ul class="notes-list"><li>Starter Tier vs Workspace: Google AI Studio Starter Tier (free Cloud Run hosting without billing) does not work with Google Workspace / school accounts; students must use a personal Gmail or link a paid Cloud project. Recent docs list up to 10 Starter Tier apps (check ai.google.dev/gemini-api/docs/aistudio-deploying for latest cap).</li><li>Vercel Reality Check: Rather than fragile WebSockets (which are in Public Beta on Vercel with 300s Hobby / 800–1800s Pro duration caps), the backend streams telemetry over HTTP Server-Sent Events (SSE) + POST commands with native EventSource auto-reconnect.</li><li>Public Link Guarantee: Because students deploy a web dashboard to AI Studio while their Python robot core often runs locally during demos, the UI auto-detects unreachable BACKEND_URL and switches cleanly to a labelled &quot;Replay Mode&quot; playing recorded mission JSON.</li><li>Passcode Safety: Every code snippet reads ADMIN_PASSCODE strictly from environment variables via os.getenv() and never embeds a literal passcode anywhere in the sheet or HTML.</li><li>Zero Invented Rate Limits: Free-tier RPM/RPD caps shift monthly across all 9 providers, so the sheet points to each official pricing/limits URL plus cheahjs/free-llm-api-resources rather than printing stale numbers.</li><li>ROS 2 Strict Isolation: No ROS 2 installation is needed in Task 0 or Phases 1–8; ROS 2 Humble, Ubuntu 22.04, Gazebo Fortress (ign gazebo / ros-humble-ros-gz), and Isaac Sim (Humble/Jazzy bridge) appear strictly in the &quot;How this becomes ROS 2&quot; transition map.</li></ul>
+  </section>
+</article>
+  <div class="screen-footer">Space Inspector · A4 Print-Ready Student Project Sheet</div>
+  <script>
+    function toggleChecklist() {
+      var boxes = document.querySelectorAll('.chk-row input[type="checkbox"]');
+      var done = 0;
+      boxes.forEach(function (b) { if (b.checked) done++; });
+      var counter = document.getElementById('checklist-counter');
+      if (counter) counter.textContent = done + ' / ' + boxes.length + ' done';
+    }
+  </script>
+</body>
+</html>

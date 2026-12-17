@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mobile Robot Task – Obstacle Avoidance (Ultrasonic → Lidar)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+  :root {
+    --bg-canvas: #D8DADF;
+    --bg-card: #EAEBEC;
+    --bg-inset: #E4E5E7;
+    --ink: #262626;
+    --ink-muted: #5A5D62;
+    --border: #C8CACD;
+    --border-strong: #9EA3A8;
+    --orange: #F2541B;
+    --orange-ink: #C93B08;
+    --silver: #9EA3A8;
+    --lime: #A4C639;
+    --lime-ink: #4D6310;
+    --code-bg: #222426;
+    --code-fg: #E6E8EB;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-canvas);
+    color: var(--ink);
+    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 13.5px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono, code, pre {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .num { font-variant-numeric: tabular-nums; text-align: right; }
+  .fw6 { font-weight: 600; }
+
+  .sheet-doc {
+    width: 100%;
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 16px 0 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-x: clip;
+  }
+
+  body.standalone-sheet .sheet-doc {
+    padding: 18px 14px 32px;
+  }
+
+  .card {
+    position: relative;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    min-width: 0;
+    scroll-margin-top: 78px;
+    box-shadow: 0 12px 32px rgba(38, 38, 38, 0.06);
+  }
+
+  .pdf-export-page {
+    width: 794px;
+    height: 1123px;
+    background: #EAEBEC;
+    color: #262626;
+    padding: 36px 42px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-sizing: border-box;
+    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .pdf-export-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #C8CACD;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    color: #5A5D62;
+  }
+  .pdf-export-head strong { color: #262626; font-weight: 700; }
+  .pdf-export-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .pdf-export-page .card {
+    background: #F4F5F6;
+    box-shadow: none;
+    padding: 12px 15px;
+    border-radius: 10px;
+  }
+  .pdf-export-page .blueprint-header {
+    background-color: #EFF0F2;
+  }
+  .pdf-export-page code {
+    border: none;
+    border-radius: 0;
+    padding: 0 1px;
+    background: transparent;
+    font-weight: 600;
+    color: #1F2124;
+  }
+  .pdf-export-page .code-shell pre code {
+    background: transparent;
+    font-weight: 400;
+    color: var(--code-fg);
+    padding: 0;
+  }
+  .pdf-export-page .callout-question > div {
+    min-width: 0;
+    flex: 1;
+  }
+  .pdf-export-page .code-shell pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 9.2px;
+    line-height: 1.32;
+    padding: 8px 11px;
+  }
+  .pdf-export-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid #C8CACD;
+    padding-top: 8px;
+    margin-top: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    color: #5A5D62;
+  }
+  .pdf-export-foot .page-num { color: #262626; font-weight: 600; }
+
+  .header-card,
+  .checklist-card,
+  .mindmap-card,
+  .concept-card,
+  .expected-card,
+  .deliverables-card,
+  .rubric-card,
+  .resources-card,
+  .instructor-card,
+  .code-group {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .screw {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #D7D9DC 0%, #9EA3A8 70%, #7C8187 100%);
+    border: 0.5px solid #8A8F95;
+    pointer-events: none;
+  }
+  .screw.tl { top: 8px; left: 8px; }
+  .screw.tr { top: 8px; right: 8px; }
+  .screw.bl { bottom: 8px; left: 8px; }
+  .screw.br { bottom: 8px; right: 8px; }
+
+  .blueprint-header {
+    background-color: #ECEDEF;
+    background-image:
+      linear-gradient(to right, rgba(158, 163, 168, 0.16) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(158, 163, 168, 0.16) 1px, transparent 1px);
+    background-size: 18px 18px;
+    border-top: 3px solid var(--orange);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 14px;
+  }
+
+  .header-copy { flex: 1; min-width: 0; }
+
+  .kicker-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    margin: 0 0 6px;
+    font-family: 'Sora', sans-serif;
+    font-size: 22.5px;
+    line-height: 1.15;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    line-height: 1.25;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  h3 {
+    margin: 0 0 5px;
+    font-family: 'Sora', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .subtitle {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 13px;
+    max-width: 56ch;
+  }
+
+  .header-svg-wrap {
+    flex-shrink: 0;
+    max-width: 100%;
+    background: rgba(241, 242, 244, 0.85);
+    border-radius: 8px;
+  }
+  .header-svg-wrap svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .prop-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    font-size: 12.5px;
+  }
+  .prop-table th, .prop-table td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .prop-table tr:last-child th, .prop-table tr:last-child td { border-bottom: none; }
+  .prop-table th {
+    width: 155px;
+    color: var(--ink-muted);
+    font-weight: 500;
+    background: var(--bg-inset);
+    border-right: 1px solid var(--border);
+  }
+
+  .prop-priority {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #F6DFD6;
+    color: var(--orange-ink);
+    border: 1px solid #E4A893;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .tag-pill {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 500;
+    margin-right: 4px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 11px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .node-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--orange);
+    flex-shrink: 0;
+  }
+  .node-dot.lime { background: var(--lime); border: 1px solid var(--lime-ink); }
+
+  .part-num {
+    font-size: 11px;
+    font-weight: 600;
+    color: #EAEBEC;
+    background: var(--ink);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  .checklist-counter {
+    margin-left: auto;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--lime-ink);
+    background: #EDF3DB;
+    border: 1px solid #C2D685;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .checklist-list { display: flex; flex-direction: column; gap: 6px; }
+  .chk-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    cursor: pointer;
+    transition: border-color 140ms ease, background 140ms ease;
+  }
+  .chk-row:hover { border-color: var(--border-strong); background: #E9EAEC; }
+  .chk-row input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+  .chk-box {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border-strong);
+    background: #EAEBEC;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .chk-row input:checked + .chk-box {
+    background: var(--orange);
+    border-color: var(--orange-ink);
+  }
+  .chk-row input:checked + .chk-box::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 5px;
+    height: 9px;
+    border: solid #F1F2F4;
+    border-width: 0 2px 2px 0;
+    transform: rotate(42deg);
+  }
+  .chk-row input:checked ~ .chk-text {
+    text-decoration: line-through;
+    color: var(--ink-muted);
+  }
+  .chk-text { flex: 1; font-size: 12.8px; }
+  .chk-ref {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  p { margin: 0 0 9px; }
+  p:last-child { margin-bottom: 0; }
+  .lead { font-size: 13.5px; color: var(--ink); }
+
+  code {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    padding: 0 4px;
+    border-radius: 4px;
+    font-size: 11.8px;
+    color: #1F2124;
+  }
+
+  .build-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .build-pill {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .concept-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 10px 0 12px;
+  }
+  .concept-item {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .concept-item p { margin: 0; font-size: 12.5px; color: var(--ink-muted); }
+
+  .svg-figure {
+    margin: 10px 0;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .svg-figure svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 8px;
+  }
+  .svg-figure figcaption {
+    margin-top: 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+  }
+
+  .code-shell {
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1px solid #3A3D42;
+    background: var(--code-bg);
+    margin: 8px 0 10px;
+  }
+  .code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #2C2F33;
+    border-bottom: 1px solid #3C4046;
+    padding: 5px 10px;
+  }
+  .code-dots { display: inline-flex; gap: 5px; }
+  .code-dots i {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #5C6168;
+  }
+  .code-dots i:first-child { background: var(--orange); }
+  .code-lang {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: #B4B8BE;
+  }
+  .code-shell pre {
+    margin: 0;
+    padding: 10px 13px;
+    overflow-x: auto;
+    color: var(--code-fg);
+    font-size: 11px;
+    line-height: 1.45;
+    tab-size: 4;
+  }
+  .code-shell pre code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  .verify-tag {
+    display: inline-block;
+    background: var(--orange);
+    color: #F4F5F6;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 0 5px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    vertical-align: middle;
+  }
+
+  .split-two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 8px 0;
+    align-items: stretch;
+  }
+  .split-two.align-top { align-items: start; }
+
+  .callout-info {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    margin: 8px 0;
+  }
+  .callout-question {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #F6ECE8;
+    border: 1px solid #E4A893;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 10px 0 2px;
+    font-size: 12.5px;
+  }
+  .q-icon { font-size: 17px; line-height: 1.2; flex-shrink: 0; }
+
+  .capture-slot {
+    border: 1.5px dashed var(--border-strong);
+    background: var(--bg-inset);
+    border-radius: 8px;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 5px;
+    min-height: 148px;
+    color: var(--ink-muted);
+    font-size: 12px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .capture-slot strong { color: var(--ink); font-size: 12.5px; }
+  .cam-glyph { font-size: 20px; }
+
+  .tips-list, .deliv-list, .res-list, .adv-list, .notes-list {
+    margin: 6px 0 8px;
+    padding-left: 18px;
+  }
+  .tips-list li, .deliv-list li, .res-list li, .adv-list li, .notes-list li {
+    margin-bottom: 5px;
+    font-size: 12.8px;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 8px 0 4px;
+    font-size: 12.2px;
+  }
+  .data-table th, .data-table td {
+    padding: 7px 9px;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .data-table th:last-child, .data-table td:last-child { border-right: none; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table thead th {
+    background: #DFE1E4;
+    font-family: 'Sora', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .total-row td { background: #DFE1E4; }
+
+  .expected-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+  .scoreboard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .score-tile {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .score-val {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--orange-ink);
+    margin-bottom: 3px;
+  }
+  .score-lbl { font-size: 11.8px; color: var(--ink-muted); }
+
+  .success-box {
+    background: #EDF3DB;
+    border: 1px solid #B5CA74;
+    border-radius: 8px;
+    padding: 11px 14px;
+  }
+  .done-copy { margin: 0; font-size: 12.8px; color: #262626; }
+
+  .res-list a {
+    color: var(--orange-ink);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(201, 59, 8, 0.35);
+  }
+  .res-list a:hover { border-bottom-color: var(--orange-ink); }
+  .res-desc { color: var(--ink-muted); }
+
+  .micro-note { font-size: 11.5px; color: var(--ink-muted); margin-top: 4px; }
+
+  .instructor-card {
+    background: #E8E9EC;
+    border-style: dashed;
+  }
+
+  .standalone-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(228, 229, 231, 0.95);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(6px);
+  }
+  .standalone-bar-inner {
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .standalone-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Sora', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .standalone-print-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--ink);
+    color: #F1F2F4;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .standalone-print-btn:hover { background: #383A3E; }
+
+  .screen-footer {
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-muted);
+    padding: 8px 0 22px;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 13mm 12mm 16mm 12mm;
+    @top-left {
+      content: "MOBILE ROBOT TASK – OBSTACLE AVOIDANCE";
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7.5pt;
+      color: #6B7076;
+    }
+    @top-right {
+      content: "ROS 2 HUMBLE · GAZEBO FORTRESS · RVIZ2";
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7.5pt;
+      color: #6B7076;
+    }
+    @bottom-center {
+      content: "Obstacle Avoidance Task · page " counter(page);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5pt;
+      color: #4A4D52;
+    }
+  }
+
+  @media print {
+    html, body {
+      background: #FFFFFF !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .no-print, .screen-footer {
+      display: none !important;
+    }
+    .sheet-doc {
+      max-width: none;
+      padding: 0;
+      gap: 11px;
+    }
+    .card {
+      background: #F7F8F9 !important;
+      border: 1px solid #C8CACD !important;
+      box-shadow: none !important;
+      padding: 13px 15px;
+    }
+    .blueprint-header {
+      background-color: #F2F3F5 !important;
+    }
+    .code-shell pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 9.2px;
+      line-height: 1.32;
+      padding: 8px 11px;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .header-top { flex-direction: column; align-items: flex-start; }
+    .concept-grid, .split-two, .build-strip, .scoreboard-grid { grid-template-columns: 1fr; }
+    .prop-table th { width: 115px; }
+    .data-table { display: block; overflow-x: auto; }
+  }
+</style>
+</head>
+<body class="standalone-sheet">
+  <div class="standalone-bar no-print">
+    <div class="standalone-bar-inner">
+      <span class="standalone-brand">
+        <span class="node-dot" aria-hidden="true"></span>
+        <span>Mobile Robot Task – Obstacle Avoidance · Print View</span>
+      </span>
+      <button type="button" class="standalone-print-btn" onclick="window.print()">
+        Print / Save as PDF
+      </button>
+    </div>
+  </div>
+  <article class="sheet-doc">
+  <!-- HEADER BLOCK -->
+  <header id="section-overview" class="card header-card blueprint-header">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <span class="screw bl" aria-hidden="true"></span>
+    <span class="screw br" aria-hidden="true"></span>
+
+    <div class="header-top">
+      <div class="header-copy">
+        <div class="kicker-line">
+          <span class="node-dot" aria-hidden="true"></span>
+          <span>BEGINNER MISSION · ROS 2 HUMBLE · GAZEBO FORTRESS · RVIZ2</span>
+        </div>
+        <h1>Mobile Robot Task – Obstacle Avoidance (Ultrasonic → Lidar)</h1>
+        <p class="subtitle">
+          Teach a tiny two-wheel robot to explore an arena without crashing! First use a single front cone sensor, then upgrade to a 360° laser eye.
+        </p>
+      </div>
+      <div class="header-svg-wrap">
+        <svg viewBox="0 0 264 118" width="264" height="118" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minimalist line-art two-wheel mobile robot with orange LED and sensor waves">
+  <defs>
+    <linearGradient id="chassisMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C8CACD"/>
+      <stop offset="50%" stop-color="#9EA3A8"/>
+      <stop offset="100%" stop-color="#767B82"/>
+    </linearGradient>
+    <pattern id="hdrGrid" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M 12 0 L 0 0 0 12" fill="none" stroke="#C8CACD" stroke-width="0.6"/>
+    </pattern>
+  </defs>
+
+  <rect x="2" y="2" width="260" height="114" rx="8" fill="url(#hdrGrid)" opacity="0.55" stroke="#C8CACD" stroke-width="1"/>
+
+  <!-- Top-down 2-wheel diff-drive box robot (facing right) -->
+  <g transform="translate(28, 22)">
+    <!-- Left and right wheels -->
+    <rect x="28" y="4" width="34" height="10" rx="3" fill="#262626" stroke="#9EA3A8" stroke-width="1"/>
+    <rect x="28" y="60" width="34" height="10" rx="3" fill="#262626" stroke="#9EA3A8" stroke-width="1"/>
+    <!-- Rear ball caster -->
+    <circle cx="14" cy="37" r="6" fill="#9EA3A8" stroke="#262626" stroke-width="1.2"/>
+
+    <!-- Robot box body -->
+    <rect x="16" y="14" width="66" height="46" rx="8" fill="#E4E5E7" stroke="#262626" stroke-width="2"/>
+    <rect x="24" y="21" width="50" height="32" rx="4" fill="url(#chassisMetal)" fill-opacity="0.35" stroke="#9EA3A8" stroke-width="1"/>
+
+    <!-- 360 Lidar puck on top -->
+    <circle cx="49" cy="37" r="11" fill="#262626" stroke="#9EA3A8" stroke-width="1.3"/>
+    <circle cx="49" cy="37" r="4.5" fill="#3A3D42" stroke="#F2541B" stroke-width="1.2"/>
+
+    <!-- Front ultrasonic sensor bar -->
+    <rect x="78" y="29" width="7" height="16" rx="2" fill="#262626"/>
+    <!-- Small orange status LED -->
+    <circle cx="67" cy="25" r="2.6" fill="#F2541B"/>
+    <!-- Forward arrow -->
+    <polygon points="88,37 82,33 82,41" fill="#F2541B"/>
+
+    <!-- Ultrasonic / lidar sensor wave arcs -->
+    <path d="M 96 27 A 18 18 0 0 1 96 47" fill="none" stroke="#F2541B" stroke-width="2" stroke-linecap="round"/>
+    <path d="M 106 20 A 28 28 0 0 1 106 54" fill="none" stroke="#F2541B" stroke-width="1.6" stroke-linecap="round" opacity="0.75"/>
+    <path d="M 116 13 A 38 38 0 0 1 116 61" fill="none" stroke="#4D6310" stroke-width="1.4" stroke-dasharray="3 2" stroke-linecap="round"/>
+
+    <!-- Target wall segment -->
+    <rect x="136" y="10" width="12" height="54" rx="2" fill="#262626" opacity="0.88"/>
+    <line x1="136" y1="10" x2="148" y2="64" stroke="#9EA3A8" stroke-width="0.8" opacity="0.4"/>
+    <circle cx="136" cy="37" r="3" fill="#F2541B"/>
+
+    <text x="49" y="84" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#4A4D52">tiny_bot · 2W + CASTER</text>
+    <text x="142" y="84" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#C93B08">0.50 m</text>
+  </g>
+</svg>
+      </div>
+    </div>
+
+    <table class="prop-table" aria-label="Task properties">
+      <tbody>
+        <tr><th>Priority</th><td><span class="prop-priority">High (Core Autonomy)</span></td></tr>
+<tr><th>Field</th><td><span class="tag-pill">ROS2</span> <span class="tag-pill">Simulation</span> <span class="tag-pill">Sensors</span></td></tr>
+<tr><th>Estimated time</th><td>2–3 hours</td></tr>
+<tr><th>Difficulty</th><td>Beginner</td></tr>
+      </tbody>
+    </table>
+  </header>
+
+  <!-- A. THE BIG PICTURE -->
+  <section id="section-big-picture" class="card mindmap-card" aria-labelledby="big-picture-title">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot lime" aria-hidden="true"></span>
+      <h2 id="big-picture-title">The Big Picture: How the Robot Stays Safe</h2>
+    </div>
+    <p class="lead">
+      Every smart robot repeats three simple steps: look around, make a quick choice, and steer its wheels.
+    </p>
+    <figure class="svg-figure">
+      <svg viewBox="0 0 700 268" width="700" height="268" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mind map showing the robot in the center with 5 branches: Sense, Think, Move, Gazebo, and RViz">
+  <defs>
+    <marker id="mmArrowOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F2541B"/>
+    </marker>
+    <marker id="mmArrowDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4A4D52"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="700" height="268" rx="8" fill="#EAEBEC" stroke="#C8CACD" stroke-width="1"/>
+  <rect x="598" y="8" width="88" height="20" rx="4" fill="#E4E5E7" stroke="#C8CACD"/>
+  <text x="642" y="21" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600" fill="#5A5D62">Illustration</text>
+
+  <!-- Connector branches from center (350, 143) -->
+  <path d="M 272 126 L 195 84" stroke="#F2541B" stroke-width="1.8" marker-end="url(#mmArrowOrange)"/>
+  <path d="M 350 104 L 350 74" stroke="#F2541B" stroke-width="1.8" marker-end="url(#mmArrowOrange)"/>
+  <path d="M 428 126 L 505 84" stroke="#F2541B" stroke-width="1.8" marker-end="url(#mmArrowOrange)"/>
+  <path d="M 272 160 L 195 204" stroke="#4A4D52" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#mmArrowDark)"/>
+  <path d="M 428 160 L 505 204" stroke="#4A4D52" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#mmArrowDark)"/>
+
+  <!-- Top flow hint arrows between Sense -> Think -> Move -->
+  <path d="M 206 60 L 250 60" stroke="#4D6310" stroke-width="1.5" marker-end="url(#mmArrowDark)"/>
+  <path d="M 450 60 L 494 60" stroke="#4D6310" stroke-width="1.5" marker-end="url(#mmArrowDark)"/>
+
+  <!-- Center Node: Robot -->
+  <rect x="266" y="106" width="168" height="74" rx="12" fill="#262626" stroke="#F2541B" stroke-width="2"/>
+  <circle cx="282" cy="122" r="4" fill="#F2541B"/>
+  <text x="350" y="132" text-anchor="middle" font-family="Sora, sans-serif" font-size="13" font-weight="700" fill="#EAEBEC">tiny_bot</text>
+  <text x="350" y="149" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10.5" fill="#C8CACD">2 Wheels + Sensors</text>
+  <text x="350" y="166" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#A4C639">Avoids walls by itself</text>
+
+  <!-- Branch 1: Sense -->
+  <rect x="18" y="36" width="186" height="58" rx="9" fill="#F4F5F6" stroke="#9EA3A8" stroke-width="1.3"/>
+  <text x="30" y="55" font-family="Sora, sans-serif" font-size="11.5" font-weight="700" fill="#262626">1. Sense (Eyes)</text>
+  <text x="30" y="71" font-family="Inter Tight, sans-serif" font-size="10" fill="#4A4D52">Ultrasonic + 360° Lidar</text>
+  <text x="30" y="85" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#C93B08">/ultrasonic · /scan</text>
+
+  <!-- Branch 2: Think -->
+  <rect x="256" y="32" width="188" height="44" rx="9" fill="#F4F5F6" stroke="#9EA3A8" stroke-width="1.3"/>
+  <text x="350" y="50" text-anchor="middle" font-family="Sora, sans-serif" font-size="11.5" font-weight="700" fill="#262626">2. Think (Brain)</text>
+  <text x="350" y="66" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10" fill="#4A4D52">Simple if-else in Python</text>
+
+  <!-- Branch 3: Move -->
+  <rect x="496" y="36" width="186" height="58" rx="9" fill="#F4F5F6" stroke="#9EA3A8" stroke-width="1.3"/>
+  <text x="508" y="55" font-family="Sora, sans-serif" font-size="11.5" font-weight="700" fill="#262626">3. Move (Wheels)</text>
+  <text x="508" y="71" font-family="Inter Tight, sans-serif" font-size="10" fill="#4A4D52">Go forward or turn</text>
+  <text x="508" y="85" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#C93B08">/cmd_vel (Twist)</text>
+
+  <!-- Branch 4: Gazebo -->
+  <rect x="18" y="190" width="212" height="58" rx="9" fill="#E4E5E7" stroke="#9EA3A8" stroke-width="1.3"/>
+  <text x="30" y="209" font-family="Sora, sans-serif" font-size="11.5" font-weight="700" fill="#262626">4. Gazebo (Real World)</text>
+  <text x="30" y="225" font-family="Inter Tight, sans-serif" font-size="10" fill="#4A4D52">8×8 m walled room + 5 blocks</text>
+  <text x="30" y="239" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#4D6310">Physics + gravity + crashes</text>
+
+  <!-- Branch 5: RViz -->
+  <rect x="470" y="190" width="212" height="58" rx="9" fill="#E4E5E7" stroke="#9EA3A8" stroke-width="1.3"/>
+  <text x="482" y="209" font-family="Sora, sans-serif" font-size="11.5" font-weight="700" fill="#262626">5. RViz2 (Robot Eyes)</text>
+  <text x="482" y="225" font-family="Inter Tight, sans-serif" font-size="10" fill="#4A4D52">Shows only what robot senses</text>
+  <text x="482" y="239" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#C93B08">Orange dots on walls</text>
+</svg>
+      <figcaption>Figure 1 · Mind map of the 5 parts working together: Sense, Think, Move, Gazebo, and RViz2.</figcaption>
+    </figure>
+    <figure class="svg-figure">
+      <svg viewBox="0 0 700 132" width="700" height="132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Simple 4-step Sense-Think-Move loop flowchart">
+  <defs>
+    <marker id="lpArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#262626"/>
+    </marker>
+    <marker id="lpOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F2541B"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="700" height="132" rx="8" fill="#EAEBEC" stroke="#C8CACD" stroke-width="1"/>
+  <rect x="598" y="8" width="88" height="18" rx="4" fill="#E4E5E7" stroke="#C8CACD"/>
+  <text x="642" y="20" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#5A5D62">Illustration</text>
+
+  <!-- Step 1: Read sensor -->
+  <rect x="18" y="34" width="136" height="52" rx="8" fill="#262626"/>
+  <text x="86" y="56" text-anchor="middle" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#EAEBEC">1. Read Sensor</text>
+  <text x="86" y="73" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#C8CACD">Check wall distance</text>
+
+  <line x1="154" y1="60" x2="188" y2="60" stroke="#262626" stroke-width="1.6" marker-end="url(#lpArrow)"/>
+
+  <!-- Step 2: Decision -->
+  <rect x="194" y="30" width="150" height="60" rx="8" fill="#F6DFD6" stroke="#F2541B" stroke-width="1.6"/>
+  <text x="269" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#262626">2. Something</text>
+  <text x="269" y="69" text-anchor="middle" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#C93B08">close (&lt; 0.5 m)?</text>
+
+  <!-- YES branch -->
+  <path d="M 344 46 L 408 34" stroke="#F2541B" stroke-width="1.7" marker-end="url(#lpOrange)"/>
+  <text x="376" y="33" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#C93B08">YES</text>
+  <rect x="414" y="14" width="152" height="40" rx="7" fill="#F4F5F6" stroke="#F2541B" stroke-width="1.4"/>
+  <text x="490" y="32" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#262626">Turn away!</text>
+  <text x="490" y="46" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#5A5D62">linear=0, angular=0.7</text>
+
+  <!-- NO branch -->
+  <path d="M 344 74 L 408 86" stroke="#4D6310" stroke-width="1.7" marker-end="url(#lpArrow)"/>
+  <text x="376" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#4D6310">NO</text>
+  <rect x="414" y="68" width="152" height="40" rx="7" fill="#EDF3DB" stroke="#A4C639" stroke-width="1.4"/>
+  <text x="490" y="86" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#262626">Drive straight!</text>
+  <text x="490" y="100" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#4D6310">linear=0.25, angular=0</text>
+
+  <!-- Repeat loop back -->
+  <path d="M 566 34 L 586 34 L 586 116 L 86 116 L 86 92" fill="none" stroke="#4A4D52" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#lpArrow)"/>
+  <path d="M 566 88 L 586 88" fill="none" stroke="#4A4D52" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <rect x="266" y="106" width="154" height="18" rx="4" fill="#EAEBEC"/>
+  <text x="343" y="118" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#4A4D52">Repeat 10 times every second</text>
+</svg>
+      <figcaption>Figure 2 · The Sense → Think → Move loop repeated 10 times every second.</figcaption>
+    </figure>
+    <div class="build-strip">
+      <div class="build-pill"><strong>1 World:</strong> <code>arena_obstacle.sdf</code> (8×8 m walled room + 5 blocks)</div>
+      <div class="build-pill"><strong>1 Robot:</strong> <code>tiny_bot</code> (2 wheels, caster, ultrasonic + 360° lidar)</div>
+      <div class="build-pill"><strong>2 Tiny Nodes:</strong> <code>ultrasonic_avoider.py</code> &amp; <code>lidar_avoider.py</code></div>
+    </div>
+  </section>
+
+  <!-- B. FINISH CHECKLIST -->
+  <section id="section-checklist" class="card checklist-card" aria-labelledby="checklist-title">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot lime" aria-hidden="true"></span>
+      <h2 id="checklist-title">Finish Checklist</h2>
+      <span class="checklist-counter mono" id="checklist-counter">0 / 7 done</span>
+    </div>
+    <div class="checklist-list">
+      <label class="chk-row" for="chk-world-opens">
+      <input type="checkbox" id="chk-world-opens" data-checklist-id="world-opens" />
+      <span class="chk-box" aria-hidden="true"></span>
+      <span class="chk-text">The walled arena opens in Gazebo with tiny_bot and 5 obstacles</span>
+      <span class="chk-ref">Part 2</span>
+    </label>
+<label class="chk-row" for="chk-keyboard-drive">
+      <input type="checkbox" id="chk-keyboard-drive" data-checklist-id="keyboard-drive" />
+      <span class="chk-box" aria-hidden="true"></span>
+      <span class="chk-text">You can drive tiny_bot around with teleop_twist_keyboard</span>
+      <span class="chk-ref">Part 2</span>
+    </label>
+<label class="chk-row" for="chk-topics-visible">
+      <input type="checkbox" id="chk-topics-visible" data-checklist-id="topics-visible" />
+      <span class="chk-box" aria-hidden="true"></span>
+      <span class="chk-text">Both /ultrasonic and /scan appear in ros2 topic list with numbers</span>
+      <span class="chk-ref">Part 2</span>
+    </label>
+<label class="chk-row" for="chk-rviz-scan">
+      <input type="checkbox" id="chk-rviz-scan" data-checklist-id="rviz-scan" />
+      <span class="chk-box" aria-hidden="true"></span>
+      <span class="chk-text">RViz2 shows live orange laser dots around the robot (Fixed Frame: odom)</span>
+      <span class="chk-ref">Part 3</span>
+    </label>
+<label class="chk-row" for="chk-phase1-ultrasonic">
+      <input type="checkbox" id="chk-phase1-ultrasonic" data-checklist-id="phase1-ultrasonic" />
+      <span class="chk-box" aria-hidden="true"></span>
+      <span class="chk-text">Phase 1 ultrasonic_avoider stops before 0.5 m walls and turns away</span>
+      <span class="chk-ref">Part 4</span>
+    </label>
+<label class="chk-row" for="chk-phase2-lidar">
+      <input type="checkbox" id="chk-phase2-lidar" data-checklist-id="phase2-lidar" />
+      <span class="chk-box" aria-hidden="true"></span>
+      <span class="chk-text">Phase 2 lidar_avoider checks left/front/right and turns toward open space</span>
+      <span class="chk-ref">Part 5</span>
+    </label>
+<label class="chk-row" for="chk-deliverables-ready">
+      <input type="checkbox" id="chk-deliverables-ready" data-checklist-id="deliverables-ready" />
+      <span class="chk-box" aria-hidden="true"></span>
+      <span class="chk-text">Video, RViz screenshot, 2 nodes, 3-sentence note, and LinkedIn post ready</span>
+      <span class="chk-ref">Submit</span>
+    </label>
+    </div>
+  </section>
+
+  <!-- C. PART 0 – IDEAS IN 5 MINUTES -->
+  <section id="section-part-0" class="card concept-card" aria-labelledby="part-0">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot" aria-hidden="true"></span>
+      <span class="part-num mono">00</span>
+      <h2 id="part-0">Part 0 – Ideas in 5 Minutes</h2>
+    </div>
+    <p class="lead">
+      No scary math! Learn five simple words using everyday pictures before we type our first command.
+    </p>
+    <div class="concept-grid">
+      <div class="concept-item">
+        <h3>1. Topic = Radio channel</h3>
+        <p>Nodes tune into named channels like <code>/scan</code> or <code>/cmd_vel</code> to send and read messages.</p>
+      </div>
+      <div class="concept-item">
+        <h3>2. Sensor = Robot&apos;s eyes</h3>
+        <p>Lidar is like a bat shouting light pulses and timing how fast echoes bounce back.</p>
+      </div>
+      <div class="concept-item">
+        <h3>3. LaserScan = List of distances</h3>
+        <p>A message holding meters to the nearest wall in each direction: <code>[3.2, 1.9, 0.45, ...]</code>.</p>
+      </div>
+      <div class="concept-item">
+        <h3>4. Twist = Gas + steering wheel</h3>
+        <p>A driving note on <code>/cmd_vel</code> with two speeds: go straight (<code>linear.x</code>) and spin (<code>angular.z</code>).</p>
+      </div>
+    </div>
+    <div class="callout-info">
+      <strong>5. Gazebo vs RViz2:</strong> <strong>Gazebo</strong> is the real simulated room with gravity and walls. <strong>RViz2</strong> is the robot&apos;s own glasses showing only the dots its sensors detect!
+    </div>
+    <figure class="svg-figure">
+      <svg viewBox="0 0 700 220" width="700" height="220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="System architecture diagram showing Gazebo, ros_gz_bridge, Python avoider node, and RViz2">
+  <defs>
+    <marker id="sysDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#262626"/>
+    </marker>
+    <marker id="sysOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F2541B"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="700" height="220" rx="8" fill="#EAEBEC" stroke="#C8CACD" stroke-width="1"/>
+  <rect x="598" y="10" width="88" height="20" rx="4" fill="#E4E5E7" stroke="#C8CACD"/>
+  <text x="642" y="23" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600" fill="#5A5D62">Illustration</text>
+
+  <!-- Gazebo Fortress Box -->
+  <rect x="18" y="34" width="174" height="154" rx="10" fill="#F4F5F6" stroke="#9EA3A8" stroke-width="1.5"/>
+  <text x="105" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="11.5" font-weight="700" fill="#262626">Gazebo Fortress</text>
+  <text x="105" y="68" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#5A5D62">arena_obstacle.sdf</text>
+
+  <rect x="30" y="78" width="150" height="28" rx="5" fill="#E4E5E7" stroke="#C8CACD"/>
+  <text x="105" y="95" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9.5" font-weight="600" fill="#262626">Front + 360° Sensors</text>
+
+  <rect x="30" y="112" width="150" height="28" rx="5" fill="#E4E5E7" stroke="#C8CACD"/>
+  <text x="105" y="129" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9.5" font-weight="600" fill="#262626">Odom + TF (Pose_V)</text>
+
+  <rect x="30" y="146" width="150" height="30" rx="5" fill="#262626"/>
+  <text x="105" y="165" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9.5" font-weight="600" fill="#EAEBEC">DiffDrive Wheels</text>
+
+  <!-- ros_gz_bridge Box -->
+  <rect x="262" y="42" width="150" height="138" rx="10" fill="#262626" stroke="#F2541B" stroke-width="1.5"/>
+  <text x="337" y="64" text-anchor="middle" font-family="Sora, sans-serif" font-size="11.5" font-weight="700" fill="#EAEBEC">ros_gz_bridge</text>
+  <text x="337" y="79" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#9EA3A8">parameter_bridge</text>
+  <line x1="278" y1="90" x2="396" y2="90" stroke="#4A4D52" stroke-width="1"/>
+  <text x="337" y="109" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#C8CACD">[ GZ → ROS 2</text>
+  <text x="337" y="123" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#9EA3A8">LaserScan · Odom · TF</text>
+  <line x1="278" y1="134" x2="396" y2="134" stroke="#4A4D52" stroke-width="1"/>
+  <text x="337" y="152" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#F2541B">] ROS 2 → GZ</text>
+  <text x="337" y="166" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#9EA3A8">Twist velocity cmds</text>
+
+  <!-- Python Avoider Node -->
+  <rect x="498" y="34" width="184" height="74" rx="10" fill="#F4F5F6" stroke="#F2541B" stroke-width="1.5"/>
+  <circle cx="513" cy="50" r="4" fill="#F2541B"/>
+  <text x="596" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#262626">Your Python Node</text>
+  <text x="590" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#4A4D52">ultrasonic_avoider.py</text>
+  <text x="590" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#4A4D52">or lidar_avoider.py</text>
+
+  <!-- RViz2 Box -->
+  <rect x="498" y="128" width="184" height="62" rx="10" fill="#E4E5E7" stroke="#9EA3A8" stroke-width="1.4"/>
+  <circle cx="513" cy="145" r="4" fill="#A4C639" stroke="#4D6310" stroke-width="1"/>
+  <text x="594" y="149" text-anchor="middle" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#262626">RViz2 Viewer</text>
+  <text x="590" y="166" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9.5" fill="#4A4D52">LaserScan dots + TF tree</text>
+  <text x="590" y="180" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#4D6310">Fixed Frame: odom</text>
+
+  <!-- Arrows Gazebo <-> Bridge -->
+  <line x1="192" y1="92" x2="256" y2="92" stroke="#262626" stroke-width="1.6" marker-end="url(#sysDark)"/>
+  <line x1="192" y1="126" x2="256" y2="126" stroke="#262626" stroke-width="1.6" marker-end="url(#sysDark)"/>
+  <line x1="262" y1="162" x2="198" y2="162" stroke="#F2541B" stroke-width="1.8" marker-end="url(#sysOrange)"/>
+  <text x="227" y="155" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="600" fill="#C93B08">/cmd_vel</text>
+
+  <!-- Arrows Bridge -> Python Node & Node -> Bridge -->
+  <path d="M 412 68 L 492 68" stroke="#262626" stroke-width="1.6" marker-end="url(#sysDark)"/>
+  <text x="454" y="61" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#262626">/scan, /ultrasonic</text>
+
+  <path d="M 498 92 L 418 92" stroke="#F2541B" stroke-width="1.8" marker-end="url(#sysOrange)"/>
+  <text x="456" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="600" fill="#C93B08">/cmd_vel</text>
+
+  <!-- Arrow Bridge -> RViz2 -->
+  <path d="M 412 152 L 492 152" stroke="#262626" stroke-width="1.6" marker-end="url(#sysDark)"/>
+  <text x="454" y="144" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#4A4D52">/scan + /tf</text>
+</svg>
+      <figcaption>Figure 3 · System architecture: Gazebo talks through ros_gz_bridge to your node and RViz2.</figcaption>
+    </figure>
+  </section>
+
+  <!-- D. PART 1 – SETUP -->
+  <section id="section-part-1" class="card" aria-labelledby="part-1">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot" aria-hidden="true"></span>
+      <span class="part-num mono">01</span>
+      <h2 id="part-1">Part 1 – Setup Tools &amp; Workspace</h2>
+    </div>
+    <p>Install the ROS 2 Humble bridge, RViz2 viewer, and keyboard driver on <strong>Ubuntu 22.04</strong>:</p>
+    <div class="code-shell">
+  <div class="code-head">
+    <span class="code-dots"><i></i><i></i><i></i></span>
+    <span class="code-lang">bash · ubuntu 22.04 + ros 2 humble</span>
+  </div>
+  <pre><code>sudo apt update
+sudo apt install -y \
+  ros-humble-ros-gz \
+  ros-humble-rviz2 \
+  ros-humble-teleop-twist-keyboard \
+  ros-humble-plotjuggler-ros \
+  python3-colcon-common-extensions
+
+# Expected output near the end:
+# Setting up ros-humble-ros-gz (...) ...</code></pre>
+</div>
+    <p>Create your new Python package called <code>obstacle_avoider</code> and test building it once:</p>
+    <div class="code-shell">
+  <div class="code-head">
+    <span class="code-dots"><i></i><i></i><i></i></span>
+    <span class="code-lang">bash · create &amp; build package</span>
+  </div>
+  <pre><code>mkdir -p ~/ros2_ws/src
+cd ~/ros2_ws/src
+ros2 pkg create --build-type ament_python obstacle_avoider \
+  --dependencies rclpy sensor_msgs geometry_msgs
+mkdir -p ~/ros2_ws/src/obstacle_avoider/worlds
+cd ~/ros2_ws &amp;&amp; colcon build --packages-select obstacle_avoider
+
+# Expected output:
+# Summary: 1 package finished [1.20s]</code></pre>
+</div>
+  </section>
+
+  <!-- E. PART 2 – OPEN THE WORLD AND DRIVE BY KEYBOARD -->
+  <section id="section-part-2" class="card" aria-labelledby="part-2">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot" aria-hidden="true"></span>
+      <span class="part-num mono">02</span>
+      <h2 id="part-2">Part 2 – Open the World &amp; Drive by Keyboard</h2>
+    </div>
+    <p>Save this full arena and robot file at <code>~/ros2_ws/src/obstacle_avoider/worlds/arena_obstacle.sdf</code>. Everything inside is ready for you!</p>
+    <div class="code-shell">
+  <div class="code-head">
+    <span class="code-dots"><i></i><i></i><i></i></span>
+    <span class="code-lang">xml · worlds/arena_obstacle.sdf (GIVEN)</span>
+  </div>
+  <pre><code>&lt;?xml version=&quot;1.0&quot;?&gt;
+&lt;sdf version=&quot;1.8&quot;&gt;
+  &lt;world name=&quot;obstacle_arena&quot;&gt;
+    &lt;physics name=&quot;1ms&quot; type=&quot;ignored&quot;&gt;
+      &lt;max_step_size&gt;0.004&lt;/max_step_size&gt;
+      &lt;real_time_factor&gt;1.0&lt;/real_time_factor&gt;
+    &lt;/physics&gt;
+
+    &lt;!-- Required Fortress systems --&gt;
+    &lt;plugin filename=&quot;ignition-gazebo-physics-system&quot; name=&quot;ignition::gazebo::systems::Physics&quot;/&gt;
+    &lt;plugin filename=&quot;ignition-gazebo-user-commands-system&quot; name=&quot;ignition::gazebo::systems::UserCommands&quot;/&gt;
+    &lt;plugin filename=&quot;ignition-gazebo-scene-broadcaster-system&quot; name=&quot;ignition::gazebo::systems::SceneBroadcaster&quot;/&gt;
+    &lt;plugin filename=&quot;ignition-gazebo-sensors-system&quot; name=&quot;ignition::gazebo::systems::Sensors&quot;&gt;
+      &lt;render_engine&gt;ogre2&lt;/render_engine&gt; &lt;!-- VM fallback: change ogre2 to ogre --&gt;
+    &lt;/plugin&gt;
+
+    &lt;light type=&quot;directional&quot; name=&quot;sun&quot;&gt;
+      &lt;cast_shadows&gt;true&lt;/cast_shadows&gt;
+      &lt;pose&gt;0 0 10 0 0 0&lt;/pose&gt;
+      &lt;diffuse&gt;0.85 0.85 0.85 1&lt;/diffuse&gt;
+      &lt;direction&gt;-0.4 0.2 -0.9&lt;/direction&gt;
+    &lt;/light&gt;
+
+    &lt;!-- Floor + 8m x 8m Arena Walls --&gt;
+    &lt;model name=&quot;arena_walls&quot;&gt;
+      &lt;static&gt;true&lt;/static&gt;
+      &lt;link name=&quot;floor_and_walls&quot;&gt;
+        &lt;collision name=&quot;floor_col&quot;&gt;&lt;geometry&gt;&lt;plane&gt;&lt;normal&gt;0 0 1&lt;/normal&gt;&lt;size&gt;20 20&lt;/size&gt;&lt;/plane&gt;&lt;/geometry&gt;&lt;/collision&gt;
+        &lt;visual name=&quot;floor_vis&quot;&gt;
+          &lt;geometry&gt;&lt;plane&gt;&lt;normal&gt;0 0 1&lt;/normal&gt;&lt;size&gt;20 20&lt;/size&gt;&lt;/plane&gt;&lt;/geometry&gt;
+          &lt;material&gt;&lt;ambient&gt;0.72 0.73 0.75 1&lt;/ambient&gt;&lt;diffuse&gt;0.72 0.73 0.75 1&lt;/diffuse&gt;&lt;/material&gt;
+        &lt;/visual&gt;
+        &lt;collision name=&quot;w_n&quot;&gt;&lt;pose&gt;0 4.0 0.4 0 0 0&lt;/pose&gt;&lt;geometry&gt;&lt;box&gt;&lt;size&gt;8.2 0.2 0.8&lt;/size&gt;&lt;/box&gt;&lt;/geometry&gt;&lt;/collision&gt;
+        &lt;visual name=&quot;w_nv&quot;&gt;&lt;pose&gt;0 4.0 0.4 0 0 0&lt;/pose&gt;&lt;geometry&gt;&lt;box&gt;&lt;size&gt;8.2 0.2 0.8&lt;/size&gt;&lt;/box&gt;&lt;/geometry&gt;&lt;/visual&gt;
+        &lt;collision name=&quot;w_s&quot;&gt;&lt;pose&gt;0 -4.0 0.4 0 0 0&lt;/pose&gt;&lt;geometry&gt;&lt;box&gt;&lt;size&gt;8.2 0.2 0.8&lt;/size&gt;&lt;/box&gt;&lt;/geometry&gt;&lt;/collision&gt;
+        &lt;visual name=&quot;w_sv&quot;&gt;&lt;pose&gt;0 -4.0 0.4 0 0 0&lt;/pose&gt;&lt;geometry&gt;&lt;box&gt;&lt;size&gt;8.2 0.2 0.8&lt;/size&gt;&lt;/box&gt;&lt;/geometry&gt;&lt;/visual&gt;
+        &lt;collision name=&quot;w_e&quot;&gt;&lt;pose&gt;4.0 0 0.4 0 0 0&lt;/pose&gt;&lt;geometry&gt;&lt;box&gt;&lt;size&gt;0.2 8.0 0.8&lt;/size&gt;&lt;/box&gt;&lt;/geometry&gt;&lt;/collision&gt;
+        &lt;visual name=&quot;w_ev&quot;&gt;&lt;pose&gt;4.0 0 0.4 0 0 0&lt;/pose&gt;&lt;geometry&gt;&lt;box&gt;&lt;size&gt;0.2 8.0 0.8&lt;/size&gt;&lt;/box&gt;&lt;/geometry&gt;&lt;/visual&gt;
+        &lt;collision name=&quot;w_w&quot;&gt;&lt;pose&gt;-4.0 0 0.4 0 0 0&lt;/pose&gt;&lt;geometry&gt;&lt;box&gt;&lt;size&gt;0.2 8.0 0.8&lt;/size&gt;&lt;/box&gt;&lt;/geometry&gt;&lt;/collision&gt;
+        &lt;visual name=&quot;w_wv&quot;&gt;&lt;pose&gt;-4.0 0 0.4 0 0 0&lt;/pose&gt;&lt;geometry&gt;&lt;box&gt;&lt;size&gt;0.2 8.0 0.8&lt;/size&gt;&lt;/box&gt;&lt;/geometry&gt;&lt;/visual&gt;
+      &lt;/link&gt;
+    &lt;/model&gt;
+
+    &lt;!-- 5 Arena Obstacles (2 cylinders + 3 boxes) --&gt;
+    &lt;model name=&quot;pillar_ne&quot;&gt;&lt;static&gt;true&lt;/static&gt;&lt;pose&gt;1.6 1.4 0.4 0 0 0&lt;/pose&gt;
+      &lt;link name=&quot;l&quot;&gt;&lt;collision name=&quot;c&quot;&gt;&lt;geometry&gt;&lt;cylinder&gt;&lt;radius&gt;0.35&lt;/radius&gt;&lt;length&gt;0.8&lt;/length&gt;&lt;/cylinder&gt;&lt;/geometry&gt;&lt;/collision&gt;
+      &lt;visual name=&quot;v&quot;&gt;&lt;geometry&gt;&lt;cylinder&gt;&lt;radius&gt;0.35&lt;/radius&gt;&lt;length&gt;0.8&lt;/length&gt;&lt;/cylinder&gt;&lt;/geometry&gt;&lt;/visual&gt;&lt;/link&gt;&lt;/model&gt;
+    &lt;model name=&quot;crate_nw&quot;&gt;&lt;static&gt;true&lt;/static&gt;&lt;pose&gt;-1.7 1.5 0.4 0 0 0&lt;/pose&gt;
+      &lt;link name=&quot;l&quot;&gt;&lt;collision name=&quot;c&quot;&gt;&lt;geometry&gt;&lt;box&gt;&lt;size&gt;0.8 0.8 0.8&lt;/size&gt;&lt;/box&gt;&lt;/geometry&gt;&lt;/collision&gt;
+      &lt;visual name=&quot;v&quot;&gt;&lt;geometry&gt;&lt;box&gt;&lt;size&gt;0.8 0.8 0.8&lt;/size&gt;&lt;/box&gt;&lt;/geometry&gt;&lt;/visual&gt;&lt;/link&gt;&lt;/model&gt;
+    &lt;model name=&quot;crate_se&quot;&gt;&lt;static&gt;true&lt;/static&gt;&lt;pose&gt;1.8 -1.6 0.4 0 0 0&lt;/pose&gt;
+      &lt;link name=&quot;l&quot;&gt;&lt;collision name=&quot;c&quot;&gt;&lt;geometry&gt;&lt;box&gt;&lt;size&gt;0.9 0.7 0.8&lt;/size&gt;&lt;/box&gt;&lt;/geometry&gt;&lt;/collision&gt;
+      &lt;visual name=&quot;v&quot;&gt;&lt;geometry&gt;&lt;box&gt;&lt;size&gt;0.9 0.7 0.8&lt;/size&gt;&lt;/box&gt;&lt;/geometry&gt;&lt;/visual&gt;&lt;/link&gt;&lt;/model&gt;
+    &lt;model name=&quot;pillar_sw&quot;&gt;&lt;static&gt;true&lt;/static&gt;&lt;pose&gt;-1.6 -1.5 0.4 0 0 0&lt;/pose&gt;
+      &lt;link name=&quot;l&quot;&gt;&lt;collision name=&quot;c&quot;&gt;&lt;geometry&gt;&lt;cylinder&gt;&lt;radius&gt;0.35&lt;/radius&gt;&lt;length&gt;0.8&lt;/length&gt;&lt;/cylinder&gt;&lt;/geometry&gt;&lt;/collision&gt;
+      &lt;visual name=&quot;v&quot;&gt;&lt;geometry&gt;&lt;cylinder&gt;&lt;radius&gt;0.35&lt;/radius&gt;&lt;length&gt;0.8&lt;/length&gt;&lt;/cylinder&gt;&lt;/geometry&gt;&lt;/visual&gt;&lt;/link&gt;&lt;/model&gt;
+    &lt;model name=&quot;crate_north&quot;&gt;&lt;static&gt;true&lt;/static&gt;&lt;pose&gt;0.0 2.6 0.4 0 0 0&lt;/pose&gt;
+      &lt;link name=&quot;l&quot;&gt;&lt;collision name=&quot;c&quot;&gt;&lt;geometry&gt;&lt;box&gt;&lt;size&gt;1.0 0.6 0.8&lt;/size&gt;&lt;/box&gt;&lt;/geometry&gt;&lt;/collision&gt;
+      &lt;visual name=&quot;v&quot;&gt;&lt;geometry&gt;&lt;box&gt;&lt;size&gt;1.0 0.6 0.8&lt;/size&gt;&lt;/box&gt;&lt;/geometry&gt;&lt;/visual&gt;&lt;/link&gt;&lt;/model&gt;
+
+    &lt;!-- GIVEN: tiny_bot (2 wheels + caster + ultrasonic cone + 360 lidar) --&gt;
+    &lt;model name=&quot;tiny_bot&quot;&gt;
+      &lt;pose&gt;0 0 0.08 0 0 0&lt;/pose&gt;
+      &lt;link name=&quot;base_link&quot;&gt;
+        &lt;inertial&gt;&lt;mass&gt;2.5&lt;/mass&gt;&lt;inertia&gt;&lt;ixx&gt;0.04&lt;/ixx&gt;&lt;iyy&gt;0.05&lt;/iyy&gt;&lt;izz&gt;0.06&lt;/izz&gt;&lt;/inertia&gt;&lt;/inertial&gt;
+        &lt;collision name=&quot;body_c&quot;&gt;&lt;geometry&gt;&lt;box&gt;&lt;size&gt;0.36 0.28 0.12&lt;/size&gt;&lt;/box&gt;&lt;/geometry&gt;&lt;/collision&gt;
+        &lt;visual name=&quot;body_v&quot;&gt;&lt;geometry&gt;&lt;box&gt;&lt;size&gt;0.36 0.28 0.12&lt;/size&gt;&lt;/box&gt;&lt;/geometry&gt;
+          &lt;material&gt;&lt;ambient&gt;0.18 0.19 0.21 1&lt;/ambient&gt;&lt;diffuse&gt;0.18 0.19 0.21 1&lt;/diffuse&gt;&lt;/material&gt;
+        &lt;/visual&gt;
+        &lt;collision name=&quot;caster_c&quot;&gt;&lt;pose&gt;-0.14 0 -0.055 0 0 0&lt;/pose&gt;&lt;geometry&gt;&lt;sphere&gt;&lt;radius&gt;0.025&lt;/radius&gt;&lt;/sphere&gt;&lt;/geometry&gt;&lt;/collision&gt;
+        &lt;visual name=&quot;caster_v&quot;&gt;&lt;pose&gt;-0.14 0 -0.055 0 0 0&lt;/pose&gt;&lt;geometry&gt;&lt;sphere&gt;&lt;radius&gt;0.025&lt;/radius&gt;&lt;/sphere&gt;&lt;/geometry&gt;&lt;/visual&gt;
+
+        &lt;!-- Narrow-cone gpu_lidar pretending to be an Ultrasonic sensor --&gt;
+        &lt;sensor name=&quot;front_ultrasonic&quot; type=&quot;gpu_lidar&quot;&gt;
+          &lt;pose&gt;0.19 0 0.02 0 0 0&lt;/pose&gt;
+          &lt;ignition_frame_id&gt;ultrasonic_link&lt;/ignition_frame_id&gt; <span class="verify-tag">verify</span>
+          &lt;topic&gt;/ultrasonic&lt;/topic&gt;
+          &lt;update_rate&gt;10&lt;/update_rate&gt;
+          &lt;lidar&gt;
+            &lt;scan&gt;&lt;horizontal&gt;&lt;samples&gt;5&lt;/samples&gt;&lt;min_angle&gt;-0.13&lt;/min_angle&gt;&lt;max_angle&gt;0.13&lt;/max_angle&gt;&lt;/horizontal&gt;&lt;/scan&gt;
+            &lt;range&gt;&lt;min&gt;0.08&lt;/min&gt;&lt;max&gt;4.0&lt;/max&gt;&lt;resolution&gt;0.01&lt;/resolution&gt;&lt;/range&gt;
+          &lt;/lidar&gt;
+        &lt;/sensor&gt;
+
+        &lt;!-- 360-degree Lidar on top of tiny_bot --&gt;
+        &lt;sensor name=&quot;lidar_360&quot; type=&quot;gpu_lidar&quot;&gt;
+          &lt;pose&gt;0 0 0.11 0 0 0&lt;/pose&gt;
+          &lt;ignition_frame_id&gt;lidar_link&lt;/ignition_frame_id&gt; <span class="verify-tag">verify</span>
+          &lt;topic&gt;/scan&lt;/topic&gt;
+          &lt;update_rate&gt;10&lt;/update_rate&gt;
+          &lt;lidar&gt;
+            &lt;scan&gt;&lt;horizontal&gt;&lt;samples&gt;360&lt;/samples&gt;&lt;min_angle&gt;-3.14159&lt;/min_angle&gt;&lt;max_angle&gt;3.14159&lt;/max_angle&gt;&lt;/horizontal&gt;&lt;/scan&gt;
+            &lt;range&gt;&lt;min&gt;0.12&lt;/min&gt;&lt;max&gt;8.0&lt;/max&gt;&lt;resolution&gt;0.01&lt;/resolution&gt;&lt;/range&gt;
+          &lt;/lidar&gt;
+        &lt;/sensor&gt;
+      &lt;/link&gt;
+
+      &lt;link name=&quot;left_wheel&quot;&gt;&lt;pose&gt;0.04 0.17 -0.02 -1.5708 0 0&lt;/pose&gt;
+        &lt;inertial&gt;&lt;mass&gt;0.3&lt;/mass&gt;&lt;inertia&gt;&lt;ixx&gt;0.001&lt;/ixx&gt;&lt;iyy&gt;0.001&lt;/iyy&gt;&lt;izz&gt;0.001&lt;/izz&gt;&lt;/inertia&gt;&lt;/inertial&gt;
+        &lt;collision name=&quot;c&quot;&gt;&lt;geometry&gt;&lt;cylinder&gt;&lt;radius&gt;0.06&lt;/radius&gt;&lt;length&gt;0.04&lt;/length&gt;&lt;/cylinder&gt;&lt;/geometry&gt;&lt;/collision&gt;
+        &lt;visual name=&quot;v&quot;&gt;&lt;geometry&gt;&lt;cylinder&gt;&lt;radius&gt;0.06&lt;/radius&gt;&lt;length&gt;0.04&lt;/length&gt;&lt;/cylinder&gt;&lt;/geometry&gt;&lt;/visual&gt;
+      &lt;/link&gt;
+      &lt;link name=&quot;right_wheel&quot;&gt;&lt;pose&gt;0.04 -0.17 -0.02 -1.5708 0 0&lt;/pose&gt;
+        &lt;inertial&gt;&lt;mass&gt;0.3&lt;/mass&gt;&lt;inertia&gt;&lt;ixx&gt;0.001&lt;/ixx&gt;&lt;iyy&gt;0.001&lt;/iyy&gt;&lt;izz&gt;0.001&lt;/izz&gt;&lt;/inertia&gt;&lt;/inertial&gt;
+        &lt;collision name=&quot;c&quot;&gt;&lt;geometry&gt;&lt;cylinder&gt;&lt;radius&gt;0.06&lt;/radius&gt;&lt;length&gt;0.04&lt;/length&gt;&lt;/cylinder&gt;&lt;/geometry&gt;&lt;/collision&gt;
+        &lt;visual name=&quot;v&quot;&gt;&lt;geometry&gt;&lt;cylinder&gt;&lt;radius&gt;0.06&lt;/radius&gt;&lt;length&gt;0.04&lt;/length&gt;&lt;/cylinder&gt;&lt;/geometry&gt;&lt;/visual&gt;
+      &lt;/link&gt;
+
+      &lt;joint name=&quot;left_wheel_joint&quot; type=&quot;revolute&quot;&gt;&lt;parent&gt;base_link&lt;/parent&gt;&lt;child&gt;left_wheel&lt;/child&gt;&lt;axis&gt;&lt;xyz&gt;0 0 1&lt;/xyz&gt;&lt;/axis&gt;&lt;/joint&gt;
+      &lt;joint name=&quot;right_wheel_joint&quot; type=&quot;revolute&quot;&gt;&lt;parent&gt;base_link&lt;/parent&gt;&lt;child&gt;right_wheel&lt;/child&gt;&lt;axis&gt;&lt;xyz&gt;0 0 1&lt;/xyz&gt;&lt;/axis&gt;&lt;/joint&gt;
+
+      &lt;plugin filename=&quot;ignition-gazebo-diff-drive-system&quot; name=&quot;ignition::gazebo::systems::DiffDrive&quot;&gt;
+        &lt;left_joint&gt;left_wheel_joint&lt;/left_joint&gt;
+        &lt;right_joint&gt;right_wheel_joint&lt;/right_joint&gt;
+        &lt;wheel_separation&gt;0.34&lt;/wheel_separation&gt;
+        &lt;wheel_radius&gt;0.06&lt;/wheel_radius&gt;
+        &lt;odom_publish_frequency&gt;30&lt;/odom_publish_frequency&gt;
+        &lt;topic&gt;/cmd_vel&lt;/topic&gt;
+        &lt;odom_topic&gt;/odom&lt;/odom_topic&gt;
+        &lt;tf_topic&gt;/tf&lt;/tf_topic&gt;
+        &lt;frame_id&gt;odom&lt;/frame_id&gt;
+        &lt;child_frame_id&gt;base_link&lt;/child_frame_id&gt;
+      &lt;/plugin&gt;
+    &lt;/model&gt;
+  &lt;/world&gt;
+&lt;/sdf&gt;</code></pre>
+</div>
+    <p class="micro-note">
+      <span class="verify-tag">verify</span> If a VM or older Fortress release ignores <code>&lt;ignition_frame_id&gt;</code>, check the header with <code>ros2 topic echo /scan --once | head</code>.
+    </p>
+
+    <div class="split-two align-top">
+      <figure class="svg-figure">
+        <svg viewBox="0 0 340 272" width="340" height="272" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Top-down map of the 8 by 8 meter walled Gazebo arena with 5 obstacles and tiny_bot at the center">
+  <defs>
+    <pattern id="arenaGrid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M 25 0 L 0 0 0 25" fill="none" stroke="#D1D3D6" stroke-width="0.7"/>
+    </pattern>
+  </defs>
+
+  <rect x="0" y="0" width="340" height="272" rx="8" fill="#EAEBEC" stroke="#C8CACD" stroke-width="1"/>
+  <text x="14" y="20" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#262626">Top-Down Arena Map (8 m × 8 m)</text>
+  <rect x="256" y="7" width="72" height="17" rx="4" fill="#E4E5E7" stroke="#C8CACD"/>
+  <text x="292" y="18.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="600" fill="#5A5D62">Illustration</text>
+
+  <!-- 8m x 8m Arena scaled: 25px = 1m => 200x200 box at (38, 40) -->
+  <!-- Center (0,0) = (138, 140). +x right, +y up -->
+  <rect x="38" y="40" width="200" height="200" fill="url(#arenaGrid)" stroke="#262626" stroke-width="4.5"/>
+
+  <!-- Axis ticks -->
+  <text x="38" y="255" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#5A5D62">-4m</text>
+  <text x="138" y="255" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#5A5D62">0m</text>
+  <text x="238" y="255" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#5A5D62">+4m</text>
+  <text x="28" y="46" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="8" fill="#5A5D62">+4</text>
+  <text x="28" y="143" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="8" fill="#5A5D62">0</text>
+  <text x="28" y="241" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="8" fill="#5A5D62">-4</text>
+
+  <!-- 5 Obstacles -->
+  <!-- 1. pillar_ne (1.6, 1.4) -> (178, 105) r=8.75 -->
+  <circle cx="178" cy="105" r="9.5" fill="#9EA3A8" stroke="#262626" stroke-width="1.4"/>
+  <!-- 2. crate_nw (-1.7, 1.5) -> (95.5, 102.5) 20x20 -->
+  <rect x="85" y="92" width="20" height="20" rx="2" fill="#9EA3A8" stroke="#262626" stroke-width="1.4"/>
+  <!-- 3. crate_se (1.8, -1.6) -> (183, 180) 22x17 -->
+  <rect x="172" y="171" width="22" height="18" rx="2" fill="#9EA3A8" stroke="#262626" stroke-width="1.4"/>
+  <!-- 4. pillar_sw (-1.6, -1.5) -> (98, 177.5) r=8.75 -->
+  <circle cx="98" cy="177" r="9.5" fill="#9EA3A8" stroke="#262626" stroke-width="1.4"/>
+  <!-- 5. crate_north (0.0, 2.6) -> (138, 75) 25x15 -->
+  <rect x="125" y="67" width="26" height="16" rx="2" fill="#9EA3A8" stroke="#262626" stroke-width="1.4"/>
+
+  <!-- Spawned Robot tiny_bot at (0,0) = (138, 140) -->
+  <circle cx="138" cy="140" r="22" fill="none" stroke="#F2541B" stroke-width="1" stroke-dasharray="3 2"/>
+  <rect x="129" y="133" width="18" height="14" rx="3" fill="#262626"/>
+  <polygon points="151,140 146,137 146,143" fill="#F2541B"/>
+  <text x="138" y="174" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#C93B08">tiny_bot (0, 0)</text>
+
+  <!-- Legend -->
+  <g transform="translate(248, 52)">
+    <rect x="0" y="0" width="80" height="114" rx="6" fill="#E4E5E7" stroke="#C8CACD"/>
+    <text x="8" y="16" font-family="Sora, sans-serif" font-size="9" font-weight="700" fill="#262626">Legend</text>
+    <rect x="8" y="26" width="14" height="4" fill="#262626"/>
+    <text x="27" y="31" font-family="Inter Tight, sans-serif" font-size="8.5" fill="#4A4D52">Arena wall</text>
+    <rect x="9" y="42" width="12" height="10" rx="1.5" fill="#9EA3A8" stroke="#262626"/>
+    <text x="27" y="51" font-family="Inter Tight, sans-serif" font-size="8.5" fill="#4A4D52">3 Boxes</text>
+    <circle cx="15" cy="67" r="5.5" fill="#9EA3A8" stroke="#262626"/>
+    <text x="27" y="70" font-family="Inter Tight, sans-serif" font-size="8.5" fill="#4A4D52">2 Pillars</text>
+    <rect x="9" y="81" width="12" height="9" rx="2" fill="#262626"/>
+    <text x="27" y="89" font-family="Inter Tight, sans-serif" font-size="8.5" fill="#4A4D52">Robot</text>
+    <text x="8" y="105" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#C93B08">Spawn clear</text>
+  </g>
+</svg>
+        <figcaption>Figure 4 · Top-down arena map showing walls, 5 obstacles, and tiny_bot at (0, 0).</figcaption>
+      </figure>
+      <div class="capture-slot">
+        <span class="cam-glyph" aria-hidden="true">📷</span>
+        <strong>Put your own screenshot here</strong>
+        <span>Snap a photo of Gazebo Fortress showing <code>tiny_bot</code> inside the walled arena.</span>
+      </div>
+    </div>
+
+    <p>Open Gazebo Fortress, start the bridge, connect static transforms, and drive with your keyboard:</p>
+    <div class="code-shell">
+  <div class="code-head">
+    <span class="code-dots"><i></i><i></i><i></i></span>
+    <span class="code-lang">bash · terminal 1 &amp; 2 (gazebo + ros_gz_bridge)</span>
+  </div>
+  <pre><code># Terminal 1 — Start Gazebo Fortress with the arena world
+# (If running in a VM/Docker with no GPU, uncomment the next line:)
+# export LIBGL_ALWAYS_SOFTWARE=1
+ign gazebo -r ~/ros2_ws/src/obstacle_avoider/worlds/arena_obstacle.sdf
+
+# Terminal 2 — Connect Gazebo and ROS 2 with ros_gz_bridge
+source /opt/ros/humble/setup.bash
+ros2 run ros_gz_bridge parameter_bridge \
+  &quot;/cmd_vel@geometry_msgs/msg/Twist]ignition.msgs.Twist&quot; \
+  &quot;/odom@nav_msgs/msg/Odometry[ignition.msgs.Odometry&quot; \
+  &quot;/tf@tf2_msgs/msg/TFMessage[ignition.msgs.Pose_V&quot; \
+  &quot;/scan@sensor_msgs/msg/LaserScan[ignition.msgs.LaserScan&quot; \
+  &quot;/ultrasonic@sensor_msgs/msg/LaserScan[ignition.msgs.LaserScan&quot; \
+  &quot;/clock@rosgraph_msgs/msg/Clock[ignition.msgs.Clock&quot;</code></pre>
+</div>
+    <div class="code-shell">
+  <div class="code-head">
+    <span class="code-dots"><i></i><i></i><i></i></span>
+    <span class="code-lang">bash · terminal 3 (tf + teleop keyboard)</span>
+  </div>
+  <pre><code># Terminal 3 — Link lidar &amp; ultrasonic frames to base_link for RViz2
+ros2 run tf2_ros static_transform_publisher --z 0.11 --frame-id base_link --child-frame-id lidar_link &amp;
+ros2 run tf2_ros static_transform_publisher --x 0.19 --z 0.02 --frame-id base_link --child-frame-id ultrasonic_link &amp;
+
+# Check topics &amp; drive manually with keyboard (press i=forward, j=left, l=right, k=stop)
+ros2 topic list
+ros2 run teleop_twist_keyboard teleop_twist_keyboard
+
+# Expected ros2 topic list lines:
+# /cmd_vel   /odom   /scan   /tf   /tf_static   /ultrasonic</code></pre>
+</div>
+
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">🤔</span>
+      <div>
+        <strong>Quick puzzle:</strong> Run <code>ros2 topic echo /scan --once</code> and drive straight toward a wall with <code>i</code>. Which numbers inside <code>ranges</code> get smaller as you get closer?
+      </div>
+    </div>
+  </section>
+
+  <!-- F. PART 3 – SEE THROUGH THE ROBOT'S EYES IN RVIZ2 -->
+  <section id="section-part-3" class="card" aria-labelledby="part-3">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot" aria-hidden="true"></span>
+      <span class="part-num mono">03</span>
+      <h2 id="part-3">Part 3 – See Through the Robot&apos;s Eyes in RViz2</h2>
+    </div>
+    <p>Keep Gazebo and the bridge running. Open <strong>RViz2</strong> in Terminal 4 so you can see the walls turn into bright orange laser dots:</p>
+    <div class="code-shell">
+  <div class="code-head">
+    <span class="code-dots"><i></i><i></i><i></i></span>
+    <span class="code-lang">bash · terminal 4 (rviz2 setup)</span>
+  </div>
+  <pre><code>source /opt/ros/humble/setup.bash
+rviz2
+
+# Inside the RViz2 window:
+# 1. Global Options -&gt; Fixed Frame -&gt; type: odom  (or base_link if testing sensors alone)
+# 2. Click Add (+) -&gt; By topic -&gt; /scan -&gt; LaserScan -&gt; OK
+# 3. Expand LaserScan -&gt; Size (m): 0.05 -&gt; Color: 242; 84; 27 (bright orange)
+# 4. Click Add (+) -&gt; TF (shows odom and base_link arrows)
+# 5. Optional: Add /ultrasonic as a second LaserScan in green!</code></pre>
+</div>
+    <div class="split-two align-top">
+      <figure class="svg-figure">
+        <svg viewBox="0 0 420 250" width="420" height="250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mock RViz2 window showing Fixed Frame odom, grid, robot TF frame, and orange LaserScan dots">
+  <rect x="0" y="0" width="420" height="250" rx="8" fill="#222426" stroke="#4A4D52" stroke-width="1"/>
+  <!-- Window bar -->
+  <rect x="0" y="0" width="420" height="24" rx="8" fill="#2D3033"/>
+  <rect x="0" y="14" width="420" height="10" fill="#2D3033"/>
+  <circle cx="13" cy="12" r="3.5" fill="#F2541B"/>
+  <circle cx="25" cy="12" r="3.5" fill="#9EA3A8"/>
+  <circle cx="37" cy="12" r="3.5" fill="#A4C639"/>
+  <text x="50" y="15" font-family="JetBrains Mono, monospace" font-size="9" fill="#E6E8EB">RViz2 — /scan + /tf</text>
+  <rect x="336" y="4" width="74" height="15" rx="3" fill="#35383D" stroke="#6B7076"/>
+  <text x="373" y="14" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="600" fill="#EAEBEC">Illustration</text>
+
+  <!-- Left Displays Panel -->
+  <rect x="8" y="30" width="136" height="212" rx="4" fill="#2B2E31" stroke="#3F4348"/>
+  <text x="16" y="46" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#EAEBEC">Displays</text>
+  <line x1="14" y1="52" x2="136" y2="52" stroke="#3F4348"/>
+  <text x="16" y="66" font-family="JetBrains Mono, monospace" font-size="8" fill="#9EA3A8">Global Options</text>
+  <text x="20" y="80" font-family="JetBrains Mono, monospace" font-size="8" fill="#A4C639">Fixed Frame: odom</text>
+  <text x="16" y="100" font-family="JetBrains Mono, monospace" font-size="8" fill="#E6E8EB">☑ Grid (1 m cells)</text>
+  <text x="16" y="118" font-family="JetBrains Mono, monospace" font-size="8" fill="#E6E8EB">☑ TF (odom, base)</text>
+  <rect x="14" y="128" width="124" height="36" rx="3" fill="#383B3F" stroke="#F2541B" stroke-width="0.9"/>
+  <text x="20" y="142" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#F2541B">☑ LaserScan</text>
+  <text x="24" y="155" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#E6E8EB">Topic: /scan · 0.05m</text>
+  <text x="16" y="182" font-family="JetBrains Mono, monospace" font-size="8" fill="#C8CACD">☑ LaserScan 2</text>
+  <text x="24" y="195" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#9EA3A8">Topic: /ultrasonic</text>
+  <text x="16" y="226" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#A4C639">Status: OK</text>
+
+  <!-- Right 3D Viewport -->
+  <rect x="152" y="30" width="260" height="212" rx="4" fill="#181A1C" stroke="#3F4348"/>
+  <!-- Perspective floor grid -->
+  <g stroke="#2E3237" stroke-width="0.8">
+    <line x1="164" y1="70" x2="400" y2="70"/>
+    <line x1="164" y1="100" x2="400" y2="100"/>
+    <line x1="164" y1="130" x2="400" y2="130"/>
+    <line x1="164" y1="160" x2="400" y2="160"/>
+    <line x1="164" y1="190" x2="400" y2="190"/>
+    <line x1="195" y1="45" x2="195" y2="230"/>
+    <line x1="235" y1="45" x2="235" y2="230"/>
+    <line x1="275" y1="45" x2="275" y2="230"/>
+    <line x1="315" y1="45" x2="315" y2="230"/>
+    <line x1="355" y1="45" x2="355" y2="230"/>
+  </g>
+
+  <!-- Robot + TF axes at center (282, 136) -->
+  <rect x="272" y="128" width="20" height="16" rx="3" fill="#9EA3A8" stroke="#EAEBEC"/>
+  <line x1="282" y1="136" x2="306" y2="136" stroke="#F2541B" stroke-width="2"/>
+  <line x1="282" y1="136" x2="282" y2="114" stroke="#A4C639" stroke-width="2"/>
+  <text x="282" y="156" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#C8CACD">base_link</text>
+
+  <!-- Orange LaserScan points outlining arena walls & obstacles -->
+  <g fill="#F2541B">
+    <!-- Top wall dots -->
+    <circle cx="182" cy="56" r="2.2"/><circle cx="198" cy="56" r="2.2"/><circle cx="214" cy="56" r="2.2"/><circle cx="230" cy="56" r="2.2"/>
+    <circle cx="246" cy="56" r="2.2"/><circle cx="262" cy="56" r="2.2"/><circle cx="304" cy="56" r="2.2"/><circle cx="320" cy="56" r="2.2"/>
+    <circle cx="336" cy="56" r="2.2"/><circle cx="352" cy="56" r="2.2"/><circle cx="368" cy="56" r="2.2"/><circle cx="384" cy="56" r="2.2"/>
+    <!-- Right wall dots -->
+    <circle cx="386" cy="72" r="2.2"/><circle cx="386" cy="88" r="2.2"/><circle cx="386" cy="104" r="2.2"/><circle cx="386" cy="120" r="2.2"/>
+    <circle cx="386" cy="152" r="2.2"/><circle cx="386" cy="168" r="2.2"/><circle cx="386" cy="184" r="2.2"/><circle cx="386" cy="200" r="2.2"/>
+    <!-- Bottom & left wall dots -->
+    <circle cx="182" cy="212" r="2.2"/><circle cx="204" cy="212" r="2.2"/><circle cx="226" cy="212" r="2.2"/><circle cx="248" cy="212" r="2.2"/>
+    <circle cx="270" cy="212" r="2.2"/><circle cx="332" cy="212" r="2.2"/><circle cx="354" cy="212" r="2.2"/><circle cx="376" cy="212" r="2.2"/>
+    <circle cx="180" cy="74" r="2.2"/><circle cx="180" cy="92" r="2.2"/><circle cx="180" cy="110" r="2.2"/><circle cx="180" cy="164" r="2.2"/>
+    <circle cx="180" cy="184" r="2.2"/><circle cx="180" cy="202" r="2.2"/>
+    <!-- Obstacle hit clusters -->
+    <circle cx="228" cy="102" r="2.5"/><circle cx="235" cy="102" r="2.5"/><circle cx="242" cy="102" r="2.5"/><circle cx="242" cy="108" r="2.5"/>
+    <circle cx="328" cy="104" r="2.5"/><circle cx="334" cy="98" r="2.5"/><circle cx="340" cy="104" r="2.5"/>
+    <circle cx="332" cy="168" r="2.5"/><circle cx="339" cy="168" r="2.5"/><circle cx="332" cy="175" r="2.5"/>
+    <circle cx="274" cy="78" r="2.5"/><circle cx="282" cy="78" r="2.5"/><circle cx="290" cy="78" r="2.5"/>
+  </g>
+  <text x="162" y="236" font-family="JetBrains Mono, monospace" font-size="8" fill="#F2541B">● /scan rays hitting walls &amp; boxes</text>
+</svg>
+        <figcaption>Figure 5 · Mock RViz2 view with Fixed Frame = odom and orange /scan dots on walls.</figcaption>
+      </figure>
+      <div class="capture-slot">
+        <span class="cam-glyph" aria-hidden="true">📷</span>
+        <strong>Put your own screenshot here</strong>
+        <span>Snap RViz2 showing orange <code>/scan</code> wall dots and the <code>odom → base_link</code> arrow.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- G. PART 4 – PHASE 1: ULTRASONIC AVOIDER -->
+  <section id="section-part-4" class="card" aria-labelledby="part-4">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot" aria-hidden="true"></span>
+      <span class="part-num mono">04</span>
+      <h2 id="part-4">Part 4 – Phase 1: Ultrasonic Avoider</h2>
+    </div>
+    <div class="callout-info">
+      <strong>Honest note — We pretend a laser is an ultrasonic sensor!</strong> Gazebo Fortress has no built-in ultrasonic tag, so we aimed a tiny 5-beam narrow-cone <code>gpu_lidar</code> straight ahead on <code>/ultrasonic</code>.
+    </div>
+
+    <div class="split-two">
+      <figure class="svg-figure">
+        <svg viewBox="0 0 330 185" width="330" height="185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Phase 1 ultrasonic narrow cone sensing a wall within 0.5 meters">
+  <rect x="0" y="0" width="330" height="185" rx="8" fill="#EAEBEC" stroke="#C8CACD"/>
+  <text x="14" y="20" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#262626">Phase 1 · Ultrasonic Cone (~15°)</text>
+  <rect x="246" y="7" width="72" height="17" rx="4" fill="#E4E5E7" stroke="#C8CACD"/>
+  <text x="282" y="18.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="600" fill="#5A5D62">Illustration</text>
+
+  <!-- Robot on left -->
+  <rect x="24" y="74" width="50" height="36" rx="6" fill="#262626"/>
+  <rect x="28" y="64" width="24" height="8" rx="2" fill="#4A4D52"/>
+  <rect x="28" y="112" width="24" height="8" rx="2" fill="#4A4D52"/>
+  <rect x="72" y="84" width="7" height="16" rx="2" fill="#F2541B"/>
+  <text x="49" y="136" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#262626">tiny_bot</text>
+
+  <!-- 15 deg narrow cone & 5 rays -->
+  <polygon points="79,92 246,60 246,124" fill="#F2541B" fill-opacity="0.14" stroke="#F2541B" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <line x1="79" y1="92" x2="246" y2="70" stroke="#F2541B" stroke-width="1" opacity="0.6"/>
+  <line x1="79" y1="92" x2="246" y2="92" stroke="#F2541B" stroke-width="1.4"/>
+  <line x1="79" y1="92" x2="246" y2="114" stroke="#F2541B" stroke-width="1" opacity="0.6"/>
+
+  <!-- 0.5 m threshold arc -->
+  <path d="M 162 56 A 84 84 0 0 1 162 128" fill="none" stroke="#4D6310" stroke-width="1.6" stroke-dasharray="3 2"/>
+  <text x="162" y="48" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#4D6310">0.50 m stop line</text>
+
+  <!-- Wall / box -->
+  <rect x="246" y="48" width="24" height="88" rx="3" fill="#9EA3A8" stroke="#262626" stroke-width="1.5"/>
+  <circle cx="246" cy="92" r="3.5" fill="#F2541B"/>
+  <text x="280" y="96" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#262626">Wall</text>
+  <text x="165" y="166" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#C93B08">min(valid) &lt; 0.5 m → STOP &amp; TURN!</text>
+</svg>
+        <figcaption>Figure 6 · Front ~15° ultrasonic cone checking for walls closer than 0.5 m.</figcaption>
+      </figure>
+      <figure class="svg-figure">
+        <svg viewBox="0 0 340 185" width="340" height="185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Expected Phase 1 bounce path inside the arena">
+  <defs>
+    <marker id="p1Arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F2541B"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="185" rx="8" fill="#EAEBEC" stroke="#C8CACD"/>
+  <text x="14" y="20" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#262626">Expected Path · Phase 1 (Bump &amp; Turn)</text>
+  <rect x="256" y="7" width="72" height="17" rx="4" fill="#E4E5E7" stroke="#C8CACD"/>
+  <text x="292" y="18.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="600" fill="#5A5D62">Illustration</text>
+
+  <!-- Mini arena -->
+  <rect x="24" y="34" width="292" height="122" rx="4" fill="#F4F5F6" stroke="#262626" stroke-width="2.5"/>
+  <rect x="112" y="54" width="32" height="24" rx="2" fill="#9EA3A8" stroke="#262626"/>
+  <circle cx="232" cy="112" r="14" fill="#9EA3A8" stroke="#262626"/>
+
+  <!-- Path: straight until <0.5m, turn in place, straight again -->
+  <path d="M 52 104 L 194 104" fill="none" stroke="#F2541B" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#p1Arrow)"/>
+  <circle cx="198" cy="104" r="5" fill="#F2541B"/>
+  <path d="M 198 104 L 170 66" fill="none" stroke="#F2541B" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#p1Arrow)"/>
+  <circle cx="168" cy="63" r="5" fill="#F2541B"/>
+  <path d="M 168 63 L 84 128" fill="none" stroke="#4D6310" stroke-width="2" marker-end="url(#p1Arrow)"/>
+
+  <text x="198" y="122" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#C93B08">turn left</text>
+  <text x="170" y="172" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9.5" fill="#4A4D52">Drives straight until &lt; 0.5 m, turns in place, keeps going!</text>
+</svg>
+        <figcaption>Figure 7 · Expected Phase 1 path: drive straight until &lt; 0.5 m, turn left, keep going.</figcaption>
+      </figure>
+    </div>
+
+    <p>Save this file at <code>~/ros2_ws/src/obstacle_avoider/obstacle_avoider/ultrasonic_avoider.py</code> and finish the <strong>YOUR TURN</strong> lines:</p>
+    <div class="code-shell">
+  <div class="code-head">
+    <span class="code-dots"><i></i><i></i><i></i></span>
+    <span class="code-lang">python · obstacle_avoider/ultrasonic_avoider.py</span>
+  </div>
+  <pre><code>import math
+import rclpy
+from rclpy.node import Node
+from sensor_msgs.msg import LaserScan
+from geometry_msgs.msg import Twist
+
+class UltrasonicAvoider(Node):
+    def __init__(self):
+        super().__init__('ultrasonic_avoider')
+        self.cmd_pub = self.create_publisher(Twist, '/cmd_vel', 10)
+        self.create_subscription(LaserScan, '/ultrasonic', self.scan_cb, 10)
+
+    def scan_cb(self, msg: LaserScan):
+        # Keep only real distances (ignore inf / NaN when nothing is close)
+        valid = [d for d in msg.ranges if math.isfinite(d) and 0.08 &lt;= d &lt;= 4.0]
+        front_dist = min(valid) if valid else 4.0
+
+        cmd = Twist()
+        # YOUR TURN: Fill in the if-else rule below!
+        # Goal: If front_dist &lt; 0.5, stop forward motion and turn (angular.z = 0.7).
+        #       Otherwise, drive straight ahead (linear.x = 0.25, angular.z = 0.0).
+        if front_dist &lt; 0.5:
+            cmd.linear.x = 0.0
+            cmd.angular.z = 0.0   # &lt;-- YOUR TURN: change 0.0 to 0.7
+        else:
+            cmd.linear.x = 0.0    # &lt;-- YOUR TURN: change 0.0 to 0.25
+            cmd.angular.z = 0.0
+
+        self.get_logger().info(f&quot;Front={front_dist:.2f} m -&gt; lin={cmd.linear.x:.2f}, ang={cmd.angular.z:.2f}&quot;)
+        self.cmd_pub.publish(cmd)
+
+def main():
+    rclpy.init()
+    rclpy.spin(UltrasonicAvoider())
+    rclpy.shutdown()</code></pre>
+</div>
+    <div class="code-shell">
+  <div class="code-head">
+    <span class="code-dots"><i></i><i></i><i></i></span>
+    <span class="code-lang">bash · build &amp; run phase 1</span>
+  </div>
+  <pre><code># First press Ctrl+C in teleop_twist_keyboard so nobody fights for /cmd_vel!
+# Add to ~/ros2_ws/src/obstacle_avoider/setup.py -&gt; entry_points['console_scripts']:
+#   'ultrasonic_avoider = obstacle_avoider.ultrasonic_avoider:main',
+#   'lidar_avoider = obstacle_avoider.lidar_avoider:main',
+
+cd ~/ros2_ws &amp;&amp; colcon build --packages-select obstacle_avoider
+source install/setup.bash
+ros2 run obstacle_avoider ultrasonic_avoider
+
+# Expected output:
+# [INFO] [ultrasonic_avoider]: Front=1.84 m -&gt; lin=0.25, ang=0.00
+# [INFO] [ultrasonic_avoider]: Front=0.47 m -&gt; lin=0.00, ang=0.70</code></pre>
+</div>
+  </section>
+
+  <!-- H. PART 5 – PHASE 2: LIDAR AVOIDER -->
+  <section id="section-part-5" class="card" aria-labelledby="part-5">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot" aria-hidden="true"></span>
+      <span class="part-num mono">05</span>
+      <h2 id="part-5">Part 5 – Phase 2: 360° Lidar Avoider</h2>
+    </div>
+    <p>Phase 1 always turns left blindly. Now use the 360° <code>/scan</code> ring split into <strong>Left</strong>, <strong>Front</strong>, and <strong>Right</strong> slices so the robot steers toward the wider gap!</p>
+
+    <div class="split-two">
+      <figure class="svg-figure">
+        <svg viewBox="0 0 340 225" width="340" height="225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="360 degree Lidar ring split into Left, Front, and Right slices showing index 180 is straight ahead">
+  <rect x="0" y="0" width="340" height="225" rx="8" fill="#EAEBEC" stroke="#C8CACD"/>
+  <text x="14" y="20" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#262626">360° Lidar Slices (index 180 = Front!)</text>
+  <rect x="256" y="7" width="72" height="17" rx="4" fill="#E4E5E7" stroke="#C8CACD"/>
+  <text x="292" y="18.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="600" fill="#5A5D62">Illustration</text>
+
+  <!-- Center (170, 126), r = 64 -->
+  <!-- Full outer ring (Back sector muted) -->
+  <circle cx="170" cy="126" r="64" fill="#E4E5E7" stroke="#9EA3A8" stroke-width="1.2" stroke-dasharray="3 3"/>
+
+  <!-- Left Slice (+30° to +90°, top-left arc facing up = forward) -->
+  <path d="M 170 126 L 106 126 A 64 64 0 0 1 138 70.6 Z" fill="#A4C639" fill-opacity="0.28" stroke="#4D6310" stroke-width="1.5"/>
+  <!-- Front Slice (-30° to +30°, straight UP) -->
+  <path d="M 170 126 L 138 70.6 A 64 64 0 0 1 202 70.6 Z" fill="#F2541B" fill-opacity="0.24" stroke="#F2541B" stroke-width="1.8"/>
+  <!-- Right Slice (-90° to -30°, top-right) -->
+  <path d="M 170 126 L 202 70.6 A 64 64 0 0 1 234 126 Z" fill="#9EA3A8" fill-opacity="0.32" stroke="#4A4D52" stroke-width="1.5"/>
+
+  <!-- Robot at center facing UP -->
+  <rect x="158" y="114" width="24" height="24" rx="4" fill="#262626"/>
+  <polygon points="170,105 165,113 175,113" fill="#F2541B"/>
+
+  <!-- Slice labels cleanly outside outer ring -->
+  <text x="170" y="51" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#C93B08">FRONT [150..210]</text>
+  <text x="58" y="92" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#4D6310">LEFT [210..270]</text>
+  <text x="282" y="92" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#262626">RIGHT [90..150]</text>
+  <text x="170" y="176" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#5A5D62">BACK (idx 0 / 359, -π / +π)</text>
+
+  <text x="170" y="212" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9.5" fill="#262626">If FRONT &lt; 0.6 m: pick LEFT if left_min &gt; right_min!</text>
+</svg>
+        <figcaption>Figure 8 · 360° Lidar ring: index 180 is straight ahead, Right is [90..150], Left is [210..270].</figcaption>
+      </figure>
+      <figure class="svg-figure">
+        <svg viewBox="0 0 340 225" width="340" height="225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Phase 2 flowchart and smart steering path toward the open side">
+  <defs>
+    <marker id="p2Arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4D6310"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="225" rx="8" fill="#EAEBEC" stroke="#C8CACD"/>
+  <text x="14" y="20" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#262626">Phase 2 · Smart Steering Decision</text>
+  <rect x="256" y="7" width="72" height="17" rx="4" fill="#E4E5E7" stroke="#C8CACD"/>
+  <text x="292" y="18.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="600" fill="#5A5D62">Illustration</text>
+
+  <!-- Mini Flowchart on top half -->
+  <rect x="18" y="34" width="96" height="32" rx="6" fill="#262626"/>
+  <text x="66" y="53" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#EAEBEC">front &lt; 0.6?</text>
+
+  <line x1="114" y1="50" x2="138" y2="50" stroke="#4D6310" stroke-width="1.5" marker-end="url(#p2Arrow)"/>
+  <rect x="144" y="34" width="84" height="32" rx="6" fill="#F6DFD6" stroke="#F2541B"/>
+  <text x="186" y="48" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#C93B08">left &gt; right?</text>
+  <text x="186" y="60" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#4A4D52">compare slices</text>
+
+  <line x1="228" y1="42" x2="248" y2="42" stroke="#4D6310" stroke-width="1.4" marker-end="url(#p2Arrow)"/>
+  <rect x="252" y="30" width="72" height="20" rx="4" fill="#EDF3DB" stroke="#A4C639"/>
+  <text x="288" y="43" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#4D6310">YES: Left</text>
+
+  <line x1="228" y1="58" x2="248" y2="58" stroke="#262626" stroke-width="1.4" marker-end="url(#p2Arrow)"/>
+  <rect x="252" y="54" width="72" height="20" rx="4" fill="#F4F5F6" stroke="#9EA3A8"/>
+  <text x="288" y="67" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#262626">NO: Right</text>
+
+  <!-- Expected Smart Path on bottom half -->
+  <rect x="22" y="86" width="296" height="114" rx="5" fill="#F4F5F6" stroke="#262626" stroke-width="2"/>
+  <rect x="150" y="96" width="38" height="36" rx="2" fill="#9EA3A8" stroke="#262626"/>
+  <rect x="150" y="158" width="38" height="30" rx="2" fill="#9EA3A8" stroke="#262626"/>
+  <text x="250" y="114" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#4D6310">Open room (2.4 m)</text>
+  <text x="106" y="184" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#C93B08">Tight gap</text>
+
+  <!-- Smart green curve choosing the wide open right/top corridor -->
+  <path d="M 48 142 C 95 142, 118 142, 134 140 C 166 138, 198 144, 290 124" fill="none" stroke="#4D6310" stroke-width="2.4" marker-end="url(#p2Arrow)"/>
+  <circle cx="48" cy="142" r="5" fill="#262626"/>
+  <text x="170" y="214" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9.5" fill="#4A4D52">Expected path: smoothly picks the wider hallway!</text>
+</svg>
+        <figcaption>Figure 9 · Phase 2 flowchart and smart path choosing the wider corridor.</figcaption>
+      </figure>
+    </div>
+
+    <p>Save this file at <code>~/ros2_ws/src/obstacle_avoider/obstacle_avoider/lidar_avoider.py</code> and complete the <strong>YOUR TURN</strong> lines:</p>
+    <div class="code-shell">
+  <div class="code-head">
+    <span class="code-dots"><i></i><i></i><i></i></span>
+    <span class="code-lang">python · obstacle_avoider/lidar_avoider.py</span>
+  </div>
+  <pre><code>import math
+import rclpy
+from rclpy.node import Node
+from sensor_msgs.msg import LaserScan
+from geometry_msgs.msg import Twist
+
+def clean_min(slice_vals, max_r=8.0):
+    good = [d for d in slice_vals if math.isfinite(d) and 0.12 &lt;= d &lt;= max_r]
+    return min(good) if good else max_r
+
+class LidarAvoider(Node):
+    def __init__(self):
+        super().__init__('lidar_avoider')
+        self.cmd_pub = self.create_publisher(Twist, '/cmd_vel', 10)
+        self.create_subscription(LaserScan, '/scan', self.scan_cb, 10)
+
+    def scan_cb(self, msg: LaserScan):
+        # For 360 rays (-pi to +pi): index 180 is straight ahead (0 deg)!
+        right_min = clean_min(msg.ranges[90:150])   # -90 deg to -30 deg
+        front_min = clean_min(msg.ranges[150:210])  # -30 deg to +30 deg
+        left_min = clean_min(msg.ranges[210:270])   # +30 deg to +90 deg
+
+        cmd = Twist()
+        # YOUR TURN: Complete the smart 3-slice steering rule!
+        if front_min &gt;= 0.6:
+            cmd.linear.x = 0.25
+            cmd.angular.z = 0.0
+        elif left_min &gt;= right_min:
+            cmd.linear.x = 0.0    # &lt;-- YOUR TURN: turn LEFT (+0.7) toward wider left gap
+            cmd.angular.z = 0.0
+        else:
+            cmd.linear.x = 0.0    # &lt;-- YOUR TURN: turn RIGHT (-0.7) toward wider right gap
+            cmd.angular.z = 0.0
+
+        self.get_logger().info(f&quot;L={left_min:.2f} F={front_min:.2f} R={right_min:.2f}&quot;)
+        self.cmd_pub.publish(cmd)
+
+def main():
+    rclpy.init()
+    rclpy.spin(LidarAvoider())
+    rclpy.shutdown()</code></pre>
+</div>
+    <div class="code-shell">
+  <div class="code-head">
+    <span class="code-dots"><i></i><i></i><i></i></span>
+    <span class="code-lang">bash · build &amp; run phase 2</span>
+  </div>
+  <pre><code>cd ~/ros2_ws &amp;&amp; colcon build --packages-select obstacle_avoider
+source install/setup.bash
+ros2 run obstacle_avoider lidar_avoider
+
+# Expected output:
+# [INFO] [lidar_avoider]: L=2.10 F=1.42 R=1.85
+# [INFO] [lidar_avoider]: L=2.35 F=0.46 R=0.72</code></pre>
+</div>
+
+    <h3>Ultrasonic vs 360° Lidar</h3>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 26%;">Feature</th>
+          <th style="width: 37%;">Phase 1 · Ultrasonic Cone</th>
+          <th style="width: 37%;">Phase 2 · 360° Lidar</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+      <td class="fw6">How wide it sees</td>
+      <td>One narrow cone straight ahead (~15°)</td>
+      <td>Full 360° circle all around the robot</td>
+    </tr>
+<tr>
+      <td class="fw6">Number of distance readings</td>
+      <td>1–5 beams per snapshot</td>
+      <td>360 beams per snapshot (1 every degree)</td>
+    </tr>
+<tr>
+      <td class="fw6">Can it tell left vs right?</td>
+      <td>No — only knows &quot;something is ahead&quot;</td>
+      <td>Yes — compares Left vs Front vs Right slices</td>
+    </tr>
+<tr>
+      <td class="fw6">Best use case</td>
+      <td>Simple bumper/front stop or cheap toys</td>
+      <td>Smart steering, room maps (SLAM), self-driving</td>
+    </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- I. PART 6 – TEST AND FIX -->
+  <section id="section-part-6" class="card" aria-labelledby="part-6">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot" aria-hidden="true"></span>
+      <span class="part-num mono">06</span>
+      <h2 id="part-6">Part 6 – Test, Tune &amp; Quick Fixes</h2>
+    </div>
+    <ul class="tips-list">
+      <li><strong>Restart clean between runs:</strong> Run <code>pkill -f "ign gazebo"</code> before reopening the arena so old copies don&apos;t fight.</li>
+      <li><strong>Start gentle:</strong> Keep forward speed at <code>0.25 m/s</code>, turn speed at <code>0.7 rad/s</code>, and stop threshold around <code>0.5–0.6 m</code>.</li>
+      <li><strong>VM / Docker graphics note:</strong> If <code>/scan</code> stays empty, run <code>export LIBGL_ALWAYS_SOFTWARE=1</code> or switch <code>ogre2</code> to <code>ogre</code>.</li>
+    </ul>
+
+    <table class="data-table trouble-table">
+      <thead>
+        <tr>
+          <th style="width: 28%;">What happened</th>
+          <th style="width: 34%;">Why it happened</th>
+          <th style="width: 38%;">Easy fix</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+      <td class="fw6">Robot spins around forever in one spot</td>
+      <td>Front rays see inf (too far) or the node treats inf as 0.0, or stops too early.</td>
+      <td>Keep math.isfinite(d) in your filter and set stop distance to 0.5–0.6 m.</td>
+    </tr>
+<tr>
+      <td class="fw6">RViz2 shows no orange laser dots (only grid)</td>
+      <td>Fixed Frame is wrong, TF bridge is stopped, or static_transform_publisher is missing.</td>
+      <td>Set Fixed Frame to odom, check /tf is bridged, and run the static transform commands.</td>
+    </tr>
+<tr>
+      <td class="fw6">Robot ignores teleop or Python /cmd_vel</td>
+      <td>The ros_gz_bridge node stopped, or two nodes fight over /cmd_vel at once.</td>
+      <td>Close teleop_twist_keyboard (Ctrl+C) before running your Python avoider node.</td>
+    </tr>
+<tr>
+      <td class="fw6">Robot gets stuck wobbling in a corner</td>
+      <td>Phase 1 stops too close (&lt; 0.35 m) or Phase 2 switches left/right every frame.</td>
+      <td>Use stop distance 0.60 m and keep forward speed gentle (0.20–0.25 m/s).</td>
+    </tr>
+<tr>
+      <td class="fw6">/scan or /ultrasonic prints nothing inside a VM or Docker</td>
+      <td>Ogre2 GPU lidar could not open a hardware OpenGL context.</td>
+      <td>Run export LIBGL_ALWAYS_SOFTWARE=1 before ign gazebo, or change ogre2 to ogre in the SDF.</td>
+    </tr>
+<tr>
+      <td class="fw6">Phase 2 sees walls behind the robot instead of in front</td>
+      <td>In a -π to +π LaserScan, index 0 is behind (-180°) and index 180 is straight ahead (0°)!</td>
+      <td>Always keep Front around the middle (indices 150..210), never at index 0.</td>
+    </tr>
+<tr>
+      <td class="fw6">Robot spawns upside down or flies away on restart</td>
+      <td>An old Gazebo window was still running in the background.</td>
+      <td>Run pkill -f &quot;ign gazebo&quot; first, then open Gazebo fresh.</td>
+    </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- J. EXPECTED OUTPUTS & DEFINITION OF DONE -->
+  <section id="section-expected" class="card expected-card" aria-labelledby="expected-title">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot lime" aria-hidden="true"></span>
+      <h2 id="expected-title">Expected Outputs &amp; Definition of Done</h2>
+    </div>
+
+    <figure class="svg-figure">
+      <svg viewBox="0 0 680 182" width="680" height="182" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mock terminal showing ros2 topic echo /cmd_vel and obstacle avoider output">
+  <rect x="0" y="0" width="680" height="182" rx="8" fill="#222426" stroke="#3A3D42" stroke-width="1"/>
+  <rect x="0" y="0" width="680" height="24" rx="8" fill="#2D3033"/>
+  <rect x="0" y="14" width="680" height="10" fill="#2D3033"/>
+  <circle cx="14" cy="12" r="4" fill="#F2541B"/>
+  <circle cx="28" cy="12" r="4" fill="#9EA3A8"/>
+  <circle cx="42" cy="12" r="4" fill="#A4C639"/>
+  <text x="58" y="15" font-family="JetBrains Mono, monospace" font-size="9" fill="#C8CACD">student@ubuntu:~/ros2_ws$ ros2 topic echo /cmd_vel --once</text>
+  <rect x="582" y="4.5" width="86" height="15" rx="3" fill="#35383D" stroke="#6B7076"/>
+  <text x="625" y="15" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="600" fill="#EAEBEC">Illustration</text>
+
+  <g font-family="JetBrains Mono, monospace" font-size="9.8">
+    <text x="16" y="44" fill="#A4C639">$ ros2 topic echo /cmd_vel --once</text>
+    <text x="16" y="61" fill="#E6E8EB">linear:  {x: 0.0, y: 0.0, z: 0.0}</text>
+    <text x="16" y="77" fill="#F2541B">angular: {x: 0.0, y: 0.0, z: 0.7}   # Turning left away from wall!</text>
+    <text x="16" y="94" fill="#6B7076">---</text>
+    <text x="16" y="112" fill="#E6E8EB">[INFO] [lidar_avoider]: Front=1.42 m (L=2.10, R=1.85) -&gt; GO FORWARD (0.25 m/s)</text>
+    <text x="16" y="129" fill="#F2541B">[INFO] [lidar_avoider]: Front=0.46 m (L=2.35, R=0.72) -&gt; TURN LEFT (+0.70 rad/s)</text>
+    <text x="16" y="146" fill="#A4C639">[INFO] [lidar_avoider]: Clear again! Front=1.95 m -&gt; GO FORWARD (0.25 m/s)</text>
+    <text x="16" y="166" fill="#C8CACD">student@ubuntu:~/ros2_ws$ ▌</text>
+  </g>
+</svg>
+      <figcaption>Figure 10 · Example output from ros2 topic echo /cmd_vel --once and lidar_avoider.</figcaption>
+    </figure>
+
+    <div class="expected-stack">
+      <div class="scoreboard-grid">
+        <div class="score-tile">
+          <div class="score-val mono">60 s</div>
+          <div class="score-lbl">Drives a full minute with zero wall crashes</div>
+        </div>
+        <div class="score-tile">
+          <div class="score-val mono">≥ 0.2 m</div>
+          <div class="score-lbl">Keeps safe breathing room from every obstacle</div>
+        </div>
+        <div class="score-tile">
+          <div class="score-val mono">&lt; 5 s</div>
+          <div class="score-lbl">Never gets stuck wobbling in a corner</div>
+        </div>
+      </div>
+
+      <div class="success-box">
+        <h3>Definition of Done</h3>
+        <p class="done-copy">
+          Your task is complete when <strong>tiny_bot</strong> drives around the Gazebo arena for 60 seconds without hitting any wall or obstacle, shows live orange laser scans in RViz2, and runs both your ultrasonic and 3-slice lidar nodes cleanly.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- K & L. DELIVERABLES + GRADING RUBRIC -->
+  <section id="section-deliverables" class="card deliverables-card" aria-labelledby="deliverables-title">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot" aria-hidden="true"></span>
+      <h2 id="deliverables-title">What to Hand In (Deliverables)</h2>
+    </div>
+    <ol class="deliv-list">
+      <li><strong>Screen recording:</strong> Gazebo and RViz2 side by side for both Phase 1 (Ultrasonic) and Phase 2 (Lidar).</li>
+      <li><strong>RViz2 screenshot:</strong> Clear picture showing orange <code>/scan</code> dots around the arena walls and obstacles.</li>
+      <li><strong>Both Python files:</strong> Your finished <code>ultrasonic_avoider.py</code> and <code>lidar_avoider.py</code> with your tuned thresholds.</li>
+      <li><strong>3-sentence reflection:</strong> Three short sentences explaining what worked, what failed, and how Lidar improved steering.</li>
+      <li><strong>Short LinkedIn post:</strong> 3–4 friendly sentences sharing your demo video and what you learned about ROS 2 sensors.</li>
+    </ol>
+    <div class="split-two">
+      <div class="capture-slot">
+        <span class="cam-glyph" aria-hidden="true">📷</span>
+        <strong>Put your own screenshot here</strong>
+        <span>Gazebo + RViz2 side-by-side frame from your Phase 1 ultrasonic test.</span>
+      </div>
+      <div class="capture-slot">
+        <span class="cam-glyph" aria-hidden="true">📷</span>
+        <strong>Put your own screenshot here</strong>
+        <span>Gazebo + RViz2 side-by-side frame from your Phase 2 3-slice lidar test.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card rubric-card" aria-labelledby="rubric-title">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="section-head">
+      <span class="node-dot" aria-hidden="true"></span>
+      <h2 id="rubric-title">Grading Rubric (100 Points)</h2>
+    </div>
+    <table class="data-table rubric-table">
+      <thead>
+        <tr>
+          <th style="width: 28%;">Part</th>
+          <th style="width: 60%;">How to get full points</th>
+          <th style="width: 12%;">Pts</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+      <td class="fw6">1. Arena Opens &amp; Keyboard Drive</td>
+      <td>arena_obstacle.sdf opens cleanly and tiny_bot drives around smoothly via teleop.</td>
+      <td class="mono num fw6">15</td>
+    </tr>
+<tr>
+      <td class="fw6">2. Bridge &amp; RViz2 Visualization</td>
+      <td>/cmd_vel, /odom, /tf, /ultrasonic, and /scan work; RViz2 shows live orange scan dots.</td>
+      <td class="mono num fw6">20</td>
+    </tr>
+<tr>
+      <td class="fw6">3. Phase 1 · Ultrasonic Avoider</td>
+      <td>ultrasonic_avoider stops before 0.5 m, turns until clear, and avoids crashing.</td>
+      <td class="mono num fw6">25</td>
+    </tr>
+<tr>
+      <td class="fw6">4. Phase 2 · 3-Slice Lidar Avoider</td>
+      <td>lidar_avoider ignores inf/NaN, compares Left/Front/Right, and turns toward open room.</td>
+      <td class="mono num fw6">25</td>
+    </tr>
+<tr>
+      <td class="fw6">5. 60 s Run &amp; Deliverables</td>
+      <td>Drives 60 s collision-free, keeps ≥0.2 m clearance, plus video, screenshot, note &amp; post.</td>
+      <td class="mono num fw6">15</td>
+    </tr>
+        <tr class="total-row">
+          <td colspan="2" class="fw6">Total Score</td>
+          <td class="mono num fw6">100</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- M & N. FREE RESOURCES & OPTIONAL CHALLENGES -->
+  <section id="section-resources" class="card resources-card" aria-labelledby="resources-title">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <div class="split-two align-top">
+      <div>
+        <div class="section-head">
+          <span class="node-dot" aria-hidden="true"></span>
+          <h2 id="resources-title">Free Helpful Links</h2>
+        </div>
+        <ul class="res-list">
+          <li>
+      <a href="https://gazebosim.org/docs/fortress/tutorials/building_robot/building_robot.sdf" target="_blank" rel="noopener noreferrer">Gazebo Fortress – Building Your Own Robot</a>
+      <span class="res-desc"> — Official SDF tutorial for links, wheels, joints, and differential drive.</span>
+    </li>
+<li>
+      <a href="https://gazebosim.org/docs/fortress/sensors/" target="_blank" rel="noopener noreferrer">Gazebo Fortress – Sensors Guide</a>
+      <span class="res-desc"> — How the Sensors system plugin and gpu_lidar work in Gazebo Fortress.</span>
+    </li>
+<li>
+      <a href="https://gazebosim.org/docs/fortress/ros_installation/" target="_blank" rel="noopener noreferrer">Gazebo Fortress – ROS 2 Installation</a>
+      <span class="res-desc"> — Official compatibility table pairing ROS 2 Humble with Gazebo Fortress.</span>
+    </li>
+<li>
+      <a href="https://github.com/gazebosim/ros_gz/tree/humble" target="_blank" rel="noopener noreferrer">ros_gz Repository (Humble Branch)</a>
+      <span class="res-desc"> — Source code and examples for ros_gz_bridge and ros_gz_sim.</span>
+    </li>
+<li>
+      <a href="https://docs.ros.org/en/humble/Tutorials/Intermediate/RViz/RViz-Main.html" target="_blank" rel="noopener noreferrer">ROS 2 Humble – RViz2 Tutorials</a>
+      <span class="res-desc"> — Official guide to Fixed Frame, LaserScan displays, and TF trees.</span>
+    </li>
+<li>
+      <a href="https://docs.ros.org/en/humble/Tutorials.html" target="_blank" rel="noopener noreferrer">ROS 2 Humble – Official Beginner Tutorials</a>
+      <span class="res-desc"> — Step-by-step practice for topics, Twist, colcon, and Python nodes.</span>
+    </li>
+        </ul>
+      </div>
+      <div>
+        <div class="section-head">
+          <span class="node-dot lime" aria-hidden="true"></span>
+          <h2>Optional Challenges (Level Up!)</h2>
+        </div>
+        <ul class="adv-list">
+          <li><strong>Wall following:</strong> Keep the right-side distance locked near <code>0.7 m</code> to hug every wall smoothly.</li>
+          <li><strong>Goal seeking:</strong> Read <code>/odom</code> and steer toward <code>(3.0, 3.0)</code> while still dodging obstacles.</li>
+          <li><strong>SLAM Toolbox map:</strong> Install <code>ros-humble-slam-toolbox</code> and build a 2D map of the arena.</li>
+          <li><strong>Nav2 navigation:</strong> Send click-to-go waypoints in RViz2 using the ROS 2 Nav2 stack.</li>
+          <li><strong>Add a camera:</strong> Mount a Gazebo <code>camera</code> sensor on the front of <code>tiny_bot</code> and view it in <code>rqt_image_view</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- O. NOTES FOR THE INSTRUCTOR -->
+  <section class="card instructor-card" aria-labelledby="instructor-title">
+    <div class="section-head">
+      <span class="node-dot" aria-hidden="true"></span>
+      <h2 id="instructor-title">Notes for the Instructor (Design Fixes Applied)</h2>
+    </div>
+    <ul class="notes-list">
+      <li>Gazebo Fortress has no native ultrasonic sensor tag: implemented /ultrasonic as a 5-ray narrow-cone gpu_lidar (±0.13 rad ≈ 15°) publishing sensor_msgs/LaserScan, and explained this clearly to students.</li>
+<li>Included &lt;render_engine&gt;ogre2&lt;/render_engine&gt; in the world Sensors plugin plus explicit CPU/VM fallback instructions (LIBGL_ALWAYS_SOFTWARE=1 or &lt;render_engine&gt;ogre&lt;/render_engine&gt;) for students on virtual machines.</li>
+<li>Configured DiffDrive with explicit /cmd_vel, /odom, /tf, frame_id=odom, child_frame_id=base_link, added &lt;ignition_frame_id&gt; on both sensors (tagged verify), and provided static_transform_publisher commands so RViz2 resolves the full odom → base_link → lidar_link TF chain.</li>
+<li>Corrected LaserScan front indexing: in a -π to +π scan with 360 samples, index 0 faces backward (-180°) while index 180 (N//2) faces straight ahead (0°); Phase 2 slices Right [90:150], Front [150:210], and Left [210:270].</li>
+<li>Added explicit math.isfinite() filtering so inf and NaN rays beyond sensor max range never break min() comparisons.</li>
+    </ul>
+  </section>
+</article>
+  <footer class="screen-footer">Obstacle Avoidance Task · A4 Print-Ready Student Sheet</footer>
+  <script>
+    (function () {
+      var KEY = 'obstacle_avoidance_checklist_v1';
+      var saved = {};
+      try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+      var inputs = document.querySelectorAll('input[data-checklist-id]');
+      var counter = document.getElementById('checklist-counter');
+      function updateCounter() {
+        var done = 0;
+        inputs.forEach(function (el) { if (el.checked) done++; });
+        if (counter) counter.textContent = done + ' / ' + inputs.length + ' done';
+      }
+      inputs.forEach(function (el) {
+        var id = el.getAttribute('data-checklist-id');
+        if (saved[id]) el.checked = true;
+        el.addEventListener('change', function () {
+          saved[id] = el.checked;
+          try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+          updateCounter();
+        });
+      });
+      updateCounter();
+    })();
+  </script>
+</body>
+</html>

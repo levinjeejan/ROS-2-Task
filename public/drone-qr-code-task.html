@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drone Simulation Task – QR Code</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+  :root {
+    --bg-canvas: #D8DADF;
+    --bg-card: #EAEBEC;
+    --bg-inset: #E4E5E7;
+    --ink: #262626;
+    --ink-muted: #5A5D62;
+    --border: #C8CACD;
+    --border-strong: #9EA3A8;
+    --orange: #F2541B;
+    --orange-ink: #C93B08;
+    --silver: #9EA3A8;
+    --lime: #A4C639;
+    --lime-ink: #4D6310;
+    --code-bg: #222426;
+    --code-fg: #E6E8EB;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-canvas);
+    color: var(--ink);
+    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 13.5px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono, code, pre {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .num { font-variant-numeric: tabular-nums; text-align: right; }
+  .fw6 { font-weight: 600; }
+
+  .sheet-doc {
+    width: 100%;
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 16px 0 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-x: clip;
+  }
+
+  body.standalone-sheet .sheet-doc {
+    padding: 18px 14px 32px;
+  }
+
+  .card {
+    position: relative;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    min-width: 0;
+    scroll-margin-top: 78px;
+    box-shadow: 0 12px 32px rgba(38, 38, 38, 0.06);
+  }
+
+  .pdf-export-page {
+    width: 794px;
+    height: 1123px;
+    background: #EAEBEC;
+    color: #262626;
+    padding: 36px 42px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-sizing: border-box;
+    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .pdf-export-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #C8CACD;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    color: #5A5D62;
+  }
+  .pdf-export-head strong { color: #262626; font-weight: 700; }
+  .pdf-export-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .pdf-export-page .card {
+    background: #F4F5F6;
+    box-shadow: none;
+    padding: 12px 15px;
+    border-radius: 10px;
+  }
+  .pdf-export-page .blueprint-header {
+    background-color: #EFF0F2;
+  }
+  .pdf-export-page code {
+    border: none;
+    border-radius: 0;
+    padding: 0 1px;
+    background: transparent;
+    font-weight: 600;
+    color: #1F2124;
+  }
+  .pdf-export-page .code-shell pre code {
+    background: transparent;
+    font-weight: 400;
+    color: var(--code-fg);
+    padding: 0;
+  }
+  .pdf-export-page .callout-question > div {
+    min-width: 0;
+    flex: 1;
+  }
+  .pdf-export-page .code-shell pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 9.2px;
+    line-height: 1.32;
+    padding: 8px 11px;
+  }
+  .pdf-export-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid #C8CACD;
+    padding-top: 8px;
+    margin-top: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    color: #5A5D62;
+  }
+  .pdf-export-foot .page-num { color: #262626; font-weight: 600; }
+
+  .header-card,
+  .checklist-card,
+  .mindmap-card,
+  .concept-card,
+  .expected-card,
+  .deliverables-card,
+  .rubric-card,
+  .resources-card,
+  .instructor-card,
+  .code-group {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .screw {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #D7D9DC 0%, #9EA3A8 70%, #7C8187 100%);
+    border: 0.5px solid #8A8F95;
+    pointer-events: none;
+  }
+  .screw.tl { top: 8px; left: 8px; }
+  .screw.tr { top: 8px; right: 8px; }
+  .screw.bl { bottom: 8px; left: 8px; }
+  .screw.br { bottom: 8px; right: 8px; }
+
+  .blueprint-header {
+    background-color: #ECEDEF;
+    background-image:
+      linear-gradient(to right, rgba(158, 163, 168, 0.16) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(158, 163, 168, 0.16) 1px, transparent 1px);
+    background-size: 18px 18px;
+    border-top: 3px solid var(--orange);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 14px;
+  }
+
+  .header-copy { flex: 1; min-width: 0; }
+
+  .kicker-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    margin: 0 0 6px;
+    font-family: 'Sora', sans-serif;
+    font-size: 22.5px;
+    line-height: 1.15;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    line-height: 1.25;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  h3 {
+    margin: 0 0 5px;
+    font-family: 'Sora', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .subtitle {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 13px;
+    max-width: 56ch;
+  }
+
+  .header-svg-wrap {
+    flex-shrink: 0;
+    max-width: 100%;
+    background: rgba(241, 242, 244, 0.85);
+    border-radius: 8px;
+  }
+  .header-svg-wrap svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .prop-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    font-size: 12.5px;
+  }
+  .prop-table th, .prop-table td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .prop-table tr:last-child th, .prop-table tr:last-child td { border-bottom: none; }
+  .prop-table th {
+    width: 155px;
+    color: var(--ink-muted);
+    font-weight: 500;
+    background: var(--bg-inset);
+    border-right: 1px solid var(--border);
+  }
+
+  .prop-priority {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #F6DFD6;
+    color: var(--orange-ink);
+    border: 1px solid #E4A893;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .tag-pill {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 500;
+    margin-right: 4px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 11px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .node-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--orange);
+    flex-shrink: 0;
+  }
+  .node-dot.lime { background: var(--lime); border: 1px solid var(--lime-ink); }
+
+  .part-num {
+    font-size: 11px;
+    font-weight: 600;
+    color: #EAEBEC;
+    background: var(--ink);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  .checklist-counter {
+    margin-left: auto;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--lime-ink);
+    background: #EDF3DB;
+    border: 1px solid #C2D685;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .checklist-list { display: flex; flex-direction: column; gap: 6px; }
+  .chk-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    cursor: pointer;
+    transition: border-color 140ms ease, background 140ms ease;
+  }
+  .chk-row:hover { border-color: var(--border-strong); background: #E9EAEC; }
+  .chk-row input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+  .chk-box {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border-strong);
+    background: #EAEBEC;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .chk-row input:checked + .chk-box {
+    background: var(--orange);
+    border-color: var(--orange-ink);
+  }
+  .chk-row input:checked + .chk-box::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 5px;
+    height: 9px;
+    border: solid #F1F2F4;
+    border-width: 0 2px 2px 0;
+    transform: rotate(42deg);
+  }
+  .chk-row input:checked ~ .chk-text {
+    text-decoration: line-through;
+    color: var(--ink-muted);
+  }
+  .chk-text { flex: 1; font-size: 12.8px; }
+  .chk-ref {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  p { margin: 0 0 9px; }
+  p:last-child { margin-bottom: 0; }
+  .lead { font-size: 13.5px; color: var(--ink); }
+
+  code {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    padding: 0 4px;
+    border-radius: 4px;
+    font-size: 11.8px;
+    color: #1F2124;
+  }
+
+  .build-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .build-strip-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .build-pill {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .concept-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 10px 0 12px;
+  }
+  .concept-item {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .concept-item p { margin: 0; font-size: 12.5px; color: var(--ink-muted); }
+
+  .svg-figure {
+    margin: 10px 0;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .svg-figure svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 8px;
+  }
+  .svg-figure figcaption {
+    margin-top: 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+  }
+
+  .code-shell {
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1px solid #3A3D42;
+    background: var(--code-bg);
+    margin: 8px 0 10px;
+  }
+  .code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #2C2F33;
+    border-bottom: 1px solid #3C4046;
+    padding: 5px 10px;
+  }
+  .code-dots { display: inline-flex; gap: 5px; }
+  .code-dots i {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #5C6168;
+  }
+  .code-dots i:first-child { background: var(--orange); }
+  .code-lang {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: #B4B8BE;
+  }
+  .code-shell pre {
+    margin: 0;
+    padding: 10px 13px;
+    overflow-x: auto;
+    color: var(--code-fg);
+    font-size: 11px;
+    line-height: 1.45;
+    tab-size: 4;
+  }
+  .code-shell pre code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+  .kw { color: #FF8254; font-weight: 600; }
+
+  .verify-tag {
+    display: inline-block;
+    background: var(--orange);
+    color: #F4F5F6;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 0 5px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    vertical-align: middle;
+  }
+  .given-badge {
+    display: inline-block;
+    background: #DFE1E4;
+    border: 1px solid #B6BAC0;
+    color: #262626;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 0 5px;
+    border-radius: 3px;
+  }
+  .turn-badge {
+    display: inline-block;
+    background: #F6DFD6;
+    border: 1px solid #E4A893;
+    color: var(--orange-ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 0 5px;
+    border-radius: 3px;
+  }
+
+  .split-two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 8px 0;
+    align-items: stretch;
+  }
+  .split-two.align-top { align-items: start; }
+
+  .callout-info {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    margin: 8px 0;
+  }
+  .callout-question {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #F6ECE8;
+    border: 1px solid #E4A893;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 10px 0 2px;
+    font-size: 12.5px;
+  }
+  .q-icon { font-size: 17px; line-height: 1.2; flex-shrink: 0; }
+
+  .capture-slot {
+    border: 1.5px dashed var(--border-strong);
+    background: var(--bg-inset);
+    border-radius: 8px;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 5px;
+    min-height: 148px;
+    color: var(--ink-muted);
+    font-size: 12px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .capture-slot strong { color: var(--ink); font-size: 12.5px; }
+  .cam-glyph { font-size: 20px; }
+
+  .tips-list, .deliv-list, .res-list, .adv-list, .notes-list {
+    margin: 6px 0 8px;
+    padding-left: 18px;
+  }
+  .tips-list li, .deliv-list li, .res-list li, .adv-list li, .notes-list li {
+    margin-bottom: 5px;
+    font-size: 12.8px;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 8px 0 4px;
+    font-size: 12.2px;
+  }
+  .data-table th, .data-table td {
+    padding: 7px 9px;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .data-table th:last-child, .data-table td:last-child { border-right: none; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table thead th {
+    background: #DFE1E4;
+    font-family: 'Sora', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .total-row td { background: #DFE1E4; }
+  .winner-row td { background: #EDF3DB; font-weight: 600; }
+
+  .expected-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+  .scoreboard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .score-tile {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .score-val {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--orange-ink);
+    margin-bottom: 3px;
+  }
+  .score-lbl { font-size: 11.8px; color: var(--ink-muted); }
+
+  .success-box {
+    background: #EDF3DB;
+    border: 1px solid #B5CA74;
+    border-radius: 8px;
+    padding: 11px 14px;
+  }
+  .done-copy { margin: 0; font-size: 12.8px; color: #262626; }
+
+  .res-list a {
+    color: var(--orange-ink);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(201, 59, 8, 0.35);
+  }
+  .res-list a:hover { border-bottom-color: var(--orange-ink); }
+  .res-desc { color: var(--ink-muted); }
+
+  .micro-note { font-size: 11.5px; color: var(--ink-muted); margin-top: 4px; }
+
+  .instructor-card {
+    background: #E8E9EC;
+    border-style: dashed;
+  }
+
+  .standalone-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(228, 229, 231, 0.95);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(6px);
+  }
+  .standalone-bar-inner {
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .standalone-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Sora', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .standalone-print-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--ink);
+    color: #F1F2F4;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .standalone-print-btn:hover { background: #383A3E; }
+
+  .screen-footer {
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-muted);
+    padding: 8px 0 22px;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 13mm 12mm 16mm 12mm;
+    @top-left {
+      content: "DRONE SIMULATION TASK – QR CODE";
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7.5pt;
+      color: #6B7076;
+    }
+    @top-right {
+      content: "ROS 2 HUMBLE · GAZEBO FORTRESS · OPENCV";
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7.5pt;
+      color: #6B7076;
+    }
+    @bottom-center {
+      content: "Drone Simulation Task – QR Code · page " counter(page);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5pt;
+      color: #4A4D52;
+    }
+  }
+
+  @media print {
+    html, body {
+      background: #FFFFFF !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .no-print, .screen-footer {
+      display: none !important;
+    }
+    .sheet-doc {
+      max-width: none;
+      padding: 0;
+      gap: 11px;
+    }
+    .card {
+      background: #F7F8F9 !important;
+      border: 1px solid #C8CACD !important;
+      box-shadow: none !important;
+      padding: 13px 15px;
+    }
+    .blueprint-header {
+      background-color: #F2F3F5 !important;
+    }
+    .code-shell pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 9.2px;
+      line-height: 1.32;
+      padding: 8px 11px;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .header-top { flex-direction: column; align-items: flex-start; }
+    .concept-grid, .split-two, .build-strip, .build-strip-4, .scoreboard-grid { grid-template-columns: 1fr; }
+    .prop-table th { width: 115px; }
+    .data-table { display: block; overflow-x: auto; }
+  }
+</style>
+</head>
+<body class="standalone-sheet">
+  <div class="standalone-bar no-print">
+    <div class="standalone-bar-inner">
+      <span class="standalone-brand"><span class="node-dot" aria-hidden="true"></span><span>Drone Simulation Task – QR Code · Print View</span></span>
+      <button type="button" class="standalone-print-btn" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+  </div>
+  <article class="sheet-doc">
+  <header id="section-overview" class="card header-card blueprint-header">
+    <span class="screw tl" aria-hidden="true"></span><span class="screw tr" aria-hidden="true"></span>
+    <span class="screw bl" aria-hidden="true"></span><span class="screw br" aria-hidden="true"></span>
+    <div class="header-top">
+      <div class="header-copy">
+        <div class="kicker-line">
+          <span class="node-dot" aria-hidden="true"></span>
+          <span>ARCHIVED TASK #01 · ROS 2 HUMBLE · GAZEBO FORTRESS · OPENCV</span>
+        </div>
+        <h1>Drone Simulation Task – QR Code</h1>
+        <p class="subtitle">
+          Fly the Gazebo Fortress X3 quadcopter over a warehouse yard, read QR codes on 3 boxes with a downward camera, and publish each box ID and location.
+        </p>
+      </div>
+      <div class="header-svg-wrap"><svg viewBox="0 0 264 118" width="264" height="118" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="X3 quadcopter with downward camera scanning a QR code box">
+  <rect x="2" y="2" width="260" height="114" rx="8" fill="#EAEBEC" stroke="#C8CACD"/>
+  <!-- Quadcopter -->
+  <line x1="92" y1="26" x2="172" y2="46" stroke="#262626" stroke-width="3"/>
+  <line x1="172" y1="26" x2="92" y2="46" stroke="#262626" stroke-width="3"/>
+  <circle cx="92" cy="26" r="10" fill="none" stroke="#9EA3A8" stroke-width="2"/>
+  <circle cx="172" cy="26" r="10" fill="none" stroke="#9EA3A8" stroke-width="2"/>
+  <circle cx="92" cy="46" r="10" fill="none" stroke="#9EA3A8" stroke-width="2"/>
+  <circle cx="172" cy="46" r="10" fill="none" stroke="#9EA3A8" stroke-width="2"/>
+  <rect x="120" y="28" width="24" height="16" rx="4" fill="#262626"/>
+  <circle cx="132" cy="36" r="3" fill="#F2541B"/>
+  <!-- Camera FOV -->
+  <polygon points="132,44 102,94 162,94" fill="#F2541B" fill-opacity="0.16" stroke="#F2541B" stroke-dasharray="4 3"/>
+  <!-- QR Box -->
+  <rect x="116" y="84" width="32" height="22" rx="3" fill="#F4F5F6" stroke="#262626" stroke-width="1.5"/>
+  <rect x="122" y="88" width="6" height="6" fill="#262626"/>
+  <rect x="136" y="88" width="6" height="6" fill="#262626"/>
+  <rect x="122" y="97" width="6" height="5" fill="#262626"/>
+  <text x="188" y="99" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#C93B08">BOX_A1</text>
+</svg></div>
+    </div>
+    <table class="prop-table" aria-label="Task properties"><tbody><tr><th scope="row">Priority</th><td><span class="prop-priority">High (Vision &amp; Autonomy)</span></td></tr>
+<tr><th scope="row">Field</th><td><span class="tag-pill">ROS2</span><span class="tag-pill">Simulation</span><span class="tag-pill">Computer Vision</span></td></tr>
+<tr><th scope="row">Estimated time</th><td>2–3 hours</td></tr>
+<tr><th scope="row">Difficulty</th><td>Intermediate</td></tr></tbody></table>
+  </header>
+
+  <section class="card mindmap-card" aria-labelledby="qr-big-pic">
+    <div class="section-head"><span class="node-dot lime" aria-hidden="true"></span><h2 id="qr-big-pic">The Big Picture: Search, Hover, Decode, Resume</h2></div>
+    <figure class="svg-figure"><svg viewBox="0 0 700 184" width="700" height="184" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Drone QR Code mission loop diagram">
+  <rect x="0" y="0" width="700" height="184" rx="8" fill="#EAEBEC" stroke="#C8CACD"/>
+  <text x="18" y="23" font-family="Sora, sans-serif" font-size="11.5" font-weight="700" fill="#262626">Warehouse QR Search Loop (3 Boxes: BOX_A1, BOX_B2, BOX_C3)</text>
+  <rect x="598" y="8" width="88" height="19" rx="4" fill="#E4E5E7" stroke="#C8CACD"/>
+  <text x="642" y="21" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#5A5D62">Illustration</text>
+
+  <rect x="20" y="64" width="120" height="54" rx="8" fill="#262626"/>
+  <text x="80" y="87" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#EAEBEC">1. Fly Lawn-Mower</text>
+  <text x="80" y="103" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#C8CACD">PID hover waypoints</text>
+
+  <line x1="140" y1="91" x2="170" y2="91" stroke="#F2541B" stroke-width="2"/>
+  <rect x="170" y="64" width="128" height="54" rx="8" fill="#F4F5F6" stroke="#9EA3A8"/>
+  <text x="234" y="87" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#262626">2. Down Camera</text>
+  <text x="234" y="103" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#C93B08">cv_bridge → OpenCV</text>
+
+  <line x1="298" y1="91" x2="328" y2="91" stroke="#F2541B" stroke-width="2"/>
+  <rect x="328" y="64" width="134" height="54" rx="8" fill="#F6DFD6" stroke="#F2541B" stroke-width="1.4"/>
+  <text x="395" y="87" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#262626">3. Decode &amp; Hover</text>
+  <text x="395" y="103" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#C93B08">QRCodeDetector</text>
+
+  <line x1="462" y1="91" x2="492" y2="91" stroke="#4D6310" stroke-width="2"/>
+  <rect x="492" y="64" width="188" height="54" rx="8" fill="#EDF3DB" stroke="#A4C639" stroke-width="1.4"/>
+  <text x="586" y="87" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#262626">4. Publish &amp; Resume</text>
+  <text x="586" y="103" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#4D6310">BOX_A1 @ (x, y) → next</text>
+
+  <text x="350" y="156" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#5A5D62">Reuses PID hover node: /X3/gazebo/command/twist · /model/x3/odometry · /X3/enable</text>
+</svg><figcaption>Figure 1 · Drone QR Code search flow built on top of the PID hover controller.</figcaption></figure>
+  </section>
+
+  <section id="section-checklist" class="card checklist-card" aria-labelledby="qr-chk">
+    <div class="section-head"><span class="node-dot lime" aria-hidden="true"></span><h2 id="qr-chk">Finish Checklist</h2><span class="checklist-counter mono" id="checklist-counter">0 / 7 done</span></div>
+    <div class="checklist-list"><label class="chk-row">
+      <input type="checkbox" data-checklist-id="qr-world" />
+      <span class="chk-box" aria-hidden="true"></span>
+      <span class="chk-text">Warehouse yard opens with X3 drone, downward camera, and 3 QR boxes</span>
+      <span class="chk-ref">Part 1</span>
+    </label>
+<label class="chk-row">
+      <input type="checkbox" data-checklist-id="qr-image" />
+      <span class="chk-box" aria-hidden="true"></span>
+      <span class="chk-text">Camera topic appears in ROS 2 via ros_gz_image / ros_gz_bridge</span>
+      <span class="chk-ref">Part 1</span>
+    </label>
+<label class="chk-row">
+      <input type="checkbox" data-checklist-id="qr-decode" />
+      <span class="chk-box" aria-hidden="true"></span>
+      <span class="chk-text">Node converts Image with cv_bridge and decodes BOX_A1 / B2 / C3</span>
+      <span class="chk-ref">Part 2</span>
+    </label>
+<label class="chk-row">
+      <input type="checkbox" data-checklist-id="qr-hover" />
+      <span class="chk-box" aria-hidden="true"></span>
+      <span class="chk-text">Drone hovers over detected box using PID (/X3/gazebo/command/twist)</span>
+      <span class="chk-ref">Part 2</span>
+    </label>
+<label class="chk-row">
+      <input type="checkbox" data-checklist-id="qr-publish" />
+      <span class="chk-box" aria-hidden="true"></span>
+      <span class="chk-text">Node publishes box ID + (x, y) world pose and resumes search</span>
+      <span class="chk-ref">Part 2</span>
+    </label>
+<label class="chk-row">
+      <input type="checkbox" data-checklist-id="qr-all-3" />
+      <span class="chk-box" aria-hidden="true"></span>
+      <span class="chk-text">All 3 boxes detected and logged cleanly without duplicates</span>
+      <span class="chk-ref">Outputs</span>
+    </label>
+<label class="chk-row">
+      <input type="checkbox" data-checklist-id="qr-submit" />
+      <span class="chk-box" aria-hidden="true"></span>
+      <span class="chk-text">Demo video, terminal log, and Python node packaged for hand-in</span>
+      <span class="chk-ref">Submit</span>
+    </label></div>
+  </section>
+
+  <section id="section-part-0" class="card" aria-labelledby="qr-p0">
+    <div class="section-head"><span class="node-dot" aria-hidden="true"></span><span class="part-num mono">00</span><h2 id="qr-p0">Part 0 – Camera &amp; QR Concepts</h2></div>
+    <div class="concept-grid">
+      <div class="concept-item"><h3>1. Image Topic</h3><p>Downward camera publishes <code>sensor_msgs/Image</code> frames on <code>/x3/camera/image</code>.</p></div>
+      <div class="concept-item"><h3>2. cv_bridge</h3><p>Translates ROS 2 <code>Image</code> messages into OpenCV NumPy BGR arrays.</p></div>
+      <div class="concept-item"><h3>3. cv2.QRCodeDetector</h3><p>Finds square finder corners and decodes text like <code>BOX_A1</code> in one call.</p></div>
+      <div class="concept-item"><h3>4. World Position</h3><p>Combines camera center detection with <code>/model/x3/odometry</code> to log box coordinates.</p></div>
+    </div>
+  </section>
+
+  <section id="section-part-1" class="card" aria-labelledby="qr-p1">
+    <div class="section-head"><span class="node-dot" aria-hidden="true"></span><span class="part-num mono">01</span><h2 id="qr-p1">Part 1 – Bridge X3 Camera &amp; Control Topics</h2></div>
+    <div class="code-shell"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">bash · ros_gz_bridge + ros_gz_image</span></div>
+    <pre><code>sudo apt install -y ros-humble-ros-gz ros-humble-cv-bridge python3-opencv
+ros2 run ros_gz_bridge parameter_bridge \
+  "/X3/gazebo/command/twist@geometry_msgs/msg/Twist]ignition.msgs.Twist" \
+  "/model/x3/odometry@nav_msgs/msg/Odometry[ignition.msgs.Odometry" \
+  "/X3/enable@std_msgs/msg/Bool]ignition.msgs.Boolean"
+ros2 run ros_gz_image image_bridge /x3/camera/image</code></pre></div>
+  </section>
+
+  <section id="section-part-2" class="card" aria-labelledby="qr-p2">
+    <div class="section-head"><span class="node-dot" aria-hidden="true"></span><span class="part-num mono">02</span><h2 id="qr-p2">Part 2 – QR Detector &amp; Search Node</h2></div>
+    <div class="code-shell"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">python · qr_scanner_node.py</span></div>
+    <pre><code>from cv_bridge import CvBridge
+import cv2
+# Inside image_cb(self, msg):
+frame = self.bridge.imgmsg_to_cv2(msg, desired_encoding="bgr8")
+data, bbox, _ = self.detector.detectAndDecode(frame)
+if data and data not in self.found_boxes:
+    self.found_boxes.add(data)
+    self.report_pub.publish(String(data=f"{data} found at x={self.x:.2f}, y={self.y:.2f}"))</code></pre></div>
+  </section>
+
+  <section id="section-deliverables" class="card rubric-card" aria-labelledby="qr-rubric">
+    <div class="section-head"><span class="node-dot" aria-hidden="true"></span><h2 id="qr-rubric">Grading Rubric (100 Points) &amp; Links</h2></div>
+    <table class="data-table">
+      <thead><tr><th>Part</th><th>How to get full points</th><th class="num">Pts</th></tr></thead>
+      <tbody><tr><td class="fw6">1. X3 World &amp; Camera Feed</td><td>Warehouse yard loads with 3 QR boxes and downward camera streams images.</td><td class="mono num fw6">25</td></tr>
+<tr><td class="fw6">2. QR Decoding Node</td><td>cv_bridge + cv2.QRCodeDetector reads all 3 box codes reliably.</td><td class="mono num fw6">30</td></tr>
+<tr><td class="fw6">3. Hover, Publish &amp; Resume</td><td>Hovers over box, publishes box ID + location, then continues search.</td><td class="mono num fw6">30</td></tr>
+<tr><td class="fw6">4. Deliverables &amp; Clean Log</td><td>Full terminal printout, video, and clean code submitted.</td><td class="mono num fw6">15</td></tr><tr class="total-row"><td colspan="2" class="fw6">Total Score</td><td class="mono num fw6">100</td></tr></tbody>
+    </table>
+    <ul class="res-list" style="margin-top: 10px;"><li><a href="https://github.com/gazebosim/ros_gz/tree/humble" target="_blank" rel="noopener noreferrer">ros_gz_bridge &amp; ros_gz_image (Humble)</a> <span class="res-desc">— Official bridge connecting Gazebo Fortress topics and images to ROS 2 Humble.</span></li>
+<li><a href="https://docs.opencv.org/4.x/de/dc3/classcv_1_1QRCodeDetector.html" target="_blank" rel="noopener noreferrer">OpenCV QRCodeDetector Docs</a> <span class="res-desc">— Official OpenCV Python reference for detectAndDecode().</span></li>
+<li><a href="https://docs.ros.org/en/humble/Tutorials.html" target="_blank" rel="noopener noreferrer">ROS 2 Humble cv_bridge Tutorial</a> <span class="res-desc">— Converting sensor_msgs/Image messages into OpenCV BGR arrays.</span></li></ul>
+  </section>
+</article>
+  <footer class="screen-footer">Drone Simulation Task – QR Code · A4 Print-Ready Student Sheet</footer>
+</body>
+</html>

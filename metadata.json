@@ -1,0 +1,6 @@
+{
+  "name": "Mobile Robot Task – Obstacle Avoidance (Ultrasonic → Lidar)",
+  "description": "Print-ready ROS 2 Humble, Gazebo Fortress, and RViz2 beginner student task sheet for mobile robot obstacle avoidance using ultrasonic and 360° lidar sensors.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
