@@ -125,12 +125,11 @@ test('E Path Finder standalone HTML is pure Python + Pygame with zero ROS/Gazebo
   }
 });
 
-test('Task registry includes Space Inspector (#04) and all three previous tasks (#03, #02, #01)', () => {
-  assert.equal(TASKS_REGISTRY.length, 4);
-  assert.deepEqual(
-    TASKS_REGISTRY.map((t) => t.id),
-    ['space-inspector', 'e-path-finder', 'obstacle-avoidance', 'drone-qr-code']
-  );
+test('Task registry preserves Space Inspector (#04) and all previous tasks (#03, #02, #01)', () => {
+  const ids = TASKS_REGISTRY.map((t) => t.id);
+  for (const prevId of ['space-inspector', 'e-path-finder', 'obstacle-avoidance', 'drone-qr-code'] as const) {
+    assert.ok(ids.includes(prevId), `missing previous task ${prevId}`);
+  }
 
   const droneHtml = buildDroneQrStandaloneHtml();
   assert.ok(droneHtml.includes('Drone Simulation Task – QR Code · page '));

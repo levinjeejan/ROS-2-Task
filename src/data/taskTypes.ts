@@ -34,7 +34,14 @@ export interface ResourceLink {
   url: string;
 }
 
-export type TaskId = 'space-inspector' | 'e-path-finder' | 'obstacle-avoidance' | 'drone-qr-code';
+export type TaskId =
+  | 'industrial-arm-wear-watcher'
+  | 'drone-gust-rider'
+  | 'mobile-rover-isaac'
+  | 'space-inspector'
+  | 'e-path-finder'
+  | 'obstacle-avoidance'
+  | 'drone-qr-code';
 
 export interface TaskDefinition {
   id: TaskId;

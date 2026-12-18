@@ -150,9 +150,25 @@ export function buildTaskSheetCss(opts: SheetCssOptions = {}): string {
     padding: 5.5px 7px;
   }
   .pdf-export-page .data-table td.mono {
-    font-size: 9.8px;
+    font-size: 8.9px;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+  .contracts-table {
+    table-layout: fixed;
+  }
+  .contracts-table td {
     overflow-wrap: anywhere;
     word-break: break-word;
+  }
+  .contracts-table th:nth-child(1) { width: 19%; }
+  .contracts-table th:nth-child(2) { width: 18%; }
+  .contracts-table th:nth-child(3) { width: 23%; }
+  .contracts-table th:nth-child(4) { width: 24%; }
+  .contracts-table th:nth-child(5) { width: 16%; }
+  .rl-space-table th:nth-child(3),
+  .rl-space-table td:nth-child(3) {
+    white-space: nowrap;
   }
   .pdf-export-foot {
     display: flex;
@@ -315,7 +331,7 @@ export function buildTaskSheetCss(opts: SheetCssOptions = {}): string {
     color: var(--ink);
     font-size: 11px;
     font-weight: 500;
-    margin-right: 4px;
+    margin: 0 4px 3px 0;
   }
 
   .section-head {
@@ -909,13 +925,45 @@ export function buildTaskSheetCss(opts: SheetCssOptions = {}): string {
       line-height: 1.32;
       padding: 8px 11px;
     }
+    .data-table {
+      font-size: 11px;
+    }
+    .data-table th,
+    .data-table td {
+      padding: 5.5px 7px;
+    }
+    .data-table td {
+      overflow-wrap: break-word;
+    }
+    .data-table td.mono {
+      font-size: 9px;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
   }
 
   @media (max-width: 720px) {
     .header-top { flex-direction: column; align-items: flex-start; }
     .concept-grid, .split-two, .build-strip, .build-strip-4, .scoreboard-grid { grid-template-columns: 1fr; }
     .prop-table th { width: 115px; }
-    .data-table { display: block; overflow-x: auto; }
+    .data-table {
+      width: 100%;
+      table-layout: fixed;
+      font-size: 10.5px;
+    }
+    .data-table th, .data-table td {
+      padding: 5px 5px;
+    }
+    .data-table td {
+      overflow-wrap: break-word;
+      word-break: normal;
+    }
+    .contracts-table {
+      display: block;
+      table-layout: auto;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
   }
 `;
 }

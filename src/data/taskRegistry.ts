@@ -7,6 +7,14 @@ import {
   E_PATH_SECTIONS,
 } from './ePathFinderContent';
 import {
+  GUST_RIDER_CHECKLIST_ITEMS,
+  GUST_RIDER_SECTIONS,
+} from './gustRiderContent';
+import {
+  ROVER_CHECKLIST_ITEMS,
+  ROVER_SECTIONS,
+} from './roverIsaacContent';
+import {
   SPACE_INSPECTOR_CHECKLIST_ITEMS,
   SPACE_INSPECTOR_SECTIONS,
 } from './spaceInspectorContent';
@@ -14,12 +22,24 @@ import {
   CHECKLIST_ITEMS as OBSTACLE_CHECKLIST_ITEMS,
   TASK_SECTIONS as OBSTACLE_SECTIONS,
 } from './taskContent';
+import {
+  WEAR_WATCHER_CHECKLIST_ITEMS,
+  WEAR_WATCHER_SECTIONS,
+} from './wearWatcherContent';
 import type { TaskDefinition, TaskId } from './taskTypes';
 import { buildDroneQrBodyHtml, buildDroneQrStandaloneHtml } from '../utils/buildDroneQrHtml';
 import {
   buildEPathFinderBodyHtml,
   buildEPathFinderStandaloneHtml,
 } from '../utils/buildEPathFinderHtml';
+import {
+  buildGustRiderBodyHtml,
+  buildGustRiderStandaloneHtml,
+} from '../utils/buildGustRiderHtml';
+import {
+  buildRoverIsaacBodyHtml,
+  buildRoverIsaacStandaloneHtml,
+} from '../utils/buildRoverIsaacHtml';
 import {
   buildSpaceInspectorBodyHtml,
   buildSpaceInspectorStandaloneHtml,
@@ -28,16 +48,80 @@ import {
   buildStandaloneHtmlDocument as buildObstacleAvoidanceStandaloneHtml,
   buildTaskSheetBodyHtml as buildObstacleAvoidanceBodyHtml,
 } from '../utils/buildStandaloneHtml';
+import {
+  buildWearWatcherBodyHtml,
+  buildWearWatcherStandaloneHtml,
+} from '../utils/buildWearWatcherHtml';
 
-export const DEFAULT_TASK_ID: TaskId = 'space-inspector';
+export const DEFAULT_TASK_ID: TaskId = 'industrial-arm-wear-watcher';
 
 export const TASKS_REGISTRY: TaskDefinition[] = [
+  {
+    id: 'industrial-arm-wear-watcher',
+    orderNumber: '07',
+    title: 'Project 3 · Industrial Arm: "Wear Watcher" (Wear, Layout Opt, RL & Isaac Lab)',
+    shortTitle: 'Arm – Wear Watcher',
+    categoryLabel: 'Current Task · Advanced Series Project 3 of 4',
+    summary:
+      'Master lifecycle & cell optimisation: Stribeck friction, Archard wear, backlash drift (10k-cycle Python sim), UR5e + 2F-85 in Gazebo Fortress (gz_ros2_control) & MuJoCo, S-curve + Cell Layout Optimizer, RUL LSTM/1D-CNN, RL Gentle Hands, 4-DoF endurance bench, and Isaac Sim + Lab finale.',
+    tags: ['ROS 2 Humble', 'UR5e + 2F-85', 'MuJoCo', 'Gentle RL', 'Isaac Lab'],
+    pdfHeaderTitle: 'PROJECT 3 · INDUSTRIAL ARM: WEAR WATCHER',
+    pdfHeaderMeta: 'ROS 2 HUMBLE · UR5e · FORTRESS · MUJOCO · ISAAC LAB',
+    footerLabel: 'Wear Watcher — Industrial Arm Project 3',
+    pdfFilename: 'Project_3_Industrial_Arm_Wear_Watcher.pdf',
+    htmlFilename: 'industrial-arm-wear-watcher-task.html',
+    storageKey: 'industrial_arm_wear_watcher_checklist_v1',
+    sections: WEAR_WATCHER_SECTIONS,
+    checklistItems: WEAR_WATCHER_CHECKLIST_ITEMS,
+    buildBodyHtml: buildWearWatcherBodyHtml,
+    buildStandaloneHtml: buildWearWatcherStandaloneHtml,
+  },
+  {
+    id: 'drone-gust-rider',
+    orderNumber: '06',
+    title: 'Project 2 · Drone: "Gust Rider" (Drag, PID, RL & Pegasus/Isaac Sim)',
+    shortTitle: 'Drone – Gust Rider',
+    categoryLabel: 'Previous Task #06 · Advanced Series Project 2 of 4',
+    summary:
+      'Master control under disturbance: quadratic air drag, wind gusts, motor lag, and cascaded PID (<10% step overshoot) through a 5-gate 3D course across Python 6-DoF, ROS 2 Humble, Gazebo Fortress X3, MuJoCo, Residual NN, RL + Safety Shield, Thrust Stand, and Pegasus + Isaac Lab.',
+    tags: ['ROS 2 Humble', 'Fortress X3', 'MuJoCo', 'RL Shield', 'Pegasus + Isaac Lab'],
+    pdfHeaderTitle: 'PROJECT 2 · DRONE: GUST RIDER',
+    pdfHeaderMeta: 'ROS 2 HUMBLE · FORTRESS · MUJOCO · PEGASUS · ISAAC LAB',
+    footerLabel: 'Gust Rider — Drone Project 2',
+    pdfFilename: 'Project_2_Drone_Gust_Rider.pdf',
+    htmlFilename: 'drone-gust-rider-task.html',
+    storageKey: 'drone_gust_rider_checklist_v1',
+    sections: GUST_RIDER_SECTIONS,
+    checklistItems: GUST_RIDER_CHECKLIST_ITEMS,
+    buildBodyHtml: buildGustRiderBodyHtml,
+    buildStandaloneHtml: buildGustRiderStandaloneHtml,
+  },
+  {
+    id: 'mobile-rover-isaac',
+    orderNumber: '05',
+    title: 'Project 1 · Mobile Robot: "Slip Hunter" (Friction, RL & Isaac Sim)',
+    shortTitle: 'Mobile Robot – Slip Hunter',
+    categoryLabel: 'Previous Task #05 · Advanced Series Project 1 of 4',
+    summary:
+      'Solve friction & wheel slip (F ≤ μN, slip ratio κ) across a Traction Checkerboard arena with encoders + IMU + 2D LiDAR across Python, ROS 2 Humble, Gazebo Fortress, MuJoCo, GRU/1D-CNN, RL Gripmaster, ESP32, and Isaac Sim 5.1 + Isaac Lab 2.3.',
+    tags: ['ROS 2 Humble', 'Fortress', 'MuJoCo', 'Gripmaster RL', 'Isaac Lab'],
+    pdfHeaderTitle: 'PROJECT 1 · MOBILE ROBOT: SLIP HUNTER',
+    pdfHeaderMeta: 'ROS 2 HUMBLE · FORTRESS · MUJOCO · GRIPMASTER · ISAAC LAB',
+    footerLabel: 'Slip Hunter — Mobile Robot Project 1',
+    pdfFilename: 'Project_1_Mobile_Robot_Slip_Hunter.pdf',
+    htmlFilename: 'mobile-rover-isaac-task.html',
+    storageKey: 'mobile_rover_isaac_checklist_v1',
+    sections: ROVER_SECTIONS,
+    checklistItems: ROVER_CHECKLIST_ITEMS,
+    buildBodyHtml: buildRoverIsaacBodyHtml,
+    buildStandaloneHtml: buildRoverIsaacStandaloneHtml,
+  },
   {
     id: 'space-inspector',
     orderNumber: '04',
     title: 'Space Inspector – Build a Robot That Checks Spaceships',
     shortTitle: 'Space Inspector – AI Robotics',
-    categoryLabel: 'Current Task · Python + AI + Robotics Portfolio',
+    categoryLabel: 'Previous Task #04 · Python + AI + Robotics Portfolio',
     summary:
       'Build a free-flying satellite inspector with 3 simulated cameras, OpenCV + Colab YOLO + Gemini Vision router, FastAPI SSE dashboard, Admin overrides, and a ROS 2 Humble bridge map.',
     tags: ['Python 3.10+', 'AI/ML', 'Computer Vision', 'FastAPI SSE', 'Web'],

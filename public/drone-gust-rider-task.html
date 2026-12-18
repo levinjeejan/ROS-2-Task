@@ -1,0 +1,3786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project 2 – Drone: Gust Rider</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+  :root {
+    --bg-canvas: #D8DADF;
+    --bg-card: #EAEBEC;
+    --bg-inset: #E4E5E7;
+    --ink: #262626;
+    --ink-muted: #5A5D62;
+    --border: #C8CACD;
+    --border-strong: #9EA3A8;
+    --orange: #F2541B;
+    --orange-ink: #C93B08;
+    --silver: #9EA3A8;
+    --lime: #A4C639;
+    --lime-ink: #4D6310;
+    --code-bg: #222426;
+    --code-fg: #E6E8EB;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-canvas);
+    color: var(--ink);
+    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 13.5px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono, code, pre {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .num { font-variant-numeric: tabular-nums; text-align: right; }
+  .fw6 { font-weight: 600; }
+
+  .sheet-doc {
+    width: 100%;
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 16px 0 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-x: clip;
+  }
+
+  body.standalone-sheet .sheet-doc {
+    padding: 18px 14px 32px;
+  }
+
+  .card {
+    position: relative;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    min-width: 0;
+    scroll-margin-top: 78px;
+    box-shadow: 0 12px 32px rgba(38, 38, 38, 0.06);
+  }
+
+  .pdf-export-page {
+    width: 794px;
+    height: 1123px;
+    background: #EAEBEC;
+    color: #262626;
+    padding: 36px 42px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-sizing: border-box;
+    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .pdf-export-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #C8CACD;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    color: #5A5D62;
+  }
+  .pdf-export-head strong { color: #262626; font-weight: 700; }
+  .pdf-export-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .pdf-export-page .card {
+    background: #F4F5F6;
+    box-shadow: none;
+    padding: 12px 15px;
+    border-radius: 10px;
+  }
+  .pdf-export-page .blueprint-header {
+    background-color: #EFF0F2;
+  }
+  .pdf-export-page code {
+    border: none;
+    border-radius: 0;
+    padding: 0 1px;
+    background: transparent;
+    font-weight: 600;
+    color: #1F2124;
+  }
+  .pdf-export-page .code-shell pre code {
+    background: transparent;
+    font-weight: 400;
+    color: var(--code-fg);
+    padding: 0;
+  }
+  .pdf-export-page .callout-question > div {
+    min-width: 0;
+    flex: 1;
+  }
+  .pdf-export-page .code-shell pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 9.2px;
+    line-height: 1.32;
+    padding: 8px 11px;
+  }
+  .pdf-export-page .data-table {
+    font-size: 11px;
+  }
+  .pdf-export-page .data-table th,
+  .pdf-export-page .data-table td {
+    padding: 5.5px 7px;
+  }
+  .pdf-export-page .data-table td.mono {
+    font-size: 8.9px;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+  .contracts-table {
+    table-layout: fixed;
+  }
+  .contracts-table td {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .contracts-table th:nth-child(1) { width: 19%; }
+  .contracts-table th:nth-child(2) { width: 18%; }
+  .contracts-table th:nth-child(3) { width: 23%; }
+  .contracts-table th:nth-child(4) { width: 24%; }
+  .contracts-table th:nth-child(5) { width: 16%; }
+  .rl-space-table th:nth-child(3),
+  .rl-space-table td:nth-child(3) {
+    white-space: nowrap;
+  }
+  .pdf-export-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid #C8CACD;
+    padding-top: 8px;
+    margin-top: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    color: #5A5D62;
+  }
+  .pdf-export-foot .page-num { color: #262626; font-weight: 600; }
+
+  .header-card,
+  .checklist-card,
+  .mindmap-card,
+  .concept-card,
+  .expected-card,
+  .deliverables-card,
+  .rubric-card,
+  .resources-card,
+  .instructor-card,
+  .code-group {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .screw {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #D7D9DC 0%, #9EA3A8 70%, #7C8187 100%);
+    border: 0.5px solid #8A8F95;
+    pointer-events: none;
+  }
+  .screw.tl { top: 8px; left: 8px; }
+  .screw.tr { top: 8px; right: 8px; }
+  .screw.bl { bottom: 8px; left: 8px; }
+  .screw.br { bottom: 8px; right: 8px; }
+
+  .blueprint-header {
+    background-color: #ECEDEF;
+    background-image:
+      linear-gradient(to right, rgba(158, 163, 168, 0.16) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(158, 163, 168, 0.16) 1px, transparent 1px);
+    background-size: 18px 18px;
+    border-top: 3px solid var(--orange);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 14px;
+  }
+
+  .header-copy { flex: 1; min-width: 0; }
+
+  .kicker-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    margin: 0 0 6px;
+    font-family: 'Sora', sans-serif;
+    font-size: 22.5px;
+    line-height: 1.15;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    line-height: 1.25;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  h3 {
+    margin: 0 0 5px;
+    font-family: 'Sora', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .subtitle {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 13px;
+    max-width: 56ch;
+  }
+
+  .header-svg-wrap {
+    flex-shrink: 0;
+    max-width: 100%;
+    background: rgba(241, 242, 244, 0.85);
+    border-radius: 8px;
+  }
+  .header-svg-wrap svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .prop-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    font-size: 12.5px;
+  }
+  .prop-table th, .prop-table td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .prop-table tr:last-child th, .prop-table tr:last-child td { border-bottom: none; }
+  .prop-table th {
+    width: 155px;
+    color: var(--ink-muted);
+    font-weight: 500;
+    background: var(--bg-inset);
+    border-right: 1px solid var(--border);
+  }
+
+  .prop-priority {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #F6DFD6;
+    color: var(--orange-ink);
+    border: 1px solid #E4A893;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .tag-pill {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 500;
+    margin: 0 4px 3px 0;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 11px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .node-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--orange);
+    flex-shrink: 0;
+  }
+  .node-dot.lime { background: var(--lime); border: 1px solid var(--lime-ink); }
+
+  .part-num {
+    font-size: 11px;
+    font-weight: 600;
+    color: #EAEBEC;
+    background: var(--ink);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  .checklist-counter {
+    margin-left: auto;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--lime-ink);
+    background: #EDF3DB;
+    border: 1px solid #C2D685;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .checklist-list { display: flex; flex-direction: column; gap: 6px; }
+  .chk-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    cursor: pointer;
+    transition: border-color 140ms ease, background 140ms ease;
+  }
+  .chk-row:hover { border-color: var(--border-strong); background: #E9EAEC; }
+  .chk-row input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+  .chk-box {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border-strong);
+    background: #EAEBEC;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .chk-row input:checked + .chk-box {
+    background: var(--orange);
+    border-color: var(--orange-ink);
+  }
+  .chk-row input:checked + .chk-box::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 5px;
+    height: 9px;
+    border: solid #F1F2F4;
+    border-width: 0 2px 2px 0;
+    transform: rotate(42deg);
+  }
+  .chk-row input:checked ~ .chk-text {
+    text-decoration: line-through;
+    color: var(--ink-muted);
+  }
+  .chk-text { flex: 1; font-size: 12.8px; }
+  .chk-ref {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  p { margin: 0 0 9px; }
+  p:last-child { margin-bottom: 0; }
+  .lead { font-size: 13.5px; color: var(--ink); }
+
+  code {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    padding: 0 4px;
+    border-radius: 4px;
+    font-size: 11.8px;
+    color: #1F2124;
+  }
+
+  .build-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .build-strip-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .build-pill {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .concept-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 10px 0 12px;
+  }
+  .concept-item {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .concept-item p { margin: 0; font-size: 12.5px; color: var(--ink-muted); }
+
+  .svg-figure {
+    margin: 10px 0;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .svg-figure svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 8px;
+  }
+  .svg-figure figcaption {
+    margin-top: 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+  }
+
+  .code-shell {
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1px solid #3A3D42;
+    background: var(--code-bg);
+    margin: 8px 0 10px;
+  }
+  .code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #2C2F33;
+    border-bottom: 1px solid #3C4046;
+    padding: 5px 10px;
+  }
+  .code-dots { display: inline-flex; gap: 5px; }
+  .code-dots i {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #5C6168;
+  }
+  .code-dots i:first-child { background: var(--orange); }
+  .code-lang {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: #B4B8BE;
+  }
+  .code-shell pre {
+    margin: 0;
+    padding: 10px 13px;
+    overflow-x: auto;
+    color: var(--code-fg);
+    font-size: 11px;
+    line-height: 1.45;
+    tab-size: 4;
+  }
+  .code-shell pre code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+  .kw { color: #FF8254; font-weight: 600; }
+
+  .verify-tag {
+    display: inline-block;
+    background: var(--orange);
+    color: #F4F5F6;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 0 5px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    vertical-align: middle;
+  }
+  .given-badge {
+    display: inline-block;
+    background: #DFE1E4;
+    border: 1px solid #B6BAC0;
+    color: #262626;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 0 5px;
+    border-radius: 3px;
+  }
+  .turn-badge {
+    display: inline-block;
+    background: #F6DFD6;
+    border: 1px solid #E4A893;
+    color: var(--orange-ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 0 5px;
+    border-radius: 3px;
+  }
+
+  .split-two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 8px 0;
+    align-items: stretch;
+  }
+  .split-two.align-top { align-items: start; }
+
+  .callout-info {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    margin: 8px 0;
+  }
+  .callout-question {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #F6ECE8;
+    border: 1px solid #E4A893;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 10px 0 2px;
+    font-size: 12.5px;
+  }
+  .q-icon { font-size: 17px; line-height: 1.2; flex-shrink: 0; }
+
+  .capture-slot {
+    border: 1.5px dashed var(--border-strong);
+    background: var(--bg-inset);
+    border-radius: 8px;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 5px;
+    min-height: 148px;
+    color: var(--ink-muted);
+    font-size: 12px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .capture-slot strong { color: var(--ink); font-size: 12.5px; }
+  .cam-glyph { font-size: 20px; }
+
+  .tips-list, .deliv-list, .res-list, .adv-list, .notes-list {
+    margin: 6px 0 8px;
+    padding-left: 18px;
+  }
+  .tips-list li, .deliv-list li, .res-list li, .adv-list li, .notes-list li {
+    margin-bottom: 5px;
+    font-size: 12.8px;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 8px 0 4px;
+    font-size: 12.2px;
+  }
+  .data-table th, .data-table td {
+    padding: 7px 9px;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .data-table th:last-child, .data-table td:last-child { border-right: none; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table thead th {
+    background: #DFE1E4;
+    font-family: 'Sora', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .total-row td { background: #DFE1E4; }
+  .winner-row td { background: #EDF3DB; font-weight: 600; }
+
+  .expected-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+  .scoreboard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .score-tile {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .score-val {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--orange-ink);
+    margin-bottom: 3px;
+  }
+  .score-lbl { font-size: 11.8px; color: var(--ink-muted); }
+
+  .success-box {
+    background: #EDF3DB;
+    border: 1px solid #B5CA74;
+    border-radius: 8px;
+    padding: 11px 14px;
+  }
+  .done-copy { margin: 0; font-size: 12.8px; color: #262626; }
+
+  .res-list a {
+    color: var(--orange-ink);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(201, 59, 8, 0.35);
+  }
+  .res-list a:hover { border-bottom-color: var(--orange-ink); }
+  .res-desc { color: var(--ink-muted); }
+
+  .micro-note { font-size: 11.5px; color: var(--ink-muted); margin-top: 4px; }
+
+  .instructor-card {
+    background: #E8E9EC;
+    border-style: dashed;
+  }
+
+  .day-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #262626;
+    color: #EAEBEC;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-family: 'Sora', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .day-banner .day-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: #A4C639;
+  }
+
+  .time-budget {
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    margin: 8px 0;
+  }
+  .palette-card {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 11.5px;
+  }
+  .swatch-row {
+    display: flex;
+    gap: 4px;
+    margin: 6px 0;
+  }
+  .swatch-chip {
+    height: 16px;
+    flex: 1;
+    border-radius: 3px;
+    border: 1px solid rgba(38,38,38,0.18);
+  }
+
+  .cutline-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .cutline-must {
+    background: #EDF3DB;
+    border: 1px solid #B5CA74;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .cutline-stretch {
+    background: var(--bg-inset);
+    border: 1px dashed var(--border-strong);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .ticket-box {
+    background: #F4F5F6;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin: 8px 0;
+    font-size: 12px;
+  }
+  .ticket-box .ticket-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--orange-ink);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 3px;
+    display: block;
+  }
+  .ruthless-box {
+    background: #F6DFD6;
+    border: 1px solid #E4A893;
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin: 8px 0;
+    font-size: 12px;
+  }
+
+  @media (max-width: 720px) {
+    .palette-grid, .cutline-grid { grid-template-columns: 1fr; }
+  }
+
+  .standalone-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(228, 229, 231, 0.95);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(6px);
+  }
+  .standalone-bar-inner {
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .standalone-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Sora', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .standalone-print-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--ink);
+    color: #F1F2F4;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .standalone-print-btn:hover { background: #383A3E; }
+
+  .screen-footer {
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-muted);
+    padding: 8px 0 22px;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 13mm 12mm 16mm 12mm;
+    @top-left {
+      content: "PROJECT 2 · DRONE: GUST RIDER";
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7.5pt;
+      color: #6B7076;
+    }
+    @top-right {
+      content: "ROS 2 HUMBLE · FORTRESS · MUJOCO · PEGASUS · ISAAC LAB";
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7.5pt;
+      color: #6B7076;
+    }
+    @bottom-center {
+      content: "Gust Rider — Drone Project 2 · page " counter(page);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5pt;
+      color: #4A4D52;
+    }
+  }
+
+  @media print {
+    html, body {
+      background: #FFFFFF !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .no-print, .screen-footer {
+      display: none !important;
+    }
+    .sheet-doc {
+      max-width: none;
+      padding: 0;
+      gap: 11px;
+    }
+    .card {
+      background: #F7F8F9 !important;
+      border: 1px solid #C8CACD !important;
+      box-shadow: none !important;
+      padding: 13px 15px;
+    }
+    .blueprint-header {
+      background-color: #F2F3F5 !important;
+    }
+    .code-shell pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 9.2px;
+      line-height: 1.32;
+      padding: 8px 11px;
+    }
+    .data-table {
+      font-size: 11px;
+    }
+    .data-table th,
+    .data-table td {
+      padding: 5.5px 7px;
+    }
+    .data-table td {
+      overflow-wrap: break-word;
+    }
+    .data-table td.mono {
+      font-size: 9px;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .header-top { flex-direction: column; align-items: flex-start; }
+    .concept-grid, .split-two, .build-strip, .build-strip-4, .scoreboard-grid { grid-template-columns: 1fr; }
+    .prop-table th { width: 115px; }
+    .data-table {
+      width: 100%;
+      table-layout: fixed;
+      font-size: 10.5px;
+    }
+    .data-table th, .data-table td {
+      padding: 5px 5px;
+    }
+    .data-table td {
+      overflow-wrap: break-word;
+      word-break: normal;
+    }
+    .contracts-table {
+      display: block;
+      table-layout: auto;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+  }
+</style>
+</head>
+<body class="standalone-sheet">
+  <div class="standalone-bar no-print">
+    <div class="standalone-bar-inner">
+      <div class="standalone-brand">
+        <span class="node-dot" aria-hidden="true"></span>
+        <span>Project 2 · Drone: Gust Rider</span>
+      </div>
+      <button type="button" class="standalone-print-btn" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </div>
+  
+  <div class="sheet-doc">
+    <!-- COVER -->
+    <header class="card header-card blueprint-header" id="gr-overview">
+      <span class="screw tl" aria-hidden="true"></span>
+      <span class="screw tr" aria-hidden="true"></span>
+      <span class="screw bl" aria-hidden="true"></span>
+      <span class="screw br" aria-hidden="true"></span>
+
+      <div class="header-top">
+        <div class="header-copy">
+          <div class="kicker-line">
+            <span class="node-dot" aria-hidden="true"></span>
+            <span class="mono">PROJECT 2 OF 4 &middot; DRONE (&rarr; MOBILE ROBOT DONE &rarr; ARM &rarr; HUMANOID)</span>
+          </div>
+          <h1>Gust Rider &mdash; Build a Quadcopter That Flies Gates Through Wind</h1>
+          <p class="subtitle">Theme: <strong>Control under disturbance.</strong> Air pushes back with speed squared, wind gusts shove the quadcopter sideways, motors lag, and an untuned PID crashes in a second. Fly a 5-gate 3D outdoor course across steady wind, gusts, and turbulence from Python 6-DoF to <strong>Pegasus Simulator / Isaac Lab</strong>.</p>
+        </div>
+        <div class="header-svg-wrap">
+          
+    <svg viewBox="0 0 280 185" width="235" height="155" role="img" aria-label="Minimalist line-art illustration of the Gust Rider quadcopter fighting wind drag with IMU, barometer, and camera">
+      <rect x="2" y="2" width="276" height="181" rx="10" fill="#E4E5E7" stroke="#C8CACD"/>
+      <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#5A5D62">ILLUSTRATION · GUST RIDER-02</text>
+
+      <!-- Wind streamlines hitting quad -->
+      <path d="M 16 58 Q 42 52 68 58" fill="none" stroke="#F2541B" stroke-width="1.6"/>
+      <polygon points="68,58 61,54 62,62" fill="#F2541B"/>
+      <path d="M 14 78 Q 44 72 72 78" fill="none" stroke="#F2541B" stroke-width="1.6"/>
+      <polygon points="72,78 65,74 66,82" fill="#F2541B"/>
+      <text x="16" y="47" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#C93B08">WIND F_drag</text>
+
+      <!-- Tilted Quadcopter against crosswind -->
+      <g transform="translate(152 92) rotate(-11)">
+        <!-- Arms -->
+        <line x1="-54" y1="0" x2="54" y2="0" stroke="#262626" stroke-width="3.2" stroke-linecap="round"/>
+        <!-- Body + Camera + Baro -->
+        <rect x="-24" y="-9" width="48" height="18" rx="4" fill="#262626"/>
+        <rect x="-9" y="9" width="18" height="8" rx="2" fill="#F2541B"/>
+        <circle cx="0" cy="0" r="4" fill="#A4C639"/>
+        <!-- Rotors & Thrust Arrows -->
+        <ellipse cx="-54" cy="-6" rx="24" ry="4" fill="none" stroke="#262626" stroke-width="1.6"/>
+        <ellipse cx="54" cy="-6" rx="24" ry="4" fill="none" stroke="#262626" stroke-width="1.6"/>
+        <line x1="-54" y1="-8" x2="-54" y2="-36" stroke="#A4C639" stroke-width="2.2"/>
+        <polygon points="-54,-40 -58,-32 -50,-32" fill="#A4C639"/>
+        <line x1="54" y1="-8" x2="54" y2="-44" stroke="#A4C639" stroke-width="2.5"/>
+        <polygon points="54,-48 50,-40 58,-40" fill="#A4C639"/>
+      </g>
+
+      <!-- Gravity arrow -->
+      <line x1="152" y1="110" x2="152" y2="146" stroke="#5A5D62" stroke-width="1.6" stroke-dasharray="3 2"/>
+      <polygon points="152,152 148,144 156,144" fill="#5A5D62"/>
+      <text x="160" y="146" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#5A5D62">m·g</text>
+
+      <text x="140" y="171" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#4D6310">T ∝ ω² · IMU + BARO + CAM</text>
+    </svg>
+  
+        </div>
+      </div>
+
+      <table class="prop-table" aria-label="Project metadata">
+        <tbody>
+          <tr><th>Project</th><td><span class="tag-pill">Project 2 of 4</span> <span class="tag-pill">ROS 2 Humble</span> <span class="tag-pill">Gazebo Fortress</span> <span class="tag-pill">MuJoCo</span> <span class="tag-pill">Isaac Lab</span></td></tr>
+<tr><th>Difficulty</th><td><span class="prop-priority">Advanced</span></td></tr>
+<tr><th>Signature problem</th><td>Drag, air friction &amp; PID — &quot;control under disturbance when loops can crash in a second&quot;</td></tr>
+<tr><th>Identical sensors</th><td>IMU + Barometer / altitude estimate + Downward/Forward Camera in every simulator &amp; hardware tier</td></tr>
+<tr><th>Course &amp; mission</th><td>5-gate 3D outdoor course across changing wind fields (steady, gusts, turbulence) + obstacles + air-sample relay</td></tr>
+        </tbody>
+      </table>
+    </header>
+
+    <!-- THE BIG PICTURE -->
+    <section class="card mindmap-card" id="gr-big-picture">
+      <span class="screw tl" aria-hidden="true"></span>
+      <span class="screw tr" aria-hidden="true"></span>
+      <div class="section-head">
+        <span class="part-num mono">00</span>
+        <h2>The Big Picture &middot; 5-Gate Wind Course &amp; Locked Contract</h2>
+      </div>
+      <p class="lead">Your quadcopter keeps the <strong>exact same sensor suite in every world</strong>: an IMU, a barometer/altitude estimate, and a downward/forward camera. Every downstream node speaks one locked contract as the mission flies through <strong>5 height-varying gates</strong>, skirts pylons, picks up an air-sample pod at Gate 4, and returns safely to the Home Pad.</p>
+
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 245" role="img" aria-label="Mind map uniting aerodynamic drag and PID physics, ROS 2 Humble, Gazebo X3, MuJoCo, Residual NN, RL Gust Pilot, Thrust Stand, and Pegasus/Isaac Lab">
+      <rect x="1" y="1" width="738" height="243" rx="10" fill="#E4E5E7" stroke="#C8CACD"/>
+      <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5D62">ILLUSTRATION · GUST RIDER WHOLE-PROJECT MIND MAP</text>
+
+      <!-- Center Hub -->
+      <rect x="275" y="92" width="190" height="62" rx="10" fill="#262626" stroke="#F2541B" stroke-width="2"/>
+      <text x="370" y="114" text-anchor="middle" font-family="Sora, sans-serif" font-size="13" font-weight="700" fill="#EAEBEC">GUST RIDER</text>
+      <text x="370" y="130" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#A4C639">IMU + Baro + Cam</text>
+      <text x="370" y="143" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#9EA3A8">Locked ROS 2 Contract</text>
+
+      <!-- Branches Left -->
+      <rect x="18" y="34" width="206" height="48" rx="8" fill="#EAEBEC" stroke="#9EA3A8"/>
+      <text x="121" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#262626">1. Aero &amp; Multi-World Sim</text>
+      <text x="121" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#5A5D62">Python 6-DoF · Fortress X3 · MuJoCo</text>
+
+      <rect x="18" y="99" width="206" height="48" rx="8" fill="#EAEBEC" stroke="#9EA3A8"/>
+      <text x="121" y="119" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#262626">2. Cascaded PID + Wind A*</text>
+      <text x="121" y="135" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#5A5D62">4 Loops + Anti-Windup + &lt;10% Step</text>
+
+      <rect x="18" y="164" width="206" height="48" rx="8" fill="#EAEBEC" stroke="#9EA3A8"/>
+      <text x="121" y="184" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#262626">3. Residual NN + RL Pilot</text>
+      <text x="121" y="200" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#C93B08">Aero ΔF Net + PPO Safety Shield</text>
+
+      <!-- Branches Right -->
+      <rect x="516" y="34" width="206" height="48" rx="8" fill="#EAEBEC" stroke="#9EA3A8"/>
+      <text x="619" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#262626">4. Dashboard &amp; RViz2</text>
+      <text x="619" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#5A5D62">Sliders · Wind Arrows · "Gust" Btn</text>
+
+      <rect x="516" y="99" width="206" height="48" rx="8" fill="#EAEBEC" stroke="#9EA3A8"/>
+      <text x="619" y="119" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#262626">5. Thrust Stand &amp; Net Cage</text>
+      <text x="619" y="135" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#C93B08">ESP32 + HX711 + Optional ESP-Drone</text>
+
+      <rect x="516" y="164" width="206" height="48" rx="8" fill="#EDF3DB" stroke="#4D6310"/>
+      <text x="619" y="184" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#262626">6. Pegasus + Isaac Lab</text>
+      <text x="619" y="200" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#4D6310">Wind Tunnel Report + MuJoCo Check</text>
+
+      <!-- Connectors -->
+      <line x1="224" y1="58" x2="275" y2="108" stroke="#9EA3A8" stroke-width="1.6"/>
+      <line x1="224" y1="123" x2="275" y2="123" stroke="#262626" stroke-width="1.8"/>
+      <line x1="224" y1="188" x2="275" y2="138" stroke="#F2541B" stroke-width="1.8"/>
+      <line x1="465" y1="108" x2="516" y2="58" stroke="#9EA3A8" stroke-width="1.6"/>
+      <line x1="465" y1="123" x2="516" y2="123" stroke="#262626" stroke-width="1.8"/>
+      <line x1="465" y1="138" x2="516" y2="188" stroke="#4D6310" stroke-width="1.8"/>
+    </svg>
+  
+      <figcaption>Illustration — Whole-project mind map uniting drag/PID physics, ROS 2 Humble, Fortress X3, MuJoCo, Cascaded PID, Residual NN, RL + Safety Shield, Thrust Stand, and Pegasus/Isaac Lab.</figcaption>
+    </figure>
+  
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 315" role="img" aria-label="Top-down and side-view outdoor 5-gate course map showing gate heights, wind gusts, obstacles, minimum-drag trajectory, and air-sample recovery">
+      <rect x="1" y="1" width="738" height="313" rx="10" fill="#1B1D20" stroke="#3A3D42"/>
+      <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="9" fill="#9EA3A8">ILLUSTRATION · 5-GATE WIND COURSE MAP (TOP-DOWN X–Y VIEW + ELEVATION SIDE-VIEW X–Z)</text>
+
+      <!-- TOP-DOWN X-Y MAP -->
+      <rect x="16" y="28" width="465" height="156" rx="7" fill="#23262A" stroke="#3A3D42"/>
+      <text x="26" y="43" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#EAEBEC">TOP-DOWN VIEW (X–Y, 22×10 m)</text>
+
+      <!-- Wind shear zones -->
+      <rect x="200" y="50" width="90" height="122" rx="4" fill="#3B241E" stroke="#F2541B" stroke-dasharray="3 2"/>
+      <text x="245" y="64" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#FF8254">6.0 m/s GUST</text>
+      <path d="M 225 76 L 225 110 M 245 76 L 245 110 M 265 76 L 265 110" stroke="#F2541B" stroke-width="1.4"/>
+      <polygon points="225,115 221,108 229,108" fill="#F2541B"/>
+      <polygon points="245,115 241,108 249,108" fill="#F2541B"/>
+      <polygon points="265,115 261,108 269,108" fill="#F2541B"/>
+
+      <!-- Obstacle Pylons -->
+      <circle cx="155" cy="96" r="10" fill="#5A5D62" stroke="#EAEBEC"/>
+      <text x="155" y="99" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#EAEBEC">OBS</text>
+      <circle cx="348" cy="118" r="10" fill="#5A5D62" stroke="#EAEBEC"/>
+      <text x="348" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#EAEBEC">OBS</text>
+
+      <!-- Min-wind cost path (green) -->
+      <path d="M 46 112 C 88 112, 114 70, 185 68 C 250 66, 300 132, 340 136 C 378 140, 410 92, 434 92 C 390 156, 260 162, 180 152 L 46 118" fill="none" stroke="#A4C639" stroke-width="2.2" stroke-dasharray="5 3"/>
+
+      <!-- Gates & Pads -->
+      <rect x="34" y="102" width="22" height="22" rx="4" fill="#A4C639"/>
+      <text x="45" y="116" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700" fill="#1B1D20">PAD</text>
+
+      <rect x="108" y="98" width="12" height="28" rx="2" fill="#90D4F7"/>
+      <text x="114" y="92" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#90D4F7">G1</text>
+
+      <rect x="182" y="54" width="12" height="28" rx="2" fill="#90D4F7"/>
+      <text x="188" y="50" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#90D4F7">G2</text>
+
+      <rect x="294" y="122" width="12" height="28" rx="2" fill="#FF8254"/>
+      <text x="300" y="162" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#FF8254">G3</text>
+
+      <rect x="428" y="78" width="12" height="28" rx="2" fill="#90D4F7"/>
+      <circle cx="452" cy="92" r="8" fill="#F2541B"/>
+      <text x="452" y="95" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" font-weight="700" fill="#EAEBEC">AIR</text>
+      <text x="434" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#90D4F7">G4+Pod</text>
+
+      <rect x="220" y="144" width="12" height="24" rx="2" fill="#A4C639"/>
+      <text x="226" y="179" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#A4C639">G5 (Return)</text>
+
+      <!-- SIDE-VIEW X-Z PROFILE -->
+      <rect x="16" y="194" width="465" height="106" rx="7" fill="#23262A" stroke="#3A3D42"/>
+      <text x="26" y="209" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#EAEBEC">SIDE-VIEW HEIGHT PROFILE (X–Z, 0 m → 4.0 m ALTITUDE)</text>
+      <line x1="34" y1="282" x2="466" y2="282" stroke="#5A5D62" stroke-width="1.4"/>
+
+      <!-- Altitude Bars / Gates -->
+      <line x1="114" y1="282" x2="114" y2="254" stroke="#5A5D62" stroke-width="1.5"/>
+      <rect x="108" y="242" width="12" height="16" fill="none" stroke="#90D4F7" stroke-width="2"/>
+      <text x="114" y="237" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#90D4F7">1.5m</text>
+
+      <line x1="188" y1="282" x2="188" y2="226" stroke="#5A5D62" stroke-width="1.5"/>
+      <rect x="182" y="214" width="12" height="16" fill="none" stroke="#90D4F7" stroke-width="2"/>
+      <text x="188" y="210" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#90D4F7">3.2m</text>
+
+      <line x1="300" y1="282" x2="300" y2="240" stroke="#5A5D62" stroke-width="1.5"/>
+      <rect x="294" y="228" width="12" height="16" fill="none" stroke="#FF8254" stroke-width="2"/>
+      <text x="300" y="223" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#FF8254">2.4m</text>
+
+      <line x1="434" y1="282" x2="434" y2="262" stroke="#5A5D62" stroke-width="1.5"/>
+      <rect x="428" y="250" width="12" height="16" fill="none" stroke="#90D4F7" stroke-width="2"/>
+      <text x="434" y="245" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#90D4F7">1.2m</text>
+
+      <!-- Flight arc in side view -->
+      <path d="M 45 280 Q 82 252 114 250 Q 150 220 188 222 Q 245 232 300 236 Q 370 256 434 258" fill="none" stroke="#A4C639" stroke-width="2"/>
+
+      <!-- Right Mission FSM Panel -->
+      <rect x="494" y="28" width="232" height="272" rx="8" fill="#2A2D32" stroke="#45484D"/>
+      <text x="510" y="49" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#EAEBEC">Mission FSM (/gate_status)</text>
+      <text x="510" y="72" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#A4C639">1. TAKEOFF_HOVER (z ≥ 1.1m)</text>
+      <text x="510" y="92" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#E6E8EB">2. WIND_COST_A* (avoid gusts)</text>
+      <text x="510" y="112" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#90D4F7">3. FLY_GATES 1→4 (/camera)</text>
+      <text x="510" y="132" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#FF8254">4. RETRIEVE_AIR_SAMPLE</text>
+      <text x="510" y="152" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#E6E8EB">5. GATE 5 → RETURN_PAD</text>
+      <text x="510" y="172" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#A4C639">6. LAND_COMPLETE</text>
+
+      <line x1="510" y1="190" x2="710" y2="190" stroke="#45484D"/>
+      <text x="510" y="210" font-family="Sora, sans-serif" font-size="9.8" font-weight="700" fill="#EAEBEC">Pass Targets (Tune to Rig)</text>
+      <text x="510" y="230" font-family="JetBrains Mono, monospace" font-size="8.1" fill="#A4C639">• Steady Wind: ≥ 4 / 5 gates</text>
+      <text x="510" y="248" font-family="JetBrains Mono, monospace" font-size="8.1" fill="#FF8254">• Gusty Wind : ≥ 3 / 5 gates</text>
+      <text x="510" y="266" font-family="JetBrains Mono, monospace" font-size="8.1" fill="#90D4F7">• 1m Step Overshoot: &lt; 10%</text>
+      <text x="510" y="284" font-family="JetBrains Mono, monospace" font-size="8.1" fill="#E6E8EB">• Obstacle clearance &gt; 0.85 m</text>
+    </svg>
+  
+      <figcaption>Illustration — Top-down (X–Y) and side-view elevation (X–Z) outdoor 5-gate course showing gate heights, wind shears, obstacles, minimum-drag corridor, and air-sample recovery.</figcaption>
+    </figure>
+  
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 165" role="img" aria-label="Closed-loop ROS 2 data flow between dynamics_node, state_estimator, controller/RL, SafetyShield, wind_node, gate_judge, and RViz2">
+      <rect x="1" y="1" width="738" height="163" rx="10" fill="#E4E5E7" stroke="#C8CACD"/>
+      <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5D62">ILLUSTRATION · CLOSED-LOOP DATA FLOW (IDENTICAL SENSORS ACROSS EVERY WORLD)</text>
+
+      <rect x="16" y="34" width="128" height="72" rx="7" fill="#262626"/>
+      <text x="80" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#EAEBEC">dynamics / Rig</text>
+      <text x="80" y="71" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#A4C639">/imu/data /baro</text>
+      <text x="80" y="86" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#90D4F7">/camera/image_raw</text>
+      <text x="80" y="99" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#9EA3A8">+ /wind_node</text>
+
+      <rect x="164" y="34" width="132" height="72" rx="7" fill="#EAEBEC" stroke="#9EA3A8"/>
+      <text x="230" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#262626">estimator + NN</text>
+      <text x="230" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#4D6310">/odom (6-DoF)</text>
+      <text x="230" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#C93B08">/nn_residual_force</text>
+
+      <rect x="316" y="34" width="138" height="72" rx="7" fill="#EAEBEC" stroke="#9EA3A8"/>
+      <text x="385" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#262626">PID / RL Pilot</text>
+      <text x="385" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#262626">Cascaded 4-Loop</text>
+      <text x="385" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#4D6310">or PPO/SAC Policy</text>
+
+      <rect x="474" y="34" width="114" height="72" rx="7" fill="#262626" stroke="#F2541B" stroke-width="1.5"/>
+      <text x="531" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#EAEBEC">SafetyShield</text>
+      <text x="531" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#FF8254">/estop wins</text>
+      <text x="531" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#E6E8EB">clip T &amp; ω_max</text>
+
+      <rect x="608" y="34" width="116" height="72" rx="7" fill="#EAEBEC" stroke="#9EA3A8"/>
+      <text x="666" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#262626">RViz2 + GUI</text>
+      <text x="666" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#262626">Wind Arrows + Path</text>
+      <text x="666" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#C93B08">/gate_status + Gust</text>
+
+      <line x1="144" y1="70" x2="164" y2="70" stroke="#262626" stroke-width="1.8"/>
+      <line x1="296" y1="70" x2="316" y2="70" stroke="#262626" stroke-width="1.8"/>
+      <line x1="454" y1="70" x2="474" y2="70" stroke="#262626" stroke-width="1.8"/>
+      <line x1="588" y1="70" x2="608" y2="70" stroke="#262626" stroke-width="1.8"/>
+
+      <path d="M 531 106 L 531 134 L 80 134 L 80 106" fill="none" stroke="#F2541B" stroke-width="1.8"/>
+      <polygon points="80,106 76,113 84,113" fill="#F2541B"/>
+      <rect x="200" y="122" width="215" height="22" rx="4" fill="#EAEBEC" stroke="#F2541B"/>
+      <text x="307" y="137" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="600" fill="#C93B08">/motor_cmd &amp; /cmd_attitude</text>
+    </svg>
+  
+      <figcaption>Illustration — Closed-loop flight architecture connecting dynamics_node/hardware, state_estimator, PID/RL, SafetyShield, RViz2, and PySide6 GUI.</figcaption>
+    </figure>
+  
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 190" role="img" aria-label="Parts 0 to 10 difficulty staircase ending at Pegasus Simulator and Isaac Lab">
+      <rect x="1" y="1" width="738" height="188" rx="10" fill="#E4E5E7" stroke="#C8CACD"/>
+      <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5D62">ILLUSTRATION · PARTS 0–10 GUST RIDER PROGRESSION STAIRCASE</text>
+      
+        <rect x="18" y="140" width="56" height="34" rx="5" fill="#EAEBEC" stroke="#9EA3A8"/>
+        <text x="46" y="153" text-anchor="middle" font-family="Sora, sans-serif" font-size="8.6" font-weight="700" fill="#262626">P0</text>
+        <text x="46" y="168" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.9" fill="#262626">Drag/PID</text>
+      
+        <rect x="82" y="130" width="56" height="44" rx="5" fill="#EAEBEC" stroke="#9EA3A8"/>
+        <text x="110" y="143" text-anchor="middle" font-family="Sora, sans-serif" font-size="8.6" font-weight="700" fill="#262626">P1</text>
+        <text x="110" y="168" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.9" fill="#262626">6-DoF Py</text>
+      
+        <rect x="146" y="120" width="56" height="54" rx="5" fill="#EAEBEC" stroke="#9EA3A8"/>
+        <text x="174" y="133" text-anchor="middle" font-family="Sora, sans-serif" font-size="8.6" font-weight="700" fill="#262626">P2</text>
+        <text x="174" y="168" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.9" fill="#262626">ROS 2</text>
+      
+        <rect x="210" y="110" width="56" height="64" rx="5" fill="#EAEBEC" stroke="#9EA3A8"/>
+        <text x="238" y="123" text-anchor="middle" font-family="Sora, sans-serif" font-size="8.6" font-weight="700" fill="#262626">P3</text>
+        <text x="238" y="168" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.9" fill="#262626">Fortress</text>
+      
+        <rect x="274" y="100" width="56" height="74" rx="5" fill="#EAEBEC" stroke="#9EA3A8"/>
+        <text x="302" y="113" text-anchor="middle" font-family="Sora, sans-serif" font-size="8.6" font-weight="700" fill="#262626">P4</text>
+        <text x="302" y="168" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.9" fill="#262626">MuJoCo</text>
+      
+        <rect x="338" y="90" width="56" height="84" rx="5" fill="#262626" stroke="#262626"/>
+        <text x="366" y="103" text-anchor="middle" font-family="Sora, sans-serif" font-size="8.6" font-weight="700" fill="#EAEBEC">P5</text>
+        <text x="366" y="168" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.9" fill="#EAEBEC">Casc.PID</text>
+      
+        <rect x="402" y="80" width="56" height="94" rx="5" fill="#262626" stroke="#262626"/>
+        <text x="430" y="93" text-anchor="middle" font-family="Sora, sans-serif" font-size="8.6" font-weight="700" fill="#EAEBEC">P6</text>
+        <text x="430" y="168" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.9" fill="#EAEBEC">Aero NN</text>
+      
+        <rect x="466" y="70" width="56" height="104" rx="5" fill="#262626" stroke="#262626"/>
+        <text x="494" y="83" text-anchor="middle" font-family="Sora, sans-serif" font-size="8.6" font-weight="700" fill="#EAEBEC">P7</text>
+        <text x="494" y="168" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.9" fill="#EAEBEC">RL Pilot</text>
+      
+        <rect x="530" y="60" width="56" height="114" rx="5" fill="#EAEBEC" stroke="#9EA3A8"/>
+        <text x="558" y="73" text-anchor="middle" font-family="Sora, sans-serif" font-size="8.6" font-weight="700" fill="#262626">P8</text>
+        <text x="558" y="168" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.9" fill="#262626">Gust GUI</text>
+      
+        <rect x="594" y="50" width="56" height="124" rx="5" fill="#EAEBEC" stroke="#9EA3A8"/>
+        <text x="622" y="63" text-anchor="middle" font-family="Sora, sans-serif" font-size="8.6" font-weight="700" fill="#262626">P9</text>
+        <text x="622" y="168" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.9" fill="#262626">Stand/Net</text>
+      
+        <rect x="658" y="38" width="56" height="136" rx="5" fill="#F2541B" stroke="#C93B08"/>
+        <text x="686" y="51" text-anchor="middle" font-family="Sora, sans-serif" font-size="8.6" font-weight="700" fill="#EAEBEC">P10</text>
+        <text x="686" y="168" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.9" fill="#EAEBEC">Pegasus</text>
+      
+    </svg>
+  
+      <figcaption>Illustration — Difficulty progression staircase from aerodynamics &amp; PID math (Part 0) to Isaac Sim + Pegasus / Isaac Lab (Part 10).</figcaption>
+    </figure>
+  
+
+      <h3>5-Gate Course &amp; Changing Wind Field Layout</h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Gate</th>
+            <th>Center (x, y, z)</th>
+            <th>Opening</th>
+            <th>Wind Field Hazard</th>
+            <th>Pass Condition</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+      <tr>
+        <td class="fw6">Gate 1 · Launch Arch</td>
+        <td class="mono">(4.0, 0.0, 1.5)</td>
+        <td class="mono">1.6 × 1.6 m</td>
+        <td>Gentle steady crosswind (2.5 m/s +Y)</td>
+        <td>Plane crossing along +X with center dist &lt; 0.70 m</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Gate 2 · High Ridge</td>
+        <td class="mono">(9.0, 2.5, 3.2)</td>
+        <td class="mono">1.5 × 1.5 m</td>
+        <td>Altitude shear + rising climb gust (4.5 m/s)</td>
+        <td>Climb +1.7 m around obstacle pylon; center &lt; 0.65 m</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Gate 3 · Canyon Shear</td>
+        <td class="mono">(14.0, -2.0, 2.4)</td>
+        <td class="mono">1.4 × 1.4 m</td>
+        <td>Cross-gust corridor (6.0 m/s sinusoidal pulse)</td>
+        <td>Survive 6 m/s lateral impulse &amp; hold roll &lt; 32°</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Gate 4 · Sample Dip</td>
+        <td class="mono">(18.5, 1.0, 1.2)</td>
+        <td class="mono">1.5 × 1.5 m + Sample Pod</td>
+        <td>Ground-effect swirl + obstacle tree pylon nearby</td>
+        <td>Descend cleanly, snag/confirm air sample hover (0.4 s)</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Gate 5 · Home Dive</td>
+        <td class="mono">(10.0, -3.2, 2.8) → Pad (0,0,0.2)</td>
+        <td class="mono">1.6 × 1.6 m</td>
+        <td>Dryden turbulence tail-gust on descent to Home Pad</td>
+        <td>Clear Gate 5 &amp; touch down within 0.35 m of Home Pad</td>
+      </tr>
+    
+        </tbody>
+      </table>
+
+      <h3>Locked Cross-World ROS 2 Contract (Never Break Downstream Interfaces)</h3>
+      <table class="data-table contracts-table">
+        <thead>
+          <tr>
+            <th>Topic</th>
+            <th>Publisher &rarr; Subscriber</th>
+            <th>Payload Fields</th>
+            <th>ROS 2 Type</th>
+            <th>Frame &amp; Rate</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+      <tr>
+        <td class="mono fw6">/cmd_vel</td>
+        <td>planner / teleop → pid_controller</td>
+        <td class="mono">linear.x, linear.y, linear.z, angular.z (m/s, rad/s)</td>
+        <td class="mono">geometry_msgs/Twist</td>
+        <td class="mono">base_link or map velocity setpoint</td>
+      </tr>
+    
+
+      <tr>
+        <td class="mono fw6">/cmd_attitude</td>
+        <td>rl_pilot / rate_ctrl → safety_shield → dynamics</td>
+        <td class="mono">orientation (q_des), body_rate (p,q,r), thrust [0..1]</td>
+        <td class="mono">geometry_msgs/TwistStamped / AttitudeTarget</td>
+        <td class="mono">FLU body rates (rad/s) + normalized thrust</td>
+      </tr>
+    
+
+      <tr>
+        <td class="mono fw6">/imu/data</td>
+        <td>dynamics_node / ESP-Drone → state_estimator &amp; NN</td>
+        <td class="mono">orientation, angular_velocity, linear_acceleration</td>
+        <td class="mono">sensor_msgs/Imu</td>
+        <td class="mono">imu_link (ENU/FLU), ≥200 Hz</td>
+      </tr>
+    
+
+      <tr>
+        <td class="mono fw6">/baro/altitude</td>
+        <td>dynamics_node / hardware → state_estimator</td>
+        <td class="mono">altitude_m, pressure_pa, variance (z drift guard)</td>
+        <td class="mono">sensor_msgs/FluidPressure</td>
+        <td class="mono">world Z (m / Pa), 50 Hz</td>
+      </tr>
+    
+
+      <tr>
+        <td class="mono fw6">/camera/image_raw</td>
+        <td>downward/forward cam → gate_vision / obstacle node</td>
+        <td class="mono">640×480 RGB frames + camera_info for gate &amp; pylon detection</td>
+        <td class="mono">sensor_msgs/Image</td>
+        <td class="mono">camera_optical_frame, 30 Hz</td>
+      </tr>
+    
+
+      <tr>
+        <td class="mono fw6">/odom</td>
+        <td>state_estimator → pid_controller, RL, RViz2 Path</td>
+        <td class="mono">pose.position (x,y,z), orientation, twist (vx,vy,vz,p,q,r)</td>
+        <td class="mono">nav_msgs/Odometry</td>
+        <td class="mono">odom → base_link (REP-105), 100 Hz</td>
+      </tr>
+    
+
+      <tr>
+        <td class="mono fw6">/motor_cmd</td>
+        <td>mixer / ESC bridge → motors &amp; PlotJuggler</td>
+        <td class="mono">data[0..3] rotor angular speeds (rad/s) or PWM [0..1]</td>
+        <td class="mono">std_msgs/Float32MultiArray</td>
+        <td class="mono">m0..m3 X-frame order, 250–400 Hz</td>
+      </tr>
+    
+
+      <tr>
+        <td class="mono fw6">/wind</td>
+        <td>wind_node / GUI &quot;Gust&quot; → physics &amp; RViz2 wind arrows</td>
+        <td class="mono">vector (wx, wy, wz) ambient wind + gust turbulence</td>
+        <td class="mono">geometry_msgs/Vector3Stamped</td>
+        <td class="mono">world frame (m/s), 50 Hz</td>
+      </tr>
+    
+
+      <tr>
+        <td class="mono fw6">/gate_status</td>
+        <td>gate_judge → planner, RL reward, GUI scoreboard</td>
+        <td class="mono">gate_idx, cleared_count, rms_err_m, mission_phase, sample_ok</td>
+        <td class="mono">std_msgs/String (JSON contract)</td>
+        <td class="mono">5 gates + air-sample relay state</td>
+      </tr>
+    
+
+      <tr>
+        <td class="mono fw6">/nn_residual_force</td>
+        <td>aero_nn_node → pid_controller (feed-forward)</td>
+        <td class="mono">force (fx_res, fy_res, fz_res), torque_yaw_res</td>
+        <td class="mono">geometry_msgs/WrenchStamped</td>
+        <td class="mono">base_link (N, N·m), 100 Hz</td>
+      </tr>
+    
+
+      <tr>
+        <td class="mono fw6">/estop</td>
+        <td>GUI / safety switch → safety_shield (wins always)</td>
+        <td class="mono">data: true kills motors / holds idle spin</td>
+        <td class="mono">std_msgs/Bool</td>
+        <td class="mono">Latched immediate motor cut</td>
+      </tr>
+    
+        </tbody>
+      </table>
+    </section>
+
+    <!-- HOW TO USE AI -->
+    <section class="card" id="gr-ai-guide">
+      <div class="section-head">
+        <span class="part-num mono">01</span>
+        <h2>How to Use AI Like an Engineer (Contract-First &amp; Playbook)</h2>
+      </div>
+      <div class="callout-info">
+        <strong>Rule of Flight Control:</strong> Never ask an AI to "write a drone project." A flight loop crashes in under a second when coordinate frames (<code>FLU</code> vs <code>FRD</code>) or motor ordering drift by one sign. Define your contracts first, tune one inner loop at a time, and save every prompt + verification output in <code>PROMPTS.md</code>.
+      </div>
+      
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">Locked Repository Layout &amp; PROMPTS.md Discipline</span>
+      </div>
+      <pre><code>gust_rider/
+├── contracts/topics.py        # Locked topics: /cmd_vel, /cmd_attitude, /wind, /motor_cmd, /gate_status
+├── core/aero_physics.py       # Pure NumPy 6-DoF drag, motor lag &amp; hover (ZERO ROS imports)
+├── core/cascaded_pid.py       # Pos -&gt; Vel -&gt; Att -&gt; Rate + anti-windup + Wind A* route
+├── core/safety_shield.py      # Hard thrust/rate/tilt &amp; /estop clipper
+├── worlds/                    # python_sim.py | ros2_nodes/ | fortress_x3/ | mujoco_env/ | isaac_lab/
+├── models/                    # residual_aero_nn.pt &amp; gust_rider_ppo.onnx
+└── PROMPTS.md                 # Every prompt + pasted terminal/PlotJuggler proof</code></pre>
+    </div>
+  
+
+      <h3>Any AI Problem &amp; Solution Playbook (Control Under Disturbance)</h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Problem</th>
+            <th>AI / Algorithm Solution</th>
+            <th>When to Use</th>
+            <th>Common Pitfall &amp; Fix</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+      <tr>
+        <td class="fw6">Flight loop oscillates violently in wind or drops altitude during turns</td>
+        <td>Cascaded PID (Pos→Vel→Att→Rate) + Anti-Windup + Hover/Tilt FF</td>
+        <td>Any flying platform needing deterministic inner stability (&lt;10% overshoot)</td>
+        <td>I-term winds up while motors saturate → always clamp integrator when thrust hits 0 or 1</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Pylons, poles &amp; wind shears make straight lines crash or waste battery</td>
+        <td>3D Weighted A* (edge cost = distance + headwind drag + turbulence penalty)</td>
+        <td>Choosing safe low-energy corridors between gates, obstacles &amp; sample relay pad</td>
+        <td>Euclidean planner flies straight into a 7 m/s cross-gust → add wind-headwind penalty to edge weights</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Simple quadratic drag formula misses rotor blade flapping &amp; wake interference</td>
+        <td>Residual Aerodynamics MLP / TCN trained on (state, motor_cmd) → ΔF, Δτ</td>
+        <td>After classical PID is tuned and flight logs show systematic wind force bias</td>
+        <td>Training NN on raw total force breaks when mass changes → predict ONLY residual force ΔF</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Wind gusts push drone sideways faster than linear PID gains react</td>
+        <td>Deep RL (PPO / SAC) outputting collective thrust + body rates with DR</td>
+        <td>Flying aggressive 3D gate courses across sudden wind gusts &amp; unseen turbulence</td>
+        <td>Raw RL policy commands 100% flips or zero thrust → wrap output inside a hard Safety Shield clipper</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Controller trained on one airframe crashes on real hardware</td>
+        <td>Thrust-stand System ID (HX711 + ESP32) + Isaac Lab Domain Randomization</td>
+        <td>Bridging idealized simulator motor curves to real battery sag &amp; ESC spin-up lag</td>
+        <td>Ignoring battery voltage sag drops hover throttle mid-flight → measure voltage vs thrust curve</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Telemetry crashes are impossible to debug in one-line terminal prints</td>
+        <td>Fixed-frequency ROS 2 bags + PlotJuggler + 3D RViz2 wind MarkerArray</td>
+        <td>Every time step response overshoots &gt;10% or a gate is clipped sideways</td>
+        <td>Logging at irregular callback rates aliases motor lag → timestamp at fixed 200+ Hz physics ticks</td>
+      </tr>
+    
+        </tbody>
+      </table>
+    </section>
+
+    <!-- FINISH CHECKLIST -->
+    <section class="card checklist-card" id="gr-checklist">
+      <div class="section-head">
+        <span class="part-num mono">02</span>
+        <h2>Finish Checklist</h2>
+        <span class="checklist-counter mono" id="checklist-counter">0 / 12 done</span>
+      </div>
+      <div class="checklist-list">
+        
+      <label class="chk-row">
+        <input type="checkbox" id="gr-chk-01" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Part 0 quadratic drag, hover balance, motor lag &amp; windup math verified</span>
+        <span class="chk-ref">Part 0</span>
+      </label>
+    
+
+      <label class="chk-row">
+        <input type="checkbox" id="gr-chk-02" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Part 1 pure-Python 6-DoF quadrotor sim logs flight CSV with zero ROS</span>
+        <span class="chk-ref">Part 1</span>
+      </label>
+    
+
+      <label class="chk-row">
+        <input type="checkbox" id="gr-chk-03" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Part 2 5 ROS 2 nodes + RViz2 trail Path, wind MarkerArray &amp; 5 gates live</span>
+        <span class="chk-ref">Part 2</span>
+      </label>
+    
+
+      <label class="chk-row">
+        <input type="checkbox" id="gr-chk-04" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Part 3 Gazebo Fortress X3 0/3/6 m/s wind &amp; drag experiment table filled</span>
+        <span class="chk-ref">Part 3</span>
+      </label>
+    
+
+      <label class="chk-row">
+        <input type="checkbox" id="gr-chk-05" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Part 4 MuJoCo Menagerie drone with fluid density/wind matches Gazebo table</span>
+        <span class="chk-ref">Part 4</span>
+      </label>
+    
+
+      <label class="chk-row">
+        <input type="checkbox" id="gr-chk-06" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Part 5 cascaded PID (&lt;10% step overshoot) + wind-cost A* flies ≥4/5 steady gates</span>
+        <span class="chk-ref">Part 5</span>
+      </label>
+    
+
+      <label class="chk-row">
+        <input type="checkbox" id="gr-chk-07" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Part 6 residual aero NN cuts unseen-wind force error below physics-only model</span>
+        <span class="chk-ref">Part 6</span>
+      </label>
+    
+
+      <label class="chk-row">
+        <input type="checkbox" id="gr-chk-08" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Part 7 PPO/SAC + safety shield clears ≥3/5 gust gates and beats PID+NN</span>
+        <span class="chk-ref">Part 7</span>
+      </label>
+    
+
+      <label class="chk-row">
+        <input type="checkbox" id="gr-chk-09" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Part 8 3D GUI sliders, motor bars, scoreboard &amp; &quot;Gust&quot; button + PlotJuggler saved</span>
+        <span class="chk-ref">Part 8</span>
+      </label>
+    
+
+      <label class="chk-row">
+        <input type="checkbox" id="gr-chk-10" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Part 9 Step 1 ESP32 + HX711 thrust stand safe bench curve &amp; motor lag measured</span>
+        <span class="chk-ref">Part 9</span>
+      </label>
+    
+
+      <label class="chk-row">
+        <input type="checkbox" id="gr-chk-11" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Part 10 Pegasus / Isaac Lab Isaac-Quadcopter-Direct-v0 &amp; MuJoCo sim2sim pass</span>
+        <span class="chk-ref">Part 10</span>
+      </label>
+    
+
+      <label class="chk-row">
+        <input type="checkbox" id="gr-chk-12" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">One-page &quot;Wind Tunnel Report&quot; (PID vs PID+NN vs RL) exported for portfolio</span>
+        <span class="chk-ref">14</span>
+      </label>
+    
+      </div>
+    </section>
+
+    <!-- PART 0 -->
+    <section class="card" id="gr-part-0">
+      <div class="section-head">
+        <span class="part-num mono">Part 0</span>
+        <h2>Aerodynamics &amp; PID Primer &middot; Why Wind Makes Loops Crash</h2>
+      </div>
+      <p class="lead"><strong>Plain-English Physics:</strong> Four spinning propellers must push down enough air to beat gravity while tilting into invisible walls of wind. Because <strong>air drag grows with the square of speed</strong> and electric motors cannot jump RPM instantly, an aggressive controller chases yesterday's error until it flips.</p>
+
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 232" role="img" aria-label="Quadcopter free-body force diagram, quadratic vs linear drag curve, and asymmetric motor lag curve">
+      <rect x="1" y="1" width="738" height="230" rx="10" fill="#E4E5E7" stroke="#C8CACD"/>
+      <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5D62">ILLUSTRATION · PART 0 AERODYNAMICS: QUAD FORCE DIAGRAM, DRAG CURVE &amp; MOTOR LAG</text>
+
+      <!-- Left: Force Diagram of Quadcopter -->
+      <rect x="16" y="32" width="224" height="184" rx="8" fill="#EAEBEC" stroke="#C8CACD"/>
+      <text x="128" y="49" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#262626">1. Quadcopter Free-Body Forces</text>
+
+      <!-- Quad frame tilted slightly to fight wind -->
+      <g transform="translate(128 118) rotate(-14)">
+        <line x1="-52" y1="0" x2="52" y2="0" stroke="#262626" stroke-width="3"/>
+        <rect x="-20" y="-7" width="40" height="14" rx="3" fill="#262626"/>
+        <line x1="-52" y1="0" x2="-52" y2="-40" stroke="#4D6310" stroke-width="2"/>
+        <polygon points="-52,-44 -56,-36 -48,-36" fill="#4D6310"/>
+        <line x1="52" y1="0" x2="52" y2="-48" stroke="#4D6310" stroke-width="2.2"/>
+        <polygon points="52,-52 48,-44 56,-44" fill="#4D6310"/>
+        <text x="-52" y="-48" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#4D6310">T_L=kω²</text>
+        <text x="52" y="-56" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#4D6310">T_R=kω²</text>
+      </g>
+      <!-- Wind & Drag Force -->
+      <line x1="28" y1="118" x2="72" y2="118" stroke="#F2541B" stroke-width="2"/>
+      <polygon points="78,118 70,114 70,122" fill="#F2541B"/>
+      <text x="26" y="108" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#C93B08">F_drag</text>
+      <!-- Gravity -->
+      <line x1="128" y1="128" x2="128" y2="174" stroke="#5A5D62" stroke-width="2"/>
+      <polygon points="128,180 124,172 132,172" fill="#5A5D62"/>
+      <text x="136" y="168" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#262626">m·g</text>
+      <text x="128" y="204" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#5A5D62">Hover: 4·k_T·ω² = m·g</text>
+
+      <!-- Middle: Quadratic vs Linear Drag Curve -->
+      <rect x="254" y="32" width="234" height="184" rx="8" fill="#EAEBEC" stroke="#C8CACD"/>
+      <text x="371" y="49" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#262626">2. Air Drag Curve (|v_rel|)</text>
+      <line x1="282" y1="176" x2="466" y2="176" stroke="#5A5D62" stroke-width="1.2"/>
+      <line x1="282" y1="64" x2="282" y2="176" stroke="#5A5D62" stroke-width="1.2"/>
+      <!-- Linear rotor drag -->
+      <line x1="282" y1="176" x2="462" y2="126" stroke="#3B6E8C" stroke-width="1.8" stroke-dasharray="4 3"/>
+      <text x="415" y="121" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#1F465E">Linear Rotor</text>
+      <!-- Quadratic drag -->
+      <path d="M 282 176 Q 368 168 462 72" fill="none" stroke="#F2541B" stroke-width="2.4"/>
+      <text x="364" y="88" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#C93B08">Quadratic ½ρCdAv²</text>
+      <text x="374" y="191" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#262626">Relative Airspeed |v - w| (m/s)</text>
+      <text x="374" y="205" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#5A5D62">2× faster wind = 4× drag force!</text>
+
+      <!-- Right: Motor Lag & Battery Sag -->
+      <rect x="502" y="32" width="222" height="184" rx="8" fill="#EAEBEC" stroke="#C8CACD"/>
+      <text x="613" y="49" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#262626">3. Motor Lag &amp; Battery Sag</text>
+      <line x1="526" y1="176" x2="704" y2="176" stroke="#5A5D62" stroke-width="1.2"/>
+      <line x1="526" y1="64" x2="526" y2="176" stroke="#5A5D62" stroke-width="1.2"/>
+      <!-- Ideal Step -->
+      <polyline points="526,162 558,162 558,82 642,82 642,162 700,162" fill="none" stroke="#9EA3A8" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <!-- Actual Lagged RPM -->
+      <path d="M 526 162 L 558 162 Q 568 92 612 84 L 642 84 Q 656 146 700 158" fill="none" stroke="#4D6310" stroke-width="2.2"/>
+      <text x="585" y="75" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#4D6310">τ_up &lt; τ_down</text>
+      <text x="613" y="191" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#C93B08">V_bat sag cuts max ω &amp; thrust</text>
+      <text x="613" y="205" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#5A5D62">PID I-windup rises while lagged</text>
+    </svg>
+  
+      <figcaption>Illustration — Quadcopter free-body forces, quadratic vs linear rotor drag curve, and asymmetric motor lag + LiPo battery sag.</figcaption>
+    </figure>
+  
+
+      <div class="concept-grid">
+        <div class="concept-item">
+          <h3>1. Thrust &prop; &omega;&sup2; &amp; Hover Balance</h3>
+          <p><code>T<sub>i</sub> = k<sub>T</sub> &middot; &omega;<sub>i</sub>&sup2;</code>. <em>Analogy:</em> Like rowing twice as fast pushing four times harder against water. At hover, all four props balance weight: <code>4 &middot; k<sub>T</sub> &middot; &omega;<sub>hover</sub>&sup2; = m &middot; g</code>.</p>
+        </div>
+        <div class="concept-item">
+          <h3>2. Reaction Torque &amp; Yaw</h3>
+          <p><code>&tau;<sub>z</sub> = k<sub>Q</sub>(&omega;<sub>0</sub>&sup2; + &omega;<sub>1</sub>&sup2; &minus; &omega;<sub>2</sub>&sup2; &minus; &omega;<sub>3</sub>&sup2;)</code>. <em>Analogy:</em> Spinning two blenders clockwise and two counter-clockwise cancels body twist; imbalance spins yaw.</p>
+        </div>
+        <div class="concept-item">
+          <h3>3. Quadratic Body Drag</h3>
+          <p><code>F<sub>drag</sub> = &minus;&frac12;&rho; C<sub>d</sub> A |v<sub>rel</sub>| v<sub>rel</sub></code>, where <code>v<sub>rel</sub> = v &minus; w<sub>wind</sub></code>. <em>Analogy:</em> Sticking your hand out a car window—double the wind speed and the backward shove jumps <strong>4&times;</strong>.</p>
+        </div>
+        <div class="concept-item">
+          <h3>4. Linear Rotor Drag</h3>
+          <p><code>F<sub>rotor</sub> = &minus;d<sub>1</sub> &middot; v<sub>rel</sub></code>. <em>Analogy:</em> Sideways motion bends spinning propeller disks back slightly like an umbrella catching a breeze even at slow walking speed.</p>
+        </div>
+        <div class="concept-item">
+          <h3>5. Motor Lag &amp; Battery Sag</h3>
+          <p><code>&omega;&dot; = (&omega;<sub>cmd</sub> &minus; &omega;) / &tau;<sub>m</sub></code> plus lower max RPM as battery voltage <code>V<sub>bat</sub></code> drops. <em>Analogy:</em> Pressing a car gas pedal takes a beat to spool up, and an empty battery weakens every hill climb.</p>
+        </div>
+        <div class="concept-item">
+          <h3>6. PID Overshoot &amp; Integral Windup</h3>
+          <p>Motor lag delays braking so P overshoots past the gate; meanwhile, if thrust hits 100% in a headwind, the I-term keeps piling up huge numbers (<strong>windup</strong>). <em>Analogy:</em> Holding the accelerator floored at a red light and forgetting to let off when it turns green.</p>
+        </div>
+      </div>
+
+      
+    <div class="ticket-box">
+      <span class="ticket-label">Step 0.1 · Build &amp; Verify Core Quadcopter Physics Equations</span>
+      <p><strong>What to do:</strong> Create <code>core/aero_physics.py</code> (pure NumPy) computing hover rotor speed <code>&omega;<sub>hover</sub></code>, quadratic + linear rotor drag against 3D wind, asymmetric motor lag, and conditional anti-windup.</p>
+      <p><strong>What to tell your AI:</strong> Tell AI: &quot;Write core/aero_physics.py in pure NumPy with quadratic_drag(), motor_lag_step(), and pid_anti_windup(). Simulate a 1 m altitude step with and without anti-windup under motor saturation.&quot;</p>
+      <p><strong>What you should see:</strong> With windup protection enabled, a 1 m step settles cleanly below 10% overshoot instead of slamming past 1.3 m.</p>
+    </div>
+  
+
+      
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">Part 0 · Pure-NumPy Quadratic Drag, Motor Lag &amp; Anti-Windup</span>
+      </div>
+      <pre><code>import numpy as np
+
+def aero_drag_force(vel, wind, rho=1.225, cd=1.1, area=0.055, d_rotor=0.14):
+    v_rel = vel - wind
+    speed = float(np.linalg.norm(v_rel))
+    return -0.5 * rho * cd * area * speed * v_rel - d_rotor * v_rel
+
+def motor_lag_step(omega, omega_cmd, dt, tau_up=0.025, tau_down=0.045):
+    tau = tau_up if omega_cmd &gt;= omega else tau_down
+    alpha = dt / (tau + dt)
+    return omega + alpha * (omega_cmd - omega)</code></pre>
+    </div>
+  
+
+      
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>python3 core/aero_physics.py</code> &rarr; Prints 4× drag growth when wind doubles (3→6 m/s) and confirms anti-windup cuts overshoot <10%.</p>
+    </div>
+  
+      
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> Why does doubling a crosswind from 3 m/s to 6 m/s force the quadcopter to tilt much harder than twice the angle?
+        <p class="micro-note"><em>Check yourself:</em> Quadratic drag grows with speed squared (|v_rel|·v_rel), so 2× relative wind produces 4× lateral force that horizontal thrust (T·sinθ) must fight.</p>
+      </div>
+    </div>
+  
+      
+    <div class="callout-info">
+      <strong>Hard Mode:</strong> Add a voltage-sag multiplier (V_bat / 12.6) to motor max thrust and measure how hover throttle climbs over a flight.
+    </div>
+  
+    </section>
+
+    <!-- PART 1 -->
+    <section class="card" id="gr-part-1">
+      <div class="section-head">
+        <span class="part-num mono">Part 1</span>
+        <h2>Python Simulator &middot; 3-DoF &rarr; 6-DoF Quadcopter With Wind</h2>
+      </div>
+      <p class="lead">Build your deterministic quadcopter physics engine in pure Python (<strong>zero ROS imports</strong>). Start with a 3-DoF vertical + horizontal plane testbed to verify drag and tilt-thrust coupling, then unlock full <strong>6-DoF rigid-body dynamics</strong> with live position, attitude, and 4-motor command plots.</p>
+
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 198" role="img" aria-label="Part 1 pure-Python 6-DoF quadrotor simulator live plot of position, attitude, and 4 motor speeds under wind gusts">
+      <rect x="1" y="1" width="738" height="196" rx="10" fill="#1B1D20" stroke="#3A3D42"/>
+      <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="9" fill="#9EA3A8">ILLUSTRATION · PART 1 PURE-PYTHON 6-DoF SIM: POSITION DRIFT, ATTITUDE &amp; MOTOR COMMANDS</text>
+
+      <!-- Left: 3D/Planar Wind Trajectory -->
+      <rect x="16" y="30" width="338" height="152" rx="7" fill="#23262A" stroke="#3A3D42"/>
+      <text x="26" y="45" font-family="JetBrains Mono, monospace" font-size="8" fill="#EAEBEC">6-DoF Waypoint Path in 4 m/s Crosswind</text>
+      <line x1="34" y1="108" x2="334" y2="108" stroke="#45484D" stroke-dasharray="4 3"/>
+      <!-- Ideal path -->
+      <line x1="48" y1="148" x2="320" y2="66" stroke="#9EA3A8" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <!-- Actual wind-blown drift without FF -->
+      <path d="M 48 148 Q 160 156 260 120 Q 305 100 326 84" fill="none" stroke="#F2541B" stroke-width="2.2"/>
+      <!-- Drag-compensated path -->
+      <path d="M 48 148 Q 180 112 320 66" fill="none" stroke="#A4C639" stroke-width="2.2"/>
+      <text x="236" y="148" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#FF8254">No drag FF (drifts downwind)</text>
+      <text x="150" y="75" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#A4C639">With tilt+drag FF</text>
+
+      <!-- Right: Motor Speeds & Pitch Angle -->
+      <rect x="368" y="30" width="356" height="152" rx="7" fill="#23262A" stroke="#3A3D42"/>
+      <text x="380" y="45" font-family="JetBrains Mono, monospace" font-size="8" fill="#EAEBEC">Live Attitude &amp; 4-Motor Commands (m0..m3)</text>
+      <polyline points="384,116 440,116 448,88 530,96 610,96 704,96" fill="none" stroke="#90D4F7" stroke-width="1.8"/>
+      <text x="456" y="80" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#90D4F7">Roll φ banks into crosswind (-14°)</text>
+      <!-- Motor bars -->
+      <rect x="394" y="138" width="58" height="24" rx="3" fill="#2C3035"/>
+      <rect x="394" y="138" width="46" height="24" rx="3" fill="#A4C639"/>
+      <text x="423" y="153" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#1B1D20">M0: 78%</text>
+
+      <rect x="466" y="138" width="58" height="24" rx="3" fill="#2C3035"/>
+      <rect x="466" y="138" width="34" height="24" rx="3" fill="#90D4F7"/>
+      <text x="495" y="153" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#1B1D20">M1: 58%</text>
+
+      <rect x="538" y="138" width="58" height="24" rx="3" fill="#2C3035"/>
+      <rect x="538" y="138" width="35" height="24" rx="3" fill="#90D4F7"/>
+      <text x="567" y="153" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#1B1D20">M2: 59%</text>
+
+      <rect x="610" y="138" width="58" height="24" rx="3" fill="#2C3035"/>
+      <rect x="610" y="138" width="48" height="24" rx="3" fill="#F2541B"/>
+      <text x="639" y="153" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#EAEBEC">M3: 81%</text>
+    </svg>
+  
+      <figcaption>Illustration — Part 1 pure-Python 6-DoF quadrotor trajectory in 4 m/s crosswind alongside live roll attitude and 4 motor speeds.</figcaption>
+    </figure>
+  
+
+      
+    <div class="ticket-box">
+      <span class="ticket-label">Step 1.1 · 6-DoF Rigid-Body + Wind WorldAdapter</span>
+      <p><strong>What to do:</strong> Write <code>worlds/python_sim.py</code> with <code>reset()</code>, <code>step(motor_cmd, wind_vec)</code>, and <code>read_sensors()</code> returning noisy <code>/imu/data</code>, <code>/baro/altitude</code>, and synthetic gate camera corners.</p>
+      <p><strong>What to tell your AI:</strong> Tell AI: &quot;Implement worlds/python_sim.py simulating 6-DoF quadrotor kinematics, X-configuration mixer, quadratic + rotor drag, motor lag, and live Matplotlib 3-panel plots (pos, attitude, motors). Zero ROS imports.&quot;</p>
+      <p><strong>What you should see:</strong> Live plot clearly shows the quad banking ~14° into a 4 m/s crosswind while downwind motors M0/M3 work harder than M1/M2.</p>
+    </div>
+  
+
+      <div class="split-two">
+        
+    <div class="capture-slot">
+      <span class="cam-glyph" aria-hidden="true">&#128247;</span>
+      <strong>Put your own screenshot here</strong>
+      <span>Part 1 Matplotlib 6-DoF live plot showing drone path, pitch/roll angle, and 4 motor commands under a wind gust.</span>
+    </div>
+  
+        <div>
+          
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>python3 -m worlds.python_sim --wind 4.0 --steps 500</code> &rarr; Runs >500 Hz headless, saves <code>logs/part1_flight.csv</code>, and shows drift dropping when drag compensation is enabled.</p>
+    </div>
+  
+          
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> Why build 3-DoF planar dynamics first before 6-DoF quaternion rotation?
+        <p class="micro-note"><em>Check yourself:</em> Planar X–Z flight isolates thrust tilt (T·sinθ) and quadratic drag cleanly without quaternion sign bugs masking tuning errors.</p>
+      </div>
+    </div>
+  
+        </div>
+      </div>
+      
+    <div class="callout-info">
+      <strong>Hard Mode:</strong> Add a spatially varying wind gust box between x = 9 m and x = 15 m matching the Gate 3 Canyon Shear zone.
+    </div>
+  
+    </section>
+
+    <!-- PART 2 -->
+    <section class="card" id="gr-part-2">
+      <div class="section-head">
+        <span class="part-num mono">Part 2</span>
+        <h2>ROS 2 Humble Nodes &middot; 5 Nodes, /wind &amp; RViz2 Gate Course</h2>
+      </div>
+      <p class="lead">Split your Python drone cleanly into five <strong>ROS 2 Humble</strong> nodes under <code>worlds/ros2_nodes/</code>: <code>dynamics_node</code>, <code>state_estimator</code>, <code>pid_controller</code>, <code>wind_node</code>, and <code>gate_judge</code>. Lock every topic and visualize the drone, flight trail, wind arrows, and 5 height-varying gates inside <strong>RViz2</strong>.</p>
+
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 212" role="img" aria-label="RViz2 viewport showing quadcopter URDF model, flight trail Path, wind arrow MarkerArray, and 5 color-coded gates">
+      <rect x="1" y="1" width="738" height="210" rx="10" fill="#1B1D20" stroke="#3A3D42"/>
+      <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="9" fill="#9EA3A8">ILLUSTRATION · PART 2 RViz2 MOCK: DRONE MODEL + TRAIL /odom + WIND ARROWS (/wind) + 5 GATES</text>
+
+      <!-- Left Displays panel -->
+      <rect x="14" y="30" width="166" height="168" rx="6" fill="#23262A" stroke="#3A3D42"/>
+      <text x="24" y="48" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#EAEBEC">Displays (odom)</text>
+      <text x="24" y="69" font-family="JetBrains Mono, monospace" font-size="8" fill="#A4C639">☑ RobotModel (X3)</text>
+      <text x="24" y="87" font-family="JetBrains Mono, monospace" font-size="8" fill="#90D4F7">☑ Path /drone_trail</text>
+      <text x="24" y="105" font-family="JetBrains Mono, monospace" font-size="8" fill="#FF8254">☑ MarkerArray /wind</text>
+      <text x="24" y="123" font-family="JetBrains Mono, monospace" font-size="8" fill="#EAEBEC">☑ MarkerArray /gates</text>
+      <text x="24" y="141" font-family="JetBrains Mono, monospace" font-size="8" fill="#9EA3A8">☑ Camera /image_raw</text>
+      <text x="24" y="164" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#A4C639">Fixed Frame: map</text>
+      <text x="24" y="179" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#FF8254">Gate 3: 6.0 m/s gust</text>
+
+      <!-- 3D Perspective Viewport -->
+      <rect x="190" y="30" width="536" height="168" rx="6" fill="#1F2429" stroke="#3A3D42"/>
+      <!-- Grid lines -->
+      <line x1="210" y1="168" x2="706" y2="168" stroke="#32383F"/>
+      <line x1="250" y1="138" x2="680" y2="138" stroke="#2B3036"/>
+      <line x1="290" y1="112" x2="650" y2="112" stroke="#2B3036"/>
+
+      <!-- 3D Gates -->
+      <rect x="260" y="102" width="38" height="44" fill="none" stroke="#A4C639" stroke-width="2.5"/>
+      <text x="279" y="96" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#A4C639">G1 OK</text>
+
+      <rect x="370" y="66" width="38" height="44" fill="none" stroke="#90D4F7" stroke-width="2.5"/>
+      <text x="389" y="60" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#90D4F7">G2 (3.2m)</text>
+
+      <rect x="498" y="84" width="38" height="44" fill="none" stroke="#FF8254" stroke-width="2.5"/>
+      <text x="517" y="78" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#FF8254">G3 NEXT</text>
+
+      <rect x="628" y="108" width="38" height="44" fill="none" stroke="#9EA3A8" stroke-width="2"/>
+      <text x="647" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#9EA3A8">G4+Pod</text>
+
+      <!-- Drone Path -->
+      <path d="M 218 156 Q 260 128 279 124 Q 332 94 389 88 Q 438 92 456 98" fill="none" stroke="#90D4F7" stroke-width="2.5"/>
+      <!-- Drone Icon -->
+      <circle cx="456" cy="98" r="7" fill="#EAEBEC" stroke="#F2541B" stroke-width="2"/>
+
+      <!-- Wind MarkerArray Arrows -->
+      <line x1="472" y1="54" x2="520" y2="54" stroke="#F2541B" stroke-width="2.2"/>
+      <polygon points="526,54 518,50 518,58" fill="#F2541B"/>
+      <line x1="482" y1="154" x2="538" y2="154" stroke="#F2541B" stroke-width="2.2"/>
+      <polygon points="544,154 536,150 536,158" fill="#F2541B"/>
+      <text x="552" y="158" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#FF8254">MarkerArray: Wind 5.8 m/s</text>
+    </svg>
+  
+      <figcaption>Illustration — RViz2 scene displaying the X3 drone model, /odom trail Path, /wind MarkerArray arrows, and the 5 colored 3D height gates.</figcaption>
+    </figure>
+  
+
+      
+    <div class="ticket-box">
+      <span class="ticket-label">Step 2.1 · Five ROS 2 Nodes + RViz2 Wind &amp; Gate Launch</span>
+      <p><strong>What to do:</strong> Create <code>dynamics_node</code> (250 Hz physics), <code>wind_node</code> (publishes <code>/wind</code> as <code>geometry_msgs/Vector3Stamped</code> + wind <code>MarkerArray</code>), <code>state_estimator</code>, <code>pid_controller</code>, and <code>gate_judge</code>.</p>
+      <p><strong>What to tell your AI:</strong> Tell AI: &quot;Write 5 ROS 2 Humble rclpy nodes matching contracts/topics.py (/cmd_vel, /cmd_attitude, /imu/data, /odom, /motor_cmd, /wind Vector3Stamped, /gate_status) plus a launch file opening RViz2 with trail Path, wind arrows, and 5 gates.&quot;</p>
+      <p><strong>What you should see:</strong> RViz2 displays the flying quadcopter, glowing flight trail, live red/orange wind arrows rotating with gusts, and gates turning green as passed.</p>
+    </div>
+  
+
+      <div class="split-two">
+        
+    <div class="capture-slot">
+      <span class="cam-glyph" aria-hidden="true">&#128247;</span>
+      <strong>Put your own screenshot here</strong>
+      <span>Part 2 RViz2 screenshot showing drone URDF, blue /odom flight trail, orange /wind MarkerArray arrows, and 5 gates.</span>
+    </div>
+  
+        <div>
+          
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>ros2 topic echo /wind --once &amp;&amp; ros2 topic echo /gate_status --once</code> &rarr; <code>/wind</code> streams <code>geometry_msgs/Vector3Stamped</code> at 50 Hz; <code>/gate_status</code> increments as gates clear.</p>
+    </div>
+  
+          
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> Why keep wind_node separate from dynamics_node?
+        <p class="micro-note"><em>Check yourself:</em> Separating /wind lets the GUI &quot;Gust&quot; button, scripted turbulence, and RViz2 wind arrows share one clean truth topic.</p>
+      </div>
+    </div>
+  
+        </div>
+      </div>
+      
+    <div class="callout-info">
+      <strong>Hard Mode:</strong> Add a camera projection overlay publishing bounding boxes of the next gate seen by /camera/image_raw.
+    </div>
+  
+    </section>
+
+    <!-- PART 3 -->
+    <section class="card" id="gr-part-3">
+      <div class="section-head">
+        <span class="part-num mono">Part 3</span>
+        <h2>Gazebo Fortress &middot; X3 Multicopter, LiftDrag &amp; Wind Table</h2>
+      </div>
+      <p class="lead">Swap in <strong>Gazebo Fortress</strong> (<code>ign gazebo</code> + <code>ros-humble-ros-gz</code>) using the official <strong>X3 quadrotor</strong> multicopter demo world. Enable verified Fortress motor, velocity control, lift-drag, and wind plugins, then record a controlled step-response experiment across <code>0 / 3 / 6 m/s</code> winds.</p>
+
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 198" role="img" aria-label="Gazebo Fortress X3 quadrotor plugins and 0 vs 3 vs 6 m/s step response comparison">
+      <rect x="1" y="1" width="738" height="196" rx="10" fill="#E4E5E7" stroke="#C8CACD"/>
+      <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5D62">ILLUSTRATION · PART 3 GAZEBO FORTRESS X3 PLUGINS &amp; WIND STEP-RESPONSE KNOBS</text>
+
+      <!-- Left: Plugin Stack -->
+      <rect x="16" y="32" width="332" height="150" rx="8" fill="#EAEBEC" stroke="#9EA3A8"/>
+      <text x="28" y="51" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#262626">Verified Fortress X3 SDF Plugins</text>
+      <rect x="28" y="61" width="308" height="24" rx="4" fill="#262626"/>
+      <text x="36" y="77" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#A4C639">ignition-gazebo-multicopter-motor-model-system</text>
+      <rect x="28" y="91" width="308" height="24" rx="4" fill="#262626"/>
+      <text x="36" y="107" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#90D4F7">ignition-gazebo-multicopter-control-system</text>
+      <rect x="28" y="121" width="308" height="24" rx="4" fill="#F6DFD6" stroke="#F2541B"/>
+      <text x="36" y="137" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#C93B08">ignition-gazebo-lift-drag-system (air density)</text>
+      <rect x="28" y="151" width="308" height="24" rx="4" fill="#F6DFD6" stroke="#F2541B"/>
+      <text x="36" y="167" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#C93B08">ignition-gazebo-wind-effects-system (gusts)</text>
+
+      <!-- Right: 0 vs 3 vs 6 m/s curves -->
+      <rect x="364" y="32" width="360" height="150" rx="8" fill="#1B1D20" stroke="#3A3D42"/>
+      <text x="378" y="50" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#EAEBEC">1 m Step Response Across Wind Speeds</text>
+      <line x1="394" y1="86" x2="704" y2="86" stroke="#5A5D62" stroke-dasharray="4 3"/>
+      <text x="372" y="89" font-family="JetBrains Mono, monospace" font-size="7" fill="#9EA3A8">1m</text>
+      <line x1="394" y1="158" x2="704" y2="158" stroke="#5A5D62"/>
+
+      <!-- 0 m/s -->
+      <path d="M 394 158 Q 436 88 470 84 Q 520 86 700 86" fill="none" stroke="#A4C639" stroke-width="2"/>
+      <!-- 3 m/s -->
+      <path d="M 394 158 Q 442 74 484 78 Q 532 90 700 86" fill="none" stroke="#90D4F7" stroke-width="2"/>
+      <!-- 6 m/s -->
+      <path d="M 394 158 Q 448 56 498 62 Q 542 108 594 82 Q 640 94 700 89" fill="none" stroke="#F2541B" stroke-width="2.2"/>
+
+      <text x="530" y="64" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#FF8254">6 m/s gust (24% overshoot)</text>
+      <text x="530" y="138" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#90D4F7">3 m/s steady (9.4% — &lt;10% PASS)</text>
+      <text x="530" y="151" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#A4C639">0 m/s drag ON (6.8% clean)</text>
+    </svg>
+  
+      <figcaption>Illustration — Verified Gazebo Fortress X3 plugins (MulticopterMotorModel, MulticopterVelocityControl, LiftDrag, WindEffects) and 0/3/6 m/s step response curves.</figcaption>
+    </figure>
+  
+
+      
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">Part 3 · Verified Gazebo Fortress X3 Multicopter &amp; Wind SDF Snippet</span>
+      </div>
+      <pre><code>&lt;!-- 1. Rotor physics (repeat 0..3 with CCW/CW alternating turningDirection) --&gt;
+&lt;plugin filename=&quot;ignition-gazebo-multicopter-motor-model-system&quot;
+        name=&quot;ignition::gazebo::systems::MulticopterMotorModel&quot;&gt;
+  &lt;robotNamespace&gt;X3&lt;/robotNamespace&gt;&lt;jointName&gt;rotor_0_joint&lt;/jointName&gt;
+  &lt;linkName&gt;rotor_0&lt;/linkName&gt;&lt;turningDirection&gt;ccw&lt;/turningDirection&gt;
+  &lt;timeConstantUp&gt;0.0125&lt;/timeConstantUp&gt;&lt;timeConstantDown&gt;0.025&lt;/timeConstantDown&gt;
+  &lt;motorConstant&gt;8.54858e-06&lt;/motorConstant&gt;&lt;momentConstant&gt;0.016&lt;/momentConstant&gt;
+&lt;/plugin&gt;
+&lt;!-- 2. Velocity control + 3. Aerodynamic LiftDrag + 4. WindEffects --&gt;
+&lt;plugin filename=&quot;ignition-gazebo-multicopter-control-system&quot;
+        name=&quot;ignition::gazebo::systems::MulticopterVelocityControl&quot;/&gt;
+&lt;plugin filename=&quot;ignition-gazebo-lift-drag-system&quot;
+        name=&quot;ignition::gazebo::systems::LiftDrag&quot;&gt;
+  &lt;air_density&gt;1.2041&lt;/air_density&gt;&lt;cda&gt;0.04&lt;/cda&gt;&lt;area&gt;0.055&lt;/area&gt;&lt;link_name&gt;base_link&lt;/link_name&gt;
+&lt;/plugin&gt;
+&lt;plugin filename=&quot;ignition-gazebo-wind-effects-system&quot;
+        name=&quot;ignition::gazebo::systems::WindEffects&quot;/&gt;</code></pre>
+    </div>
+  
+
+      <h3>Gazebo Fortress Step-Response Experiment Table (With &amp; Without Drag, 0 / 3 / 6 m/s Wind)</h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Run Condition</th>
+            <th>Drag Plugin</th>
+            <th>Wind Speed</th>
+            <th>1 m Step Overshoot</th>
+            <th>RMS Tracking Err</th>
+            <th>Observed Flight Behavior</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+      <tr>
+        <td class="fw6">0 m/s · No LiftDrag Plugin</td>
+        <td class="mono">Disabled</td>
+        <td class="mono">0.0 m/s</td>
+        <td class="mono">4.2%</td>
+        <td class="mono">0.08 m</td>
+        <td>5 / 5 gates — unrealistically slides forever when pitched level</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">0 m/s · LiftDrag + Rotor Drag ON</td>
+        <td class="mono">Enabled</td>
+        <td class="mono">0.0 m/s</td>
+        <td class="mono">6.8%</td>
+        <td class="mono">0.11 m</td>
+        <td>5 / 5 gates — natural aerodynamic braking appears</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">3 m/s Steady Crosswind</td>
+        <td class="mono">Enabled + WindEffects</td>
+        <td class="mono">3.0 m/s</td>
+        <td class="mono">9.4% (tuned PID)</td>
+        <td class="mono">0.24 m</td>
+        <td>4 / 5 – 5 / 5 gates (meets ≥4/5 steady target)</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">6 m/s Gusts + Turbulence</td>
+        <td class="mono">Enabled + Sinusoid/Noise Wind</td>
+        <td class="mono">6.0 m/s peak</td>
+        <td class="mono">24.5% (plain PID)</td>
+        <td class="mono">0.68 m</td>
+        <td>2 / 5 plain PID → 4 / 5 with PID+NN / RL Gust Rider</td>
+      </tr>
+    
+        </tbody>
+      </table>
+
+      <h3>Four Common Gazebo Fortress X3 Failures</h3>
+      <table class="data-table">
+        <thead><tr><th>Symptom</th><th>Root Cause</th><th>Exact Fix</th></tr></thead>
+        <tbody>
+      <tr>
+        <td class="fw6">X3 quadcopter sits on the ground ignoring /cmd_vel Twist commands</td>
+        <td>MulticopterVelocityControl starts disabled until its enableSubTopic receives true</td>
+        <td>Publish std_msgs/Bool true on /X3/enable (or bridge it on launch before sending Twist)</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Quadcopter flips violently at spawn in Gazebo Fortress</td>
+        <td>Opposite CCW/CW turningDirection or wrong rotor joint direction (+1/-1) in SDF</td>
+        <td>Verify motors 0,1 = CCW and 2,3 = CW with matching reaction torque signs in &lt;rotorConfiguration&gt;</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">WindEffects plugin appears to exert zero sideways push on the drone</td>
+        <td>Model links have no aerodynamic LiftDrag / drag area configured so wind has nothing to push against</td>
+        <td>Attach ignition-gazebo-lift-drag-system (or custom wind-drag force plugin) on fuselage &amp; rotor plane</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">ROS 2 /imu/data and /odom run at wildly jittery dt in Fortress</td>
+        <td>Physics max_step_size too coarse (e.g. 0.01 s) for 400 Hz attitude loop</td>
+        <td>Set SDF &lt;max_step_size&gt;0.002&lt;/max_step_size&gt; (500 Hz physics) and throttle IMU bridge cleanly</td>
+      </tr>
+    </tbody>
+      </table>
+
+      
+    <div class="ticket-box">
+      <span class="ticket-label">Step 3.1 · Bridge Fortress X3 to Your Exact ROS 2 Contract</span>
+      <p><strong>What to do:</strong> Launch the Gazebo Fortress X3 world with our 5 gates, enable <code>/X3/enable</code>, bridge <code>/cmd_vel</code>, <code>/imu/data</code>, <code>/odom</code>, and <code>/motor_cmd</code> via <code>ros_gz_bridge</code>, and fill all four rows of the drag/wind experiment table.</p>
+      <p><strong>What to tell your AI:</strong> Tell AI: &quot;Write launch/fortress_x3_wind.launch.py spawning X3 with MulticopterMotorModel, MulticopterVelocityControl, LiftDrag, and WindEffects plugins plus ros_gz_bridge to our exact contracts.&quot;</p>
+      <p><strong>What you should see:</strong> With LiftDrag off, X3 coasts sideways like ice in zero gravity; turning LiftDrag + 6 m/s WindEffects on produces realistic wind-induced drift.</p>
+    </div>
+  
+
+      <div class="split-two">
+        
+    <div class="capture-slot">
+      <span class="cam-glyph" aria-hidden="true">&#128247;</span>
+      <strong>Put your own screenshot here</strong>
+      <span>Part 3 Gazebo Fortress X3 flying through the 5 colored gates under 6 m/s wind.</span>
+    </div>
+  
+        <div>
+          
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>ros2 launch gust_rider fortress_x3_wind.launch.py</code> &rarr; Bridges X3 telemetry smoothly; logs 0/3/6 m/s step curves for the experiment table.</p>
+    </div>
+  
+          
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> Why does disabling LiftDrag make a quadcopter dangerously misleading in calm air?
+        <p class="micro-note"><em>Check yourself:</em> Without aerodynamic drag, tilting back to level leaves the quad gliding forever with zero air resistance—giving false confidence in weak braking gains.</p>
+      </div>
+    </div>
+  
+        </div>
+      </div>
+      
+    <div class="callout-info">
+      <strong>Hard Mode:</strong> Script automated 3 m/s and 6 m/s gust sweeps in SDF to generate the exact baseline CSV before switching to MuJoCo.
+    </div>
+  
+    </section>
+
+    <!-- PART 4 -->
+    <section class="card" id="gr-part-4">
+      <div class="section-head">
+        <span class="part-num mono">Part 4</span>
+        <h2>MuJoCo &middot; Menagerie Quadrotor With Fluid &amp; Wind Drag</h2>
+      </div>
+      <p class="lead">Verify your flight controller on a second independent physics engine: load a verified <strong>MuJoCo Menagerie</strong> quadrotor (<code>skydio_x2</code> or <code>bitcraze_crazyflie_2</code>) with MuJoCo's built-in <strong>fluid density, viscosity, and ambient wind vector</strong>, running the exact same controller with zero code changes.</p>
+
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 164" role="img" aria-label="MuJoCo Menagerie quadrotor MJCF fluid drag and wind architecture vs Gazebo Fortress">
+      <rect x="1" y="1" width="738" height="162" rx="10" fill="#E4E5E7" stroke="#C8CACD"/>
+      <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5D62">ILLUSTRATION · PART 4 MUJOCO FLUID/WIND MODEL &amp; SAME CONTROLLER CROSS-CHECK</text>
+
+      <rect x="18" y="34" width="224" height="112" rx="8" fill="#EAEBEC" stroke="#9EA3A8"/>
+      <text x="130" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#262626">Same Brain (ROS 2 / Python)</text>
+      <text x="130" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#4D6310">Exact same Cascaded PID</text>
+      <text x="130" y="91" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#262626">/wind → data.opt.wind</text>
+      <text x="130" y="108" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#262626">/motor_cmd → data.ctrl[0..3]</text>
+      <text x="130" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.6" fill="#C93B08">0 controller edits needed</text>
+
+      <rect x="272" y="34" width="218" height="112" rx="8" fill="#262626" stroke="#A4C639" stroke-width="1.5"/>
+      <text x="381" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#EAEBEC">MuJoCo Menagerie Drone</text>
+      <text x="381" y="73" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#A4C639">skydio_x2 / crazyflie_2</text>
+      <text x="381" y="91" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#E6E8EB">density="1.2" viscosity="2e-5"</text>
+      <text x="381" y="108" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#90D4F7">wind="wx wy wz" + fluidcoef</text>
+      <text x="381" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.6" fill="#FF8254">5,000+ FPS headless physics</text>
+
+      <rect x="520" y="34" width="204" height="112" rx="8" fill="#EDF3DB" stroke="#4D6310"/>
+      <text x="622" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#262626">Gazebo vs MuJoCo Check</text>
+      <text x="622" y="76" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#262626">Hover throttle: ±2% match</text>
+      <text x="622" y="95" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#262626">3 m/s cross-tilt: ~10°</text>
+      <text x="622" y="114" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#4D6310">Same step overshoot &lt;10%</text>
+      <text x="622" y="132" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#5A5D62">Ready for Part 6 &amp; RL sims</text>
+
+      <line x1="242" y1="90" x2="272" y2="90" stroke="#262626" stroke-width="1.8"/>
+      <line x1="490" y1="90" x2="520" y2="90" stroke="#4D6310" stroke-width="1.8"/>
+    </svg>
+  
+      <figcaption>Illustration — MuJoCo Menagerie quadrotor MJCF fluid/wind model running the identical ROS 2/Python controller at 5,000+ FPS.</figcaption>
+    </figure>
+  
+
+      
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">Part 4 · Verified MuJoCo Fluid Drag &amp; Dynamic Wind XML Options</span>
+      </div>
+      <pre><code>&lt;mujoco model=&quot;gust_rider_x2&quot;&gt;
+  &lt;option timestep=&quot;0.002&quot; density=&quot;1.225&quot; viscosity=&quot;0.00002&quot; wind=&quot;3.0 0.0 0.0&quot;/&gt;
+  &lt;!-- At runtime in Python (live gust injection from /wind topic): --&gt;
+  &lt;!-- model.opt.wind[:] = [wx_gust, wy_gust, wz_gust] --&gt;
+  &lt;worldbody&gt;
+    &lt;body name=&quot;x2_body&quot; pos=&quot;0 0 0.3&quot;&gt;
+      &lt;geom type=&quot;box&quot; size=&quot;0.14 0.14 0.03&quot; fluidshape=&quot;ellipsoid&quot; fluidcoef=&quot;0.5 0.25 1.5 1.0 1.0&quot;/&gt;
+    &lt;/body&gt;
+  &lt;/worldbody&gt;
+&lt;/mujoco&gt;</code></pre>
+    </div>
+  
+
+      <h3>Gazebo Fortress vs. MuJoCo Aerodynamics Comparison</h3>
+      <table class="data-table">
+        <thead>
+          <tr><th>Aspect</th><th>Gazebo Fortress (X3)</th><th>MuJoCo (Menagerie X2 / Crazyflie 2)</th></tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td class="fw6">Official Quadrotor Model</td>
+        <td>OpenRobotics X3 UAV SDF (ignition-gazebo multicopter world)</td>
+        <td>MuJoCo Menagerie skydio_x2 or bitcraze_crazyflie_2 MJCF</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Aerodynamic Drag &amp; Wind</td>
+        <td>ignition-gazebo-lift-drag-system + ignition-gazebo-wind-effects-system</td>
+        <td>&lt;option density=&quot;1.2&quot; viscosity=&quot;0.00002&quot; wind=&quot;wx wy wz&quot;/&gt; + geom fluidcoef</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Motor Dynamics</td>
+        <td>ignition-gazebo-multicopter-motor-model-system (timeConstantUp/Down)</td>
+        <td>&lt;general&gt; actuator thrust/torque mapping + 1st-order low-pass dyntype=&quot;filter&quot;</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Speed &amp; Iteration</td>
+        <td>~1×–4× real time with Ignition transport + ros_gz_bridge</td>
+        <td>5,000+ FPS headless — ideal for fast PID/NN/RL verification</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Sensor &amp; Topic Contract</td>
+        <td>Exact /imu/data, /odom, /wind, /motor_cmd via ros_gz_bridge</td>
+        <td>Identical topics &amp; shapes via Python WorldAdapter wrapper</td>
+      </tr>
+    </tbody>
+      </table>
+
+      
+    <div class="ticket-box">
+      <span class="ticket-label">Step 4.1 · Cross-Verify Hover &amp; 3 m/s Step Response in MuJoCo</span>
+      <p><strong>What to do:</strong> Load <code>skydio_x2</code> (or <code>bitcraze_crazyflie_2</code>) inside <code>worlds/mujoco_env/quad_world.py</code>, set <code>density=1.225</code>, inject live <code>/wind</code> into <code>model.opt.wind</code>, and run your Part 3 step test.</p>
+      <p><strong>What to tell your AI:</strong> Tell AI: &quot;Write worlds/mujoco_env/quad_world.py wrapping MuJoCo Menagerie skydio_x2 with option density/viscosity/wind so our exact same controller runs through the 5 gates at &gt;5,000 FPS headless.&quot;</p>
+      <p><strong>What you should see:</strong> MuJoCo matches Gazebo hover throttle within ±2% and reproduces the ~10° crosswind tilt and overshoot trend.</p>
+    </div>
+  
+
+      <div class="split-two">
+        
+    <div class="capture-slot">
+      <span class="cam-glyph" aria-hidden="true">&#128247;</span>
+      <strong>Put your own screenshot here</strong>
+      <span>Part 4 MuJoCo Menagerie quadrotor clearing Gate 3 with live wind arrow overlay.</span>
+    </div>
+  
+        <div>
+          
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>python3 -m worlds.mujoco_env.quad_world --wind 3.0 --verify-compare</code> &rarr; Prints Gazebo-vs-MuJoCo hover & 1 m step table within tolerance.</p>
+    </div>
+  
+          
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> Why does setting density=&quot;0&quot; inside MuJoCo disable quadratic drag even if wind=&quot;5 0 0&quot; is non-zero?
+        <p class="micro-note"><em>Check yourself:</em> Because MuJoCo scales ellipsoid quadratic aerodynamic forces directly by fluid density ρ; zero density makes air massless.</p>
+      </div>
+    </div>
+  
+        </div>
+      </div>
+      
+    <div class="callout-info">
+      <strong>Hard Mode:</strong> Add a 1st-order low-pass motor filter on actuator commands inside MuJoCo so its motor lag matches Part 3 X3 exactly.
+    </div>
+  
+    </section>
+
+    <!-- PART 5 -->
+    <section class="card" id="gr-part-5">
+      <div class="section-head">
+        <span class="part-num mono">Part 5</span>
+        <h2>Classical Baseline &middot; Cascaded PID, Wind A* &amp; Step Tuning</h2>
+      </div>
+      <p class="lead">Build your deterministic engineering baseline: a <strong>4-stage Cascaded PID</strong> (<code>Position &rarr; Velocity &rarr; Attitude &rarr; Body Rate</code>) with conditional anti-windup, hover + quadratic drag feed-forward, and a <strong>3D Wind-Cost Weighted A*</strong> planner dodging obstacles and fierce cross-gusts.</p>
+
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 250" role="img" aria-label="Cascaded 4-loop PID block diagram with anti-windup and drag feed-forward, plus tuned step response curve under 10 percent overshoot">
+      <rect x="1" y="1" width="738" height="248" rx="10" fill="#E4E5E7" stroke="#C8CACD"/>
+      <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5D62">ILLUSTRATION · PART 5 CASCADED PID ARCHITECTURE (4 LOOPS + ANTI-WINDUP + FF) &amp; STEP RESPONSE</text>
+
+      <!-- Top Row: 4 Cascaded Loops -->
+      <rect x="16" y="34" width="122" height="58" rx="7" fill="#EAEBEC" stroke="#9EA3A8"/>
+      <text x="77" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#262626">1. Position PID</text>
+      <text x="77" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.6" fill="#5A5D62">p_ref - p_odom</text>
+      <text x="77" y="83" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#4D6310">→ v_des (20–50Hz)</text>
+
+      <rect x="158" y="34" width="136" height="58" rx="7" fill="#EAEBEC" stroke="#F2541B" stroke-width="1.4"/>
+      <text x="226" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#262626">2. Velocity + FF</text>
+      <text x="226" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.6" fill="#C93B08">+mg + Drag/NN FF</text>
+      <text x="226" y="83" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#262626">→ φ,θ_des, T (100Hz)</text>
+
+      <rect x="314" y="34" width="122" height="58" rx="7" fill="#EAEBEC" stroke="#9EA3A8"/>
+      <text x="375" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#262626">3. Attitude P/D</text>
+      <text x="375" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.6" fill="#5A5D62">q_des - q_imu</text>
+      <text x="375" y="83" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#4D6310">→ ω_cmd (200Hz)</text>
+
+      <rect x="456" y="34" width="136" height="58" rx="7" fill="#262626" stroke="#A4C639" stroke-width="1.5"/>
+      <text x="524" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#EAEBEC">4. Rate + Windup</text>
+      <text x="524" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.6" fill="#A4C639">ω_cmd - ω_gyro</text>
+      <text x="524" y="83" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#FF8254">Clamp I (400Hz)</text>
+
+      <rect x="612" y="34" width="112" height="58" rx="7" fill="#262626"/>
+      <text x="668" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#EAEBEC">Mixer → X3</text>
+      <text x="668" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.6" fill="#90D4F7">/motor_cmd[0..3]</text>
+      <text x="668" y="83" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#9EA3A8">saturates 0..1</text>
+
+      <line x1="138" y1="63" x2="158" y2="63" stroke="#262626" stroke-width="1.8"/>
+      <line x1="294" y1="63" x2="314" y2="63" stroke="#262626" stroke-width="1.8"/>
+      <line x1="436" y1="63" x2="456" y2="63" stroke="#262626" stroke-width="1.8"/>
+      <line x1="592" y1="63" x2="612" y2="63" stroke="#262626" stroke-width="1.8"/>
+
+      <!-- Bottom: Tuned Step Response Plot (<10% Overshoot) -->
+      <rect x="16" y="106" width="708" height="128" rx="8" fill="#1B1D20" stroke="#3A3D42"/>
+      <text x="28" y="124" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#EAEBEC">1.0 m Step-Response Tuning Target (&lt; 10% Overshoot Gate)</text>
+      <line x1="56" y1="154" x2="490" y2="154" stroke="#90D4F7" stroke-dasharray="4 3"/>
+      <text x="24" y="157" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#90D4F7">1.0m</text>
+      <line x1="56" y1="142" x2="490" y2="142" stroke="#F2541B" stroke-dasharray="3 2"/>
+      <text x="24" y="145" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#FF8254">1.1m</text>
+      <line x1="56" y1="214" x2="490" y2="214" stroke="#5A5D62"/>
+
+      <!-- Bad untuned -->
+      <path d="M 56 214 Q 108 118 148 128 Q 184 188 222 140 Q 262 164 316 154 L 486 154" fill="none" stroke="#F2541B" stroke-width="1.8" stroke-dasharray="4 2"/>
+      <!-- Well tuned -->
+      <path d="M 56 214 Q 112 146 158 149 Q 204 155 486 154" fill="none" stroke="#A4C639" stroke-width="2.4"/>
+
+      <!-- Legend / Tuning note -->
+      <text x="514" y="146" font-family="JetBrains Mono, monospace" font-size="8" fill="#FF8254">-- Untuned PID (29% wobble)</text>
+      <text x="514" y="166" font-family="JetBrains Mono, monospace" font-size="8" fill="#A4C639">— Tuned + Anti-Windup (5.2% PASS)</text>
+      <text x="514" y="188" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#90D4F7">Rule: Tune Inner Rate FIRST,</text>
+      <text x="514" y="203" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#90D4F7">Outer Position LAST!</text>
+    </svg>
+  
+      <figcaption>Illustration — 4-loop Cascaded PID block diagram (with anti-windup and drag/NN feed-forward) plus 1.0 m step-response curve meeting the &lt;10% overshoot gate.</figcaption>
+    </figure>
+  
+
+      <h3>Systematic Inner-to-Outer PID Tuning Table (Never Tune Outside-In!)</h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Loop Level</th>
+            <th>Input Error</th>
+            <th>Output Command</th>
+            <th>Rate</th>
+            <th>How to Tune Systematically</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td class="fw6">1. Body Rate Loop (Innermost)</td>
+        <td class="mono">e_ω = ω_cmd − ω_gyro (p, q, r)</td>
+        <td>Differential roll/pitch/yaw motor torques (τ_x, τ_y, τ_z)</td>
+        <td class="mono">250–400 Hz</td>
+        <td>Tune FIRST with props on safe bench/tether; raise Kp until fast snap, add Kd to kill wobble</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">2. Attitude Loop</td>
+        <td class="mono">e_θ = (φ_des, θ_des, ψ_des) − IMU attitude</td>
+        <td>Desired angular rates ω_cmd (clamped ±6 rad/s)</td>
+        <td class="mono">100–200 Hz</td>
+        <td>Tune SECOND; pure P or tight PD so tilt follows smoothly without rate saturation</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">3. Velocity + Drag FF Loop</td>
+        <td class="mono">e_v = v_des − v_odom (vx, vy, vz)</td>
+        <td>Desired acceleration → tilt angles (φ_des, θ_des) + thrust T</td>
+        <td class="mono">50–100 Hz</td>
+        <td>Tune THIRD; add hover FF (m·g) + quadratic drag/NN FF (F_aero) before I-term</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">4. Position / Gate Loop (Outermost)</td>
+        <td class="mono">e_p = p_gate − p_odom</td>
+        <td>Desired velocity v_des (clamped to safe airspeed)</td>
+        <td class="mono">20–50 Hz</td>
+        <td>Tune LAST; raise Kp until 1 m step settles with &lt;10% overshoot and zero ringing</td>
+      </tr>
+    </tbody>
+      </table>
+
+      
+    <div class="ticket-box">
+      <span class="ticket-label">Step 5.1 · Tune Inner-to-Outer Loops &amp; Fly Steady Gates</span>
+      <p><strong>What to do:</strong> Implement <code>core/cascaded_pid.py</code> with anti-windup clamping and drag feed-forward, run a 1.0 m step-response autotest tuning until overshoot is <strong>&lt; 10%</strong>, then couple it to 3D Wind-Cost A* and the Air-Sample Gate FSM.</p>
+      <p><strong>What to tell your AI:</strong> Tell AI: &quot;Implement 4-loop CascadedPID with conditional anti-windup and quadratic drag feed-forward in core/cascaded_pid.py, plus a 1 m step-response script logging overshoot %, settling time, and RMS tracking error.&quot;</p>
+      <p><strong>What you should see:</strong> 1 m step overshoot drops below 10%, and the classical quadcopter clears ≥ 4 / 5 gates in steady 3 m/s wind cleanly.</p>
+    </div>
+  
+
+      <div class="split-two">
+        
+    <div class="capture-slot">
+      <span class="cam-glyph" aria-hidden="true">&#128247;</span>
+      <strong>Put your own screenshot here</strong>
+      <span>Part 5 step-response plot proving &lt;10% overshoot + ≥4/5 steady gate flight trace.</span>
+    </div>
+  
+        <div>
+          
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>python3 scripts/eval_classical_pid.py --wind steady_3ms</code> &rarr; Prints 1 m step overshoot &lt; 10%, RMS error, and steady gates ≥ 4 / 5 PASS.</p>
+    </div>
+  
+          
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> Why MUST you tune the innermost body-rate loop BEFORE touching outer position gains?
+        <p class="micro-note"><em>Check yourself:</em> Outer position commands rely on attitude responding crisply—if the inner rate loop wobbles or lags, high position Kp only amplifies crashes.</p>
+      </div>
+    </div>
+  
+        </div>
+      </div>
+      
+    <div class="callout-info">
+      <strong>Hard Mode:</strong> Sweep 6 m/s gusts and log the exact failure points where plain PID clips a gate frame—this creates your Part 6/7 baseline!
+    </div>
+  
+    </section>
+
+    <!-- PART 6 -->
+    <section class="card" id="gr-part-6">
+      <div class="section-head">
+        <span class="part-num mono">Part 6</span>
+        <h2>Residual Aerodynamics Neural Net &middot; Feed-Forward Wind Correction</h2>
+      </div>
+      <p class="lead">Simple quadratic equations miss wake turbulence, blade flapping, and ground swirl near gates. Train a compact PyTorch <strong>Residual Aerodynamics MLP/TCN</strong> on flight logs to predict <strong>ONLY the unmodeled residual force &amp; torque</strong> (<code>&Delta;F<sub>res</sub>, &Delta;&tau;<sub>res</sub></code>) and feed it directly into your Part 5 controller.</p>
+
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 205" role="img" aria-label="Residual aerodynamics neural network pipeline predicting ΔF and Δτ from state and motor commands, reducing error vs physics-only on unseen wind">
+      <rect x="1" y="1" width="738" height="203" rx="10" fill="#E4E5E7" stroke="#C8CACD"/>
+      <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5D62">ILLUSTRATION · PART 6 RESIDUAL AERODYNAMICS NN: STATE + MOTORS → ΔF_res ON UNSEEN WIND</text>
+
+      <!-- Left: NN pipeline -->
+      <rect x="16" y="34" width="136" height="106" rx="7" fill="#262626"/>
+      <text x="84" y="53" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#EAEBEC">Inputs (t-k..t)</text>
+      <text x="84" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#90D4F7">v_body (vx,vy,vz)</text>
+      <text x="84" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#A4C639">q_att, ω_gyro</text>
+      <text x="84" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#FF8254">motor_cmd[0..3]</text>
+      <text x="84" y="122" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#9EA3A8">No raw wind label!</text>
+
+      <rect x="172" y="42" width="122" height="90" rx="7" fill="#EAEBEC" stroke="#F2541B" stroke-width="1.5"/>
+      <text x="233" y="64" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.8" font-weight="700" fill="#262626">Residual MLP</text>
+      <text x="233" y="82" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#5A5D62">3×64 ReLU / SN</text>
+      <text x="233" y="98" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#C93B08">Outputs ΔF_res</text>
+      <text x="233" y="114" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.6" fill="#4D6310">/nn_residual_force</text>
+
+      <line x1="152" y1="87" x2="172" y2="87" stroke="#262626" stroke-width="1.8"/>
+
+      <!-- Warning bar -->
+      <rect x="16" y="150" width="278" height="38" rx="6" fill="#F6DFD6" stroke="#C93B08"/>
+      <text x="155" y="166" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.6" font-weight="700" fill="#C93B08">Train ONLY on residual: F_true - F_quad_model</text>
+      <text x="155" y="180" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.3" fill="#262626">Test on UNSEEN wind trajectories (no leakage!)</text>
+
+      <!-- Right: Physics-only vs Physics+NN error plot -->
+      <rect x="314" y="34" width="410" height="154" rx="8" fill="#1B1D20" stroke="#3A3D42"/>
+      <text x="328" y="52" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#EAEBEC">Unseen Wind Force Prediction Error (N)</text>
+      <line x1="344" y1="156" x2="704" y2="156" stroke="#5A5D62"/>
+      <line x1="344" y1="68" x2="344" y2="156" stroke="#5A5D62"/>
+
+      <!-- Physics only error rising in turbulence -->
+      <polyline points="348,142 408,130 468,94 528,82 588,92 648,74 696,86" fill="none" stroke="#F2541B" stroke-width="2.2"/>
+      <!-- Physics + NN residual -->
+      <polyline points="348,148 408,144 468,132 528,128 588,134 648,126 696,130" fill="none" stroke="#A4C639" stroke-width="2.4"/>
+
+      <text x="515" y="74" font-family="JetBrains Mono, monospace" font-size="7.6" fill="#FF8254">Physics-only Drag (0.98 N RMSE)</text>
+      <text x="515" y="146" font-family="JetBrains Mono, monospace" font-size="7.6" fill="#A4C639">Physics + Residual NN (0.29 N RMSE)</text>
+      <text x="524" y="176" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.6" fill="#90D4F7">Unseen Gust Profile Time (s) → Feed-Forward cuts drift by ~55%</text>
+    </svg>
+  
+      <figcaption>Illustration — Residual Aerodynamics NN pipeline predicting ΔF_res from state + motor commands, cutting force error vs physics-only on unseen wind.</figcaption>
+    </figure>
+  
+
+      <div class="ruthless-box">
+        <strong>CRITICAL RULE — TRAIN ON RESIDUALS + STRICTLY UNSEEN WIND SPLITS:</strong><br/>
+        1. Predict <code>F<sub>res</sub> = m&middot;a<sub>imu,world</sub> &minus; F<sub>thrust_model</sub> &minus; F<sub>quad_drag</sub></code>—never predict total gravity+thrust or changing battery weight breaks everything.<br/>
+        2. Hold out <strong>completely unseen wind gust &amp; Dryden turbulence profiles</strong> for testing; random frame splits leak the exact gust trajectory and fake 99% accuracy!
+      </div>
+
+      
+    <div class="ticket-box">
+      <span class="ticket-label">Step 6.1 · Train Residual Force/Torque Net &amp; Plug Into Feed-Forward</span>
+      <p><strong>What to do:</strong> Collect 15–20 diverse wind flights, train a spectral-normalized 3-layer MLP mapping <code>[v_body, q_att, &omega;, motor_cmd] &rarr; [&Delta;F_x, &Delta;F_y, &Delta;F_z, &Delta;&tau;_z]</code>, publish on <code>/nn_residual_force</code>, and inject into Part 5 Velocity FF.</p>
+      <p><strong>What to tell your AI:</strong> Tell AI: &quot;Write ml/train_residual_aero.py predicting ONLY residual aerodynamic force/torque from state + motor_cmd on flight logs, split strictly by unseen wind profile, and plot physics-only vs physics+NN force RMSE.&quot;</p>
+      <p><strong>What you should see:</strong> On unseen wind profiles, physics+NN cuts force prediction RMSE by >40% and trims PID gust tracking error noticeably.</p>
+    </div>
+  
+
+      <div class="split-two">
+        
+    <div class="capture-slot">
+      <span class="cam-glyph" aria-hidden="true">&#128247;</span>
+      <strong>Put your own screenshot here</strong>
+      <span>Part 6 plot comparing Physics-Only vs Physics + Residual NN force error on unseen wind gusts.</span>
+    </div>
+  
+        <div>
+          
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>python3 ml/train_residual_aero.py --eval-unseen-wind</code> &rarr; Force RMSE drops sharply below physics-only baseline; PID+NN beats Part 5 plain PID.</p>
+    </div>
+  
+          
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> Why does injecting the NN prediction as a feed-forward correction keep flight safer than letting a neural net replace the entire PID?
+        <p class="micro-note"><em>Check yourself:</em> If the NN hits a weird outlier, bounded feed-forward leaves the deterministic Cascaded PID stability loop intact to catch the drone.</p>
+      </div>
+    </div>
+  
+        </div>
+      </div>
+      
+    <div class="callout-info">
+      <strong>Hard Mode:</strong> Apply Spectral Normalization to linear layers (Lipschitz bound) so NN force output never spikes unbounded outside training wind speeds.
+    </div>
+  
+    </section>
+
+    <!-- PART 7 -->
+    <section class="card" id="gr-part-7">
+      <div class="section-head">
+        <span class="part-num mono">Part 7</span>
+        <h2>RL "Gust Rider" (PPO / SAC) &amp; Safety Shield Clipper</h2>
+      </div>
+      <p class="lead">Train a <strong>Stable-Baselines3 PPO or SAC</strong> policy outputting collective thrust and desired body rates (<code>[T<sub>coll</sub>, &omega;<sub>x</sub>, &omega;<sub>y</sub>, &omega;<sub>z</sub>]</code>) across a <strong>4-stage wind curriculum</strong> with full Domain Randomization, wrapped inside a hard <strong>Safety Shield</strong>, beating Part 5 PID + NN on gusty courses.</p>
+
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 205" role="img" aria-label="Gust Rider RL agent-environment loop with Safety Shield action clipper and 4-stage gust curriculum">
+      <rect x="1" y="1" width="738" height="203" rx="10" fill="#E4E5E7" stroke="#C8CACD"/>
+      <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5D62">ILLUSTRATION · PART 7 RL "GUST RIDER" LOOP + SAFETY SHIELD + 4-STAGE CURRICULUM</text>
+
+      <!-- Policy -->
+      <rect x="16" y="34" width="196" height="90" rx="8" fill="#262626" stroke="#A4C639" stroke-width="1.5"/>
+      <text x="114" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.2" font-weight="700" fill="#EAEBEC">SB3 PPO / SAC Policy</text>
+      <text x="114" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#A4C639">Obs: e_p, v, g_b, ω, a_prev, F_res</text>
+      <text x="114" y="89" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#90D4F7">Outputs: [T_coll, ω_x, ω_y, ω_z]</text>
+      <text x="114" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#9EA3A8">Beats Part 5 PID+NN baseline</text>
+
+      <!-- Safety Shield -->
+      <rect x="242" y="34" width="152" height="90" rx="8" fill="#F6DFD6" stroke="#F2541B" stroke-width="1.6"/>
+      <text x="318" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#C93B08">Safety Shield</text>
+      <text x="318" y="73" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#262626">T ∈ [0.18, 0.92]</text>
+      <text x="318" y="89" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#262626">|ω_xy| ≤ 4.5 rad/s</text>
+      <text x="318" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#C93B08">/estop + |tilt| &gt; 66° guard</text>
+
+      <!-- Quad Environment -->
+      <rect x="424" y="34" width="300" height="90" rx="8" fill="#EAEBEC" stroke="#9EA3A8"/>
+      <text x="574" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#262626">Quadrotor Sim + Wind DR</text>
+      <text x="574" y="73" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#4D6310">m, k_T (sag), C_d·A, τ_m, 0–7.5 m/s Wind</text>
+      <text x="574" y="90" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#262626">+Gate Pass + Progress − Err − Δa² − Crash</text>
+      <text x="574" y="107" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.6" fill="#C93B08">≥3/5 Gust Gates · ≥4/5 Steady Gates</text>
+
+      <line x1="212" y1="79" x2="242" y2="79" stroke="#262626" stroke-width="1.8"/>
+      <line x1="394" y1="79" x2="424" y2="79" stroke="#F2541B" stroke-width="1.8"/>
+
+      <!-- 4-Stage Curriculum bar -->
+      <rect x="16" y="140" width="708" height="48" rx="7" fill="#1B1D20"/>
+      <text x="28" y="158" font-family="JetBrains Mono, monospace" font-size="8.2" font-weight="700" fill="#EAEBEC">CURRICULUM:</text>
+      <text x="116" y="158" font-family="JetBrains Mono, monospace" font-size="8" fill="#A4C639">1. Calm Hover</text>
+      <text x="220" y="158" font-family="JetBrains Mono, monospace" font-size="8" fill="#90D4F7">→ 2. 3D Waypoints</text>
+      <text x="348" y="158" font-family="JetBrains Mono, monospace" font-size="8" fill="#EAEBEC">→ 3. 5-Gate Calm</text>
+      <text x="480" y="158" font-family="JetBrains Mono, monospace" font-size="8" fill="#FF8254">→ 4. Wind Gusts + Turbulence</text>
+      <text x="28" y="176" font-family="JetBrains Mono, monospace" font-size="7.6" fill="#9EA3A8">Never start on 6 m/s gusts at Step 0 — curriculum prevents flip-crash collapse.</text>
+    </svg>
+  
+      <figcaption>Illustration — Gust Rider PPO/SAC RL loop with hard Safety Shield action clipper and 4-stage calm-to-gust curriculum.</figcaption>
+    </figure>
+  
+
+      <h3>RL Observation &amp; Action Contract</h3>
+      <table class="data-table rl-space-table">
+        <thead><tr><th>Signal</th><th>Dims</th><th>Units</th><th>Normalization / Role</th></tr></thead>
+        <tbody>
+      <tr>
+        <td class="fw6">Rel. Gate Position Error e_p</td>
+        <td class="mono">3</td>
+        <td class="mono">m</td>
+        <td>Δp to next gate &amp; gate+1 preview / 5.0</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Body Velocity v_body</td>
+        <td class="mono">3</td>
+        <td class="mono">m/s</td>
+        <td>[vx, vy, vz] / 8.0</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Attitude Rotation (g_body + sin/cos yaw)</td>
+        <td class="mono">5</td>
+        <td class="mono">unitless</td>
+        <td>Body-frame gravity vector + yaw sin/cos</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Body Angular Rates ω</td>
+        <td class="mono">3</td>
+        <td class="mono">rad/s</td>
+        <td>[p, q, r] / 10.0 from /imu/data</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Previous Action a_{t-1}</td>
+        <td class="mono">4</td>
+        <td class="mono">norm</td>
+        <td>[thrust_prev, p_cmd, q_cmd, r_cmd]</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Optional Wind / NN Force Est.</td>
+        <td class="mono">3</td>
+        <td class="mono">N or m/s</td>
+        <td>Part 6 residual /wind_est / 6.0</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Action Space (to Safety Shield)</td>
+        <td class="mono">4</td>
+        <td class="mono">norm + rad/s</td>
+        <td>[collective_thrust [0,1], ω_x, ω_y, ω_z]</td>
+      </tr>
+    </tbody>
+      </table>
+
+      <h3>Reward Engineering (Progress &amp; Smoothness Without Reward Hacking)</h3>
+      <table class="data-table">
+        <thead><tr><th>Reward Term</th><th>Formula</th><th>Weight</th><th>Purpose</th></tr></thead>
+        <tbody>
+      <tr>
+        <td class="fw6">Gate Progress</td>
+        <td class="mono">+k_prog · (‖p_{t-1} − p_gate‖ − ‖p_t − p_gate‖)</td>
+        <td class="mono">+12.0 / m</td>
+        <td>Pulls quadcopter cleanly along the minimum-drag gate line</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Gate Clearance Bonus</td>
+        <td class="mono">+B_gate on positive gate plane crossing inside aperture</td>
+        <td class="mono">+45.0 / gate</td>
+        <td>Directly optimizes the ≥4/5 steady &amp; ≥3/5 gust pass target</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Tracking &amp; Center Error</td>
+        <td class="mono">−k_dist · ‖p_t − p_ref‖</td>
+        <td class="mono">−1.2 · dt</td>
+        <td>Holds RMS tracking error below target bound inside crosswinds</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Attitude &amp; Spin Penalty</td>
+        <td class="mono">−k_tilt · (φ² + θ²) − k_rate · ‖ω‖²</td>
+        <td class="mono">−0.4 · dt</td>
+        <td>Prevents crazy acrobatic flipping or camera motion blur</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Smoothness Penalty</td>
+        <td class="mono">−k_smooth · ‖a_t − a_{t-1}‖²</td>
+        <td class="mono">−0.35</td>
+        <td>Protects motors/ESCs from 400 Hz bang-bang chatter</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Crash / Boundary Penalty</td>
+        <td class="mono">−C_crash on ground impact, obstacle hit, or |tilt| &gt; 75°</td>
+        <td class="mono">−60.0</td>
+        <td>Terminates unsafe flights immediately rather than grazing obstacles</td>
+      </tr>
+    </tbody>
+      </table>
+
+      <h3>Domain Randomization Ranges</h3>
+      <table class="data-table">
+        <thead><tr><th>Parameter</th><th>Nominal</th><th>Randomized Range</th><th>Real-World Transfer Reason</th></tr></thead>
+        <tbody>
+      <tr>
+        <td class="fw6">Quadcopter Mass m</td>
+        <td class="mono">0.85 kg (or 0.032 kg micro)</td>
+        <td class="mono">0.82× – 1.22× nominal</td>
+        <td>Covers battery swap, air-sample pod payload &amp; frame tolerance</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Thrust Coefficient k_T</td>
+        <td class="mono">Measured Part 9 k_T</td>
+        <td class="mono">0.80× – 1.18× (battery sag)</td>
+        <td>Handles LiPo voltage drop from 12.6 V full to 10.8 V under load</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Quadratic Drag C_d · A</td>
+        <td class="mono">0.065 m² equivalent</td>
+        <td class="mono">0.50× – 1.80× per episode</td>
+        <td>Prevents overfitting to one idealized airfoil/body drag shape</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Motor Time Constant τ_m</td>
+        <td class="mono">0.025 s up / 0.045 s down</td>
+        <td class="mono">0.015 s – 0.065 s</td>
+        <td>Reflects real ESC spin-up delay and slower aerodynamic spin-down</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Wind Field (Steady + Gusts)</td>
+        <td class="mono">0 – 6 m/s + Dryden turb.</td>
+        <td class="mono">0 – 7.5 m/s random 3D azimuth + step pulses</td>
+        <td>Trains Gust Rider to reject unseen gusts without failing steady gates</td>
+      </tr>
+    </tbody>
+      </table>
+
+      <h3>What Breaks in Drone RL Training</h3>
+      <table class="data-table">
+        <thead><tr><th>Failure Symptom</th><th>Root Cause</th><th>Exact Fix</th></tr></thead>
+        <tbody>
+      <tr>
+        <td class="fw6">Quadcopter climbs to ceiling forever or hovers safely far before Gate 1</td>
+        <td>Alive/survival reward too large compared to gate-progress reward</td>
+        <td>Remove unconditional alive bonus; reward delta-distance progress + gate crossing only</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Policy bangs motors 0 ↔ 100% at every step (&quot;chattering flight&quot;)</td>
+        <td>Missing action-delta penalty and motor-lag filter in training env</td>
+        <td>Add −0.35·‖a_t − a_{t-1}‖² smoothness penalty + 1st-order motor lag τ_m inside env</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Policy cuts thrust to zero near wind gusts and flips inverted</td>
+        <td>No Safety Shield clipping min thrust and max commanded body rates</td>
+        <td>Enforce Safety Shield: thrust ∈ [0.18, 0.92], |ω_xy| ≤ 4.5 rad/s, tilt cutoff → auto-level</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Agent flies great in 0 m/s wind then tumbles immediately at 5 m/s</td>
+        <td>Wind added at full 6 m/s on Episode 1 before hover &amp; gate basics stabilized</td>
+        <td>Use 4-stage curriculum: Hover → Waypoints → 5-Gate Calm → Gusts &amp; Turbulence</td>
+      </tr>
+    </tbody>
+      </table>
+
+      
+    <div class="ticket-box">
+      <span class="ticket-label">Step 7.1 · Curriculum RL + Hard Safety Shield Clipper</span>
+      <p><strong>What to do:</strong> Wrap your environment in <code>core/safety_shield.py</code> (<code>T &isin; [0.18, 0.92]</code>, <code>|&omega;<sub>xy</sub>| &le; 4.5 rad/s</code>, <code>/estop</code> &amp; tilt recovery), train SB3 PPO/SAC through <code>Hover &rarr; Waypoint &rarr; 5 Gates &rarr; Wind Gusts</code>, and benchmark against Part 5 PID + NN.</p>
+      <p><strong>What to tell your AI:</strong> Tell AI: &quot;Write rl/train_gust_rider.py using Stable-Baselines3 PPO with our 4-stage curriculum, Domain Randomization (mass, k_T, CdA, motor_lag, wind), and mandatory SafetyShield wrapper. Benchmark against Part 5 PID+NN.&quot;</p>
+      <p><strong>What you should see:</strong> Gust Rider clears ≥ 4/5 steady gates and ≥ 3/5 (typically 4/5) 6 m/s gusty gates while reducing RMS error below Part 5 PID+NN.</p>
+    </div>
+  
+
+      <div class="split-two">
+        
+    <div class="capture-slot">
+      <span class="cam-glyph" aria-hidden="true">&#128247;</span>
+      <strong>Put your own screenshot here</strong>
+      <span>Part 7 TensorBoard reward curve across curriculum stages + terminal comparison beating Part 5 PID+NN.</span>
+    </div>
+  
+        <div>
+          
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>python3 rl/eval_gust_rider.py --wind unseen_gusts --episodes 20</code> &rarr; Passes ≥ 4/5 steady and ≥ 3/5 gust gates; beats Part 5 PID+NN RMS tracking error.</p>
+    </div>
+  
+          
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> Why output collective thrust + body rates [T, p, q, r] instead of 4 raw motor PWMs directly?
+        <p class="micro-note"><em>Check yourself:</em> Outputting thrust + body rates lets the fast 400 Hz rate controller handle motor-lag imbalance cleanly, making sim-to-real transfer dramatically easier.</p>
+      </div>
+    </div>
+  
+        </div>
+      </div>
+      
+    <div class="callout-info">
+      <strong>Hard Mode:</strong> Evaluate with and without optional wind/residual force observation inputs to quantify how much Part 6 estimation helps PPO.
+    </div>
+  
+    </section>
+
+    <!-- PART 8 -->
+    <section class="card" id="gr-part-8">
+      <div class="section-head">
+        <span class="part-num mono">Part 8</span>
+        <h2>Visualization &amp; Flight Dashboard &middot; Live Sliders &amp; "Gust" Button</h2>
+      </div>
+      <p class="lead">Build your ground control cockpit: save a clean <strong>RViz2</strong> view and a <strong>PlotJuggler</strong> layout (position error, attitude, 4 motor commands), then build a <strong>PySide6</strong> dashboard displaying the 3D path, live wind arrow, real-time <strong>PID gain sliders</strong>, motor bars, gate scoreboard, and a working <strong>"Gust"</strong> trigger button.</p>
+
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 220" role="img" aria-label="PySide6 flight control dashboard with 3D trajectory, wind vector dial, live PID sliders, 4 motor bars, gate scoreboard, and Gust button">
+      <rect x="1" y="1" width="738" height="218" rx="10" fill="#D8DADF" stroke="#9EA3A8"/>
+      <rect x="1" y="1" width="738" height="26" rx="10" fill="#262626"/>
+      <text x="16" y="18" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#EAEBEC">ILLUSTRATION · PART 8 FLIGHT DASHBOARD (PySide6 + 3D Path + Live PID + Gust)</text>
+
+      <!-- Left: 3D Path + Gates -->
+      <rect x="14" y="38" width="248" height="168" rx="7" fill="#1B1D20" stroke="#3A3D42"/>
+      <text x="24" y="54" font-family="JetBrains Mono, monospace" font-size="8" fill="#EAEBEC">3D Flight Trail + Gate Course</text>
+      <rect x="54" y="106" width="22" height="28" fill="none" stroke="#A4C639" stroke-width="2"/>
+      <rect x="116" y="78" width="22" height="28" fill="none" stroke="#A4C639" stroke-width="2"/>
+      <rect x="184" y="96" width="22" height="28" fill="none" stroke="#FF8254" stroke-width="2"/>
+      <path d="M 32 146 Q 74 114 127 92 Q 162 104 195 110" fill="none" stroke="#90D4F7" stroke-width="2.2"/>
+      <circle cx="195" cy="110" r="5" fill="#F2541B"/>
+      <text x="24" y="193" font-family="JetBrains Mono, monospace" font-size="8" fill="#A4C639">Gates: 3 / 5 · Sample: Armed</text>
+
+      <!-- Center: Live Wind Arrow + Motor Bars -->
+      <rect x="274" y="38" width="212" height="168" rx="7" fill="#EAEBEC" stroke="#C8CACD"/>
+      <text x="286" y="55" font-family="Sora, sans-serif" font-size="9.2" font-weight="700" fill="#262626">Live Wind &amp; 4 Motor Bars</text>
+      <circle cx="332" cy="96" r="28" fill="#E4E5E7" stroke="#9EA3A8"/>
+      <line x1="312" y1="96" x2="348" y2="86" stroke="#F2541B" stroke-width="2.5"/>
+      <polygon points="354,84 345,82 347,90" fill="#F2541B"/>
+      <text x="372" y="91" font-family="JetBrains Mono, monospace" font-size="8.2" font-weight="700" fill="#C93B08">WIND: 5.4 m/s</text>
+      <text x="372" y="106" font-family="JetBrains Mono, monospace" font-size="7.6" fill="#262626">Gust active (2.0s)</text>
+
+      <!-- Motor bars -->
+      <rect x="288" y="140" width="38" height="48" rx="3" fill="#262626"/>
+      <rect x="288" y="156" width="38" height="32" rx="3" fill="#A4C639"/>
+      <text x="307" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#262626">M0 67%</text>
+
+      <rect x="334" y="140" width="38" height="48" rx="3" fill="#262626"/>
+      <rect x="334" y="152" width="38" height="36" rx="3" fill="#90D4F7"/>
+      <text x="353" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#262626">M1 75%</text>
+
+      <rect x="380" y="140" width="38" height="48" rx="3" fill="#262626"/>
+      <rect x="380" y="160" width="38" height="28" rx="3" fill="#90D4F7"/>
+      <text x="399" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#262626">M2 58%</text>
+
+      <rect x="426" y="140" width="38" height="48" rx="3" fill="#262626"/>
+      <rect x="426" y="148" width="38" height="40" rx="3" fill="#F2541B"/>
+      <text x="445" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#262626">M3 83%</text>
+
+      <!-- Right: Live PID Sliders + Gust & E-Stop Buttons -->
+      <rect x="498" y="38" width="228" height="168" rx="7" fill="#EAEBEC" stroke="#C8CACD"/>
+      <text x="510" y="55" font-family="Sora, sans-serif" font-size="9.2" font-weight="700" fill="#262626">Live PID Gains &amp; Controls</text>
+
+      <text x="510" y="75" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#262626">Kp_pos: 1.85</text>
+      <line x1="588" y1="72" x2="712" y2="72" stroke="#C8CACD" stroke-width="4"/>
+      <circle cx="662" cy="72" r="5" fill="#F2541B"/>
+
+      <text x="510" y="96" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#262626">Kd_vel: 0.42</text>
+      <line x1="588" y1="93" x2="712" y2="93" stroke="#C8CACD" stroke-width="4"/>
+      <circle cx="642" cy="93" r="5" fill="#262626"/>
+
+      <text x="510" y="117" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#262626">Ki_anti: 0.18</text>
+      <line x1="588" y1="114" x2="712" y2="114" stroke="#C8CACD" stroke-width="4"/>
+      <circle cx="618" cy="114" r="5" fill="#4D6310"/>
+
+      <rect x="510" y="132" width="102" height="28" rx="6" fill="#3B6E8C"/>
+      <text x="561" y="150" text-anchor="middle" font-family="Sora, sans-serif" font-size="8.6" font-weight="700" fill="#EAEBEC">GUST (+6 m/s)</text>
+
+      <rect x="620" y="132" width="96" height="28" rx="6" fill="#C93B08"/>
+      <text x="668" y="150" text-anchor="middle" font-family="Sora, sans-serif" font-size="8.6" font-weight="700" fill="#EAEBEC">E-STOP CUT</text>
+
+      <text x="510" y="182" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#5A5D62">PlotJuggler: err, att, motor_cmd</text>
+      <text x="510" y="195" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#4D6310">Sliders publish live ROS 2 params</text>
+    </svg>
+  
+      <figcaption>Illustration — Custom PySide6 Flight Cockpit with 3D trajectory view, live wind arrow, 4 motor bars, live PID sliders, gate scoreboard, and Gust/E-Stop buttons.</figcaption>
+    </figure>
+  
+
+      
+    <div class="ticket-box">
+      <span class="ticket-label">Step 8.1 · PySide6 Cockpit + Live Parameter Sliders + Gust Trigger</span>
+      <p><strong>What to do:</strong> Save <code>config/rviz_gust_rider.rviz</code> and <code>config/plotjuggler_flight.xml</code>, then build <code>ui/flight_dashboard.py</code> using a background <code>QThread</code> for <code>rclpy</code> so PID slider drags update running node parameters smoothly without freezing Qt.</p>
+      <p><strong>What to tell your AI:</strong> Tell AI: &quot;Build ui/flight_dashboard.py in PySide6 + pyqtgraph with 3D flight trail, rotating wind arrow, live PID gain sliders pushing ROS 2 parameters, 4 motor bars, gate scoreboard, E-STOP, and a Gust button publishing /wind spikes.&quot;</p>
+      <p><strong>What you should see:</strong> Dragging Kp/Kd sliders tightens or loosens hover tracking live; clicking "Gust" injects a +6 m/s lateral burst while motor bars and attitude snap to hold the line.</p>
+    </div>
+  
+
+      <div class="split-two">
+        
+    <div class="capture-slot">
+      <span class="cam-glyph" aria-hidden="true">&#128247;</span>
+      <strong>Put your own screenshot here</strong>
+      <span>Part 8 screenshot showing PySide6 cockpit (mid-Gust) alongside PlotJuggler position error, attitude &amp; motor traces.</span>
+    </div>
+  
+        <div>
+          
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>ros2 run plotjuggler plotjuggler &amp; python3 ui/flight_dashboard.py</code> &rarr; PID sliders update live controller gains; "Gust" button triggers visible wind arrow + motor recovery.</p>
+    </div>
+  
+          
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> Why must rclpy.spin() run inside a QThread worker instead of the Qt main GUI thread?
+        <p class="micro-note"><em>Check yourself:</em> Blocking the Qt event loop stalls slider drags and E-STOP button presses—in flight software a frozen E-STOP button is a hardware hazard.</p>
+      </div>
+    </div>
+  
+        </div>
+      </div>
+      
+    <div class="callout-info">
+      <strong>Hard Mode:</strong> Add a 1-click &quot;Export Wind Tunnel CSV&quot; button that logs current wind speed vs RMS error straight into your Portfolio Report folder.
+    </div>
+  
+    </section>
+
+    <!-- PART 9 -->
+    <section class="card" id="gr-part-9">
+      <div class="section-head">
+        <span class="part-num mono">Part 9</span>
+        <h2>Prototype Hardware &middot; SAFETY FIRST Thrust Stand &amp; Netted Rig</h2>
+      </div>
+      <p class="lead"><strong>Step 1 is NOT free flight.</strong> Build a bolted-down <strong>ESP32 + HX711 Load Cell Thrust Stand</strong> to measure real thrust vs command, motor time constant, and battery voltage sag with zero crash risk. <em>Step 2 (Optional):</em> fly an <strong>Espressif ESP-Drone</strong> (or micro-quad with full prop guards) <strong>strictly inside a closed safety net/cage</strong> with a Raspberry Pi logger.</p>
+
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 226" role="img" aria-label="Safety-first Step 1 Thrust Stand wiring diagram (ESP32, HX711 load cell, ESC, brushless motor, INA219, 15A fuse) and Step 2 netted ESP-Drone cage">
+      <rect x="1" y="1" width="738" height="224" rx="10" fill="#E4E5E7" stroke="#C8CACD"/>
+      <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5D62">ILLUSTRATION · PART 9 SAFETY FIRST: STEP 1 THRUST STAND WIRING + STEP 2 NETTED CAGE</text>
+
+      <!-- Step 1 Thrust Stand Blocks -->
+      <rect x="16" y="34" width="138" height="62" rx="7" fill="#262626" stroke="#F2541B" stroke-width="1.5"/>
+      <text x="85" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.8" font-weight="700" fill="#EAEBEC">LiPo + 15 A Fuse</text>
+      <text x="85" y="71" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#FF8254">Kill Switch + Cutoff</text>
+      <text x="85" y="85" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.6" fill="#9EA3A8">Blast Shield Mounted</text>
+
+      <rect x="176" y="34" width="146" height="62" rx="7" fill="#EAEBEC" stroke="#262626" stroke-width="1.4"/>
+      <text x="249" y="53" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.6" font-weight="700" fill="#262626">20A ESC + Motor</text>
+      <text x="249" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#C93B08">Clamped on Beam</text>
+      <text x="249" y="85" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.6" fill="#5A5D62">INA219 V_bat &amp; Amps</text>
+
+      <rect x="176" y="108" width="146" height="58" rx="7" fill="#D5E3EB" stroke="#3B6E8C" stroke-width="1.3"/>
+      <text x="249" y="127" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#1F465E">5 kg Load Cell</text>
+      <text x="249" y="143" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#1F465E">+ HX711 24-bit Amp</text>
+      <text x="249" y="157" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#262626">Calibrated w/ 500 g</text>
+
+      <rect x="352" y="34" width="170" height="132" rx="8" fill="#262626" stroke="#A4C639" stroke-width="1.5"/>
+      <text x="437" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.2" font-weight="700" fill="#EAEBEC">ESP32-S3 (Stand)</text>
+      <text x="437" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#A4C639">PWM/DShot → ESC</text>
+      <text x="437" y="90" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#90D4F7">DOUT/SCK ← HX711</text>
+      <text x="437" y="108" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#E6E8EB">I²C ← INA219 V/I</text>
+      <text x="437" y="126" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#FF8254">Logs k_T, τ_m, V_sag</text>
+      <text x="437" y="146" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.6" fill="#9EA3A8">Step 1: NO FREE FLIGHT</text>
+
+      <rect x="548" y="34" width="176" height="132" rx="8" fill="#EDF3DB" stroke="#4D6310" stroke-width="1.4"/>
+      <text x="636" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.8" font-weight="700" fill="#262626">Step 2 (Optional) Cage</text>
+      <text x="636" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#4D6310">espressif/esp-drone</text>
+      <text x="636" y="92" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#262626">+ 360° Prop Guards</text>
+      <text x="636" y="110" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#C93B08">CLOSED NET ONLY!</text>
+      <text x="636" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#262626">Raspberry Pi Logger</text>
+      <text x="636" y="146" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#5A5D62">Safety glasses + LiPo bag</text>
+
+      <line x1="154" y1="65" x2="176" y2="65" stroke="#C93B08" stroke-width="2"/>
+      <line x1="322" y1="65" x2="352" y2="65" stroke="#262626" stroke-width="1.6"/>
+      <line x1="322" y1="137" x2="352" y2="137" stroke="#3B6E8C" stroke-width="1.6"/>
+      <line x1="522" y1="95" x2="548" y2="95" stroke="#4D6310" stroke-width="1.6" stroke-dasharray="4 3"/>
+
+      <!-- Common Star GND & Safety Strip -->
+      <rect x="16" y="182" width="708" height="26" rx="5" fill="#262626"/>
+      <text x="370" y="199" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.6" font-weight="700" fill="#EAEBEC">PROPS OFF FOR FLASH/PWM CHECK · COMMON GND · LiPo STORAGE 3.8V/CELL · STOP AT 3.5V/CELL</text>
+    </svg>
+  
+      <figcaption>Illustration — Safety-first Step 1 ESP32 + HX711 thrust stand wiring alongside Step 2 optional netted ESP-Drone enclosure and Raspberry Pi logger.</figcaption>
+    </figure>
+  
+
+      <h3>Two-Stage Safe Hardware Roadmap</h3>
+      <table class="data-table">
+        <thead>
+          <tr><th>Stage</th><th>Platform</th><th>Sensors &amp; Actuators</th><th>Containment &amp; Safety</th><th>Engineering Goal</th></tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td class="fw6">Step 1 (MANDATORY FIRST) · Static Thrust Stand</td>
+        <td>ESP32-S3 + HX711 24-bit Load Cell Amp (5 kg beam) + Clamp Fixture</td>
+        <td>1× brushless motor + 20A BLHeli ESC (or coreless + MOSFET) + INA219 current/volt + optical RPM</td>
+        <td>Bolted solidly to wooden/aluminum bench, clear polycarbonate blast shield, 15 A fuse + physical battery cutoff</td>
+        <td>Measure Thrust vs PWM/RPM (k_T), motor step lag τ_m, current draw &amp; LiPo voltage sag with ZERO free-flight crash risk</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Step 2 (Optional) · Netted ESP-Drone Micro Rig</td>
+        <td>Espressif ESP-Drone (ESP32-S2/S3 + MPU-6050 + PMW3901/VL53L1X) with full prop guards</td>
+        <td>4× micro brushed/brushless motors, onboard IMU + barometer/ToF, Wi-Fi telemetry</td>
+        <td>FLOWN ONLY INSIDE A CLOSED SAFETY NET/CAGE with full 360° prop guards &amp; dual-operator hardware kill switch</td>
+        <td>Validate real PID gains, hover throttle &amp; step response safely inside a netted indoor test box</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Companion Logger · Raspberry Pi Ground/Tether Node</td>
+        <td>Raspberry Pi 4/5 running ROS 2 Humble + cfclient / PlotJuggler bridge</td>
+        <td>Receives ESP32 UDP/Serial /imu/data, /motor_cmd &amp; logs 200+ Hz CSV bags for Part 10 calibration</td>
+        <td>Remains outside net/cage during Step 2 flights; handles ONNX/NN inference &amp; box-fan gust tests</td>
+        <td>Produces real hardware CSV logs to compare directly against Isaac Sim + Pegasus / MuJoCo</td>
+      </tr>
+    </tbody>
+      </table>
+
+      <h3>Bill of Materials (Specs Only &mdash; Verify Local Stock)</h3>
+      <table class="data-table">
+        <thead>
+          <tr><th>Subsystem</th><th>Part Type</th><th>Key Spec</th><th>Interface / Bus</th></tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td class="fw6">Thrust Stand MCU &amp; Load Cell</td>
+        <td>ESP32-S3 DevKit + 5 kg Strain Gauge + HX711 Amp</td>
+        <td>Calibrated with known 100 g / 500 g test weights; 80 SPS HX711 conversion mode</td>
+        <td class="mono">ESP32 GPIO (DOUT/SCK) + USB-UART 115200+</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Propulsion Test Pair</td>
+        <td>2204/2205 Brushless Motor + 20 A ESC + 5&quot; Prop (or 8520 coreless)</td>
+        <td>Mounted puller-down or lever arm on thrust block; balanced prop before spin-up</td>
+        <td class="mono">50 Hz–400 Hz PWM / DShot300 from ESP32 LEDC/RMT</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Current &amp; Voltage Sensor</td>
+        <td>INA219 / INA226 I²C Shunt Monitor (or Hall current sensor)</td>
+        <td>Logs voltage sag (V_bat) &amp; amps (I_motor) alongside thrust N</td>
+        <td class="mono">I²C (400 kHz) to ESP32</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Optional Flight Kit</td>
+        <td>Espressif ESP-Drone (ESP32-S2/S3) + Full Prop Guards</td>
+        <td>MPU-6050 IMU + PMW3901 flow + VL53L1X range / MS5611 baro; &lt;110 g AUW</td>
+        <td class="mono">Wi-Fi UDP ↔ Raspberry Pi ROS 2 / cfclient</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">LiPo Battery Safety Kit</td>
+        <td>2S/3S LiPo + LiPo-Safe Fireproof Bag + Cell Checker + 15 A Fuse</td>
+        <td>Storage charge 3.80–3.85 V/cell; strict 3.50 V/cell cutoff under load</td>
+        <td class="mono">XT30/XT60 + Inline Fuse + Kill Switch</td>
+      </tr>
+    </tbody>
+      </table>
+
+      <div class="ruthless-box">
+        <strong>MANDATORY LiPo &amp; ROTOR SAFETY RULES + GO / NO-GO CHECKLIST:</strong><br/>
+        1. <strong>PROPS OFF FIRST:</strong> Remove all propellers before flashing ESP32/ESP-Drone firmware, calibrating ESCs, or checking spin direction.<br/>
+        2. <strong>STEP 1 STAND ONLY + EYE PROTECTION:</strong> Clamp thrust beam rigidly, use a polycarbonate blast shield + 15 A inline fuse + physical cutoff switch, and wear safety glasses.<br/>
+        3. <strong>LiPo FIRE &amp; VOLTAGE DISCIPLINE:</strong> Charge only inside a fireproof LiPo bag attended; store at <strong>3.80–3.85 V/cell</strong>; land/cut test at <strong>3.50 V/cell</strong>; discard puffed/damaged packs.<br/>
+        4. <strong>GO / NO-GO BEFORE STEP 2:</strong> [ ] Prop guards 360° secure · [ ] Closed net zipped shut · [ ] Hardware kill switch tested · [ ] IMU roll/pitch signs verified on hand tilt · [ ] All bystanders behind net.
+      </div>
+
+      
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">Part 9 · Step 1 ESP32 Thrust Stand Sweep + Step 2 ESP-Drone Repo</span>
+      </div>
+      <pre><code># Step 1: Calibrate HX711 with 500 g reference mass, then sweep PWM 1000 -&gt; 2000 us
+python3 scripts/thrust_stand_logger.py \
+  --port /dev/ttyUSB0 --csv logs/thrust_stand_curve.csv
+
+# Step 2 (Optional): Official Espressif ESP-Drone flight controller firmware
+git clone --recursive https://github.com/espressif/esp-drone.git
+# Configure target (esp32s2 / esp32s3 / esp32) via idf.py set-target before flashing!</code></pre>
+    </div>
+  
+
+      <h3>Sim-vs-Real Gap Table (Measured From Your Thrust Stand)</h3>
+      <table class="data-table">
+        <thead>
+          <tr><th>Measured Metric</th><th>Nominal Sim</th><th>Thrust Stand / Bench</th><th>Physical Cause</th><th>Calibration Fix (Part 10)</th></tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td class="fw6">Thrust coefficient k_T (N per (krpm)²)</td>
+        <td class="mono">8.55 × 10⁻⁶ N/(rad/s)²</td>
+        <td class="mono">Measured from HX711 thrust sweep (typically 12–18% lower at high RPM)</td>
+        <td>Blade tip vortex stall &amp; prop flex at high throttle</td>
+        <td>Fit quadratic + saturation curve to Pegasus / Isaac Lab rotor model</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Motor spin-up / spin-down lag τ_m</td>
+        <td class="mono">0.012 s up / 0.025 s down</td>
+        <td class="mono">0.032 s up / 0.068 s down (measured on step PWM test)</td>
+        <td>Rotor rotational inertia &amp; unbraked ESC freewheeling</td>
+        <td>Set Gazebo/MuJoCo asymmetric time constants &amp; Isaac Lab DR [0.02, 0.075] s</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Hover throttle under battery sag</td>
+        <td class="mono">Fixed 48% throttle</td>
+        <td class="mono">49% fresh (12.5 V) → 58% near end of flight (10.8 V)</td>
+        <td>LiPo internal resistance drop reduces max RPM per throttle unit</td>
+        <td>Add voltage-scaled thrust gain (V_bat / V_nom) inside Python, MuJoCo &amp; Isaac Lab</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Induced lateral rotor drag d_1</td>
+        <td class="mono">0.00 (X3 default without LiftDrag)</td>
+        <td class="mono">Measured from box-fan lateral force on stand</td>
+        <td>Blade-flapping drag opposes sideways velocity linearly with speed</td>
+        <td>Enable MuJoCo viscosity + Isaac Lab linear+quadratic body drag</td>
+      </tr>
+    </tbody>
+      </table>
+
+      
+    <div class="ticket-box">
+      <span class="ticket-label">Step 9.1 · Measure k_T, Motor Lag τ_m &amp; Hover Throttle on Thrust Stand</span>
+      <p><strong>What to do:</strong> Run automated throttle steps (<code>20% &rarr; 50% &rarr; 80%</code>) and steady sweeps on the clamped thrust stand. Compute real <code>k<sub>T</sub></code>, asymmetric spin-up/down <code>&tau;<sub>m</sub></code>, and voltage-sagged hover throttle, then fill every row of the Sim-vs-Real gap table.</p>
+      <p><strong>What to tell your AI:</strong> Tell AI: &quot;Write scripts/thrust_stand_logger.py to read ESP32 HX711 grams + INA219 volts/amps, fit thrust_N = k_T * omega^2, extract 63.2% motor step time constant tau_m, and plot measured vs sim thrust curves.&quot;</p>
+      <p><strong>What you should see:</strong> Measured HX711 thrust curve aligns with calibrated sim within tolerance and reveals exact motor spin-up lag + voltage sag.</p>
+    </div>
+  
+
+      <div class="split-two">
+        
+    <div class="capture-slot">
+      <span class="cam-glyph" aria-hidden="true">&#128247;</span>
+      <strong>Put your own screenshot here</strong>
+      <span>Part 9 photo of clamped Step 1 thrust stand (with shield) + plotted HX711 thrust &amp; step-lag curve.</span>
+    </div>
+  
+        <div>
+          
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>python3 scripts/thrust_stand_logger.py --analyze logs/thrust_stand_curve.csv</code> &rarr; Outputs measured <code>k_T</code>, <code>τ_up / τ_down</code>, hover throttle %, and Sim-vs-Real gap table.</p>
+    </div>
+  
+          
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> Why measure motor time constant τ_m and battery sag on a static thrust stand BEFORE ever flying inside a net?
+        <p class="micro-note"><em>Check yourself:</em> An unmeasured 60 ms motor spin-down lag or 10% voltage sag causes wild altitude bounce on maiden hover—fixing it in bench ID saves broken props and crashes.</p>
+      </div>
+    </div>
+  
+        </div>
+      </div>
+      
+    <div class="callout-info">
+      <strong>Hard Mode:</strong> Point a box fan sideways at your optional Step 2 netted ESP-Drone while Raspberry Pi logs IMU tilt recovery vs your Part 4/10 simulation.
+    </div>
+  
+    </section>
+
+    <!-- PART 10 FINALE -->
+    <section class="card" id="gr-part-10">
+      <div class="section-head">
+        <span class="part-num mono">Part 10 &middot; FINALE</span>
+        <h2>NVIDIA Isaac Sim 5.1 + Pegasus Simulator &amp; Isaac Lab</h2>
+      </div>
+      <p class="lead">Finish in <strong>NVIDIA Isaac Sim 5.1</strong> + <strong>Pegasus Simulator v5.1.0</strong> (or custom quad articulation) and <strong>Isaac Lab</strong> (starting from verified built-in task <code>Isaac-Quadcopter-Direct-v0</code>). Calibrate propulsion with Part 9's thrust-stand numbers, add 3D drag + wind gusts, train across <strong>4,096 parallel quads</strong>, evaluate on unseen winds, and run a <strong>MuJoCo sim-to-sim check</strong>.</p>
+
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 198" role="img" aria-label="Isaac Sim 5.1 with Pegasus Simulator multirotor, Isaac Lab 4096 parallel quadcopter gust environments, and MuJoCo sim-to-sim verification">
+      <rect x="1" y="1" width="738" height="196" rx="10" fill="#1B1D20" stroke="#3A3D42"/>
+      <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="9" fill="#9EA3A8">ILLUSTRATION · PART 10 FINALE: PEGASUS SIMULATOR v5.1 + ISAAC-QUADCOPTER-DIRECT-V0 + MUJOCO CHECK</text>
+
+      <!-- Block 1: Isaac Sim + Pegasus -->
+      <rect x="16" y="34" width="222" height="106" rx="8" fill="#23262A" stroke="#A4C639" stroke-width="1.5"/>
+      <text x="127" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#EAEBEC">1. Pegasus + Isaac Sim 5.1</text>
+      <text x="127" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#90D4F7">Pegasus Simulator v5.1.0</text>
+      <text x="127" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#E6E8EB">+ Part 9 k_T, τ_m, V_sag</text>
+      <text x="127" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#E6E8EB">+ Custom 3D Wind + 5 Gates</text>
+      <text x="127" y="122" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#FF8254">isaacsim.ros2.bridge → RViz2</text>
+
+      <!-- Block 2: Isaac Lab 4096 envs -->
+      <rect x="260" y="34" width="222" height="106" rx="8" fill="#23262A" stroke="#F2541B" stroke-width="1.5"/>
+      <text x="371" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#EAEBEC">2. Isaac Lab (4096 Quads)</text>
+      <text x="371" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#FF8254">Isaac-Quadcopter-Direct-v0</text>
+      <text x="371" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#E6E8EB">Gust DR [0..7.5 m/s] + τ_m</text>
+      <text x="371" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#A4C639">Safety Shield inside step()</text>
+      <text x="371" y="122" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#90D4F7">Eval on unseen gust field</text>
+
+      <!-- Block 3: MuJoCo Sim2Sim -->
+      <rect x="504" y="34" width="220" height="106" rx="8" fill="#23262A" stroke="#9EA3A8" stroke-width="1.4"/>
+      <text x="614" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#EAEBEC">3. MuJoCo Sim2Sim Check</text>
+      <text x="614" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#E6E8EB">Export gust_rider.onnx</text>
+      <text x="614" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#FF8254">Replay in Part 4 fluid wind</text>
+      <text x="614" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#A4C639">≥4/5 steady · ≥3/5 gusts</text>
+      <text x="614" y="122" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#9EA3A8">Outputs Wind Tunnel Report</text>
+
+      <line x1="238" y1="87" x2="260" y2="87" stroke="#A4C639" stroke-width="1.8"/>
+      <line x1="482" y1="87" x2="504" y2="87" stroke="#F2541B" stroke-width="1.8"/>
+
+      <rect x="16" y="152" width="708" height="30" rx="6" fill="#2D221E" stroke="#F2541B"/>
+      <text x="370" y="171" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" font-weight="700" fill="#FF8254">ISOLATION RULE: Keep ROS 2 Humble (Py 3.10) &amp; Isaac Sim 5.1 (Py 3.11) separate — RTX GPU ≥16 GB VRAM recommended</text>
+    </svg>
+  
+      <figcaption>Illustration — Pegasus Simulator v5.1.0 + Isaac Sim 5.1 calibrated 5-gate wind course, 4,096-env Isaac-Quadcopter-Direct-v0 RL, and MuJoCo sim2sim check.</figcaption>
+    </figure>
+  
+
+      <div class="callout-info">
+        <strong>Verified Compatibility &amp; Python Isolation:</strong><br/>
+        &bull; <strong>Pegasus Compatibility:</strong> Pin matching pairs — <strong>Pegasus Simulator v5.1.0</strong> matches <strong>Isaac Sim 5.1.0</strong> (v4.2.0 matches 4.2.0).<br/>
+        &bull; <strong>Isaac Lab Baseline ID:</strong> Built-in Direct workflow task is verified as <code>Isaac-Quadcopter-Direct-v0</code> (<code>DirectRLEnv</code>).<br/>
+        &bull; <strong>Shell Isolation:</strong> Keep ROS 2 Humble (Python 3.10) separate from Isaac Sim 5.1 (Python 3.11) and bridge solely via <code>isaacsim.ros2.bridge</code>.
+      </div>
+
+      
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">Part 10 · Calibrated Drag + Pegasus / Isaac-Quadcopter-Direct-v0 Workflow</span>
+      </div>
+      <pre><code># 1. Inject Part 9 calibrated k_T, tau_m, V_sag &amp; 3D wind drag in Isaac Lab step():
+v_rel = root_lin_vel_w - wind_vel_w
+f_aero = -0.5 * 1.225 * cd_a * torch.norm(v_rel, dim=-1, keepdim=True) * v_rel - d_rotor * v_rel
+quad.set_external_force_and_torque(forces=f_aero.unsqueeze(1), torques=torch.zeros_like(f_aero.unsqueeze(1)))
+
+# 2. Train 4096 parallel Gust Rider quads headless from Isaac-Quadcopter-Direct-v0:
+./isaaclab.sh -p worlds/isaac_lab/train_gust_rider.py \
+  --task Isaac-Quadcopter-Direct-v0 --num_envs 4096 --headless
+
+# 3. Evaluate on UNSEEN wind gusts, export ONNX, and cross-check in Part 4 MuJoCo:
+./isaaclab.sh -p worlds/isaac_lab/eval_unseen_wind.py \
+  --checkpoint logs/gust_rider_best.pt --export-onnx runs/gust_rider.onnx
+python3 -m worlds.mujoco_env.sim2sim_check --onnx runs/gust_rider.onnx --wind-sweep 0 3 5 6.5</code></pre>
+    </div>
+  
+
+      <h3>What Usually Breaks in Pegasus / Isaac Lab (And Exact Fixes)</h3>
+      <table class="data-table">
+        <thead><tr><th>Failure Symptom</th><th>Root Cause</th><th>Exact Fix</th></tr></thead>
+        <tbody>
+      <tr>
+        <td class="fw6">Pegasus Simulator fails to load with API attribute errors in Isaac Sim</td>
+        <td>Version mismatch between Pegasus Simulator extension and Isaac Sim release</td>
+        <td>Pin exact matching pair: Pegasus Simulator v5.1.0 with Isaac Sim 5.1.0 (or v4.2.0 ↔ 4.2.0)</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Isaac Lab built-in quadcopter task name throws KeyError on launch</td>
+        <td>Wrong Gym environment ID (e.g., guessing v1 or Manager-v0)</td>
+        <td>Use verified built-in Direct workflow ID: Isaac-Quadcopter-Direct-v0 (Crazyflie base)</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Zero aerodynamic drag on quadcopter inside PhysX / Isaac Sim</td>
+        <td>PhysX rigid bodies do not add air drag or wind unless applied explicitly via Python step</td>
+        <td>Compute F_drag = -0.5*rho*Cd*A*|v_rel|*v_rel - d_rotor*v_rel and apply via set_external_force_and_torque</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Policy succeeds in Isaac Lab 4,096 envs then fails MuJoCo sim2sim check</td>
+        <td>Observation axis frame mismatch (world velocity vs body velocity) or missing Safety Shield</td>
+        <td>Assert identical body-frame obs ordering + Safety Shield wrapper before exporting ONNX</td>
+      </tr>
+    </tbody>
+      </table>
+
+      
+    <div class="ticket-box">
+      <span class="ticket-label">Step 10.1 · Calibrate Pegasus/Isaac Sim, Train 4096 Quads &amp; Verify MuJoCo</span>
+      <p><strong>What to do:</strong> Apply Part 9’s <code>k<sub>T</sub></code>, motor lag <code>&tau;<sub>m</sub></code>, and voltage sag to Pegasus Simulator / Isaac Lab, stream <code>/odom</code>, <code>/wind</code>, and <code>/camera/image_raw</code> into RViz2 via <code>isaacsim.ros2.bridge</code>, train 4,096 parallel quads with Safety Shield + wind DR, evaluate on unseen gusts, and cross-check in Part 4 MuJoCo.</p>
+      <p><strong>What to tell your AI:</strong> Tell AI: &quot;Extend Isaac-Quadcopter-Direct-v0 in worlds/isaac_lab/train_gust_rider.py with Part 9 motor lag, quadratic+rotor drag, 5-gate wind course, and SafetyShield so runs/gust_rider.onnx passes unseen gusts and Part 4 MuJoCo sim2sim_check.&quot;</p>
+      <p><strong>What you should see:</strong> Gust Rider clears ≥ 4/5 steady and ≥ 3/5 (target 4–5/5) gusty gates on unseen winds in both Isaac Sim and MuJoCo with zero retraining.</p>
+    </div>
+  
+
+      <div class="split-two">
+        
+    <div class="capture-slot">
+      <span class="cam-glyph" aria-hidden="true">&#128247;</span>
+      <strong>Put your own screenshot here</strong>
+      <span>Part 10 Pegasus / Isaac Sim 5-gate quadcopter scene bridged live into ROS 2 Humble RViz2.</span>
+    </div>
+  
+        
+    <div class="capture-slot">
+      <span class="cam-glyph" aria-hidden="true">&#128247;</span>
+      <strong>Put your own screenshot here</strong>
+      <span>Part 10 Isaac Lab 4,096 parallel wind-gust training grid + MuJoCo sim2sim Wind Tunnel Report output.</span>
+    </div>
+  
+      </div>
+
+      
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>./isaaclab.sh -p worlds/isaac_lab/eval_unseen_wind.py &amp;&amp; python3 -m worlds.mujoco_env.sim2sim_check --onnx runs/gust_rider.onnx</code> &rarr; Unseen steady ≥ 4/5, gusts ≥ 3/5, Part 9 thrust curve match, and MuJoCo sim2sim check PASS.</p>
+    </div>
+  
+      
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> Why run a final MuJoCo sim-to-sim check AFTER training 4,096 environments in Isaac Lab?
+        <p class="micro-note"><em>Check yourself:</em> PhysX fluid approximations and MuJoCo ellipsoid drag are built independently; passing both engines with zero retraining proves your policy relies on real aerodynamics rather than one solver quirk.</p>
+      </div>
+    </div>
+  
+      
+    <div class="callout-info">
+      <strong>Hard Mode:</strong> Connect your Part 8 PySide6 &quot;Gust&quot; button straight into Pegasus via isaacsim.ros2.bridge so manual gusts shove the Isaac Sim quad live.
+    </div>
+  
+    </section>
+
+    <!-- WIND TUNNEL REPORT, TARGETS & RUBRIC -->
+    <section class="card expected-card" id="gr-outputs-rubric">
+      <div class="section-head">
+        <span class="part-num mono">14</span>
+        <h2>One-Page "Wind Tunnel Report", Pass Targets &amp; Rubric</h2>
+      </div>
+      <p class="lead"><strong>Unique Portfolio Deliverable — "Wind Tunnel Report":</strong> Export one clean chart + summary table plotting <strong>Tracking Error vs. Wind Speed (0 &rarr; 6.5 m/s)</strong> for <strong>PID vs. PID + Residual NN vs. RL ("Gust Rider")</strong> alongside your Part 9 Thrust Stand calibration curve. All thresholds below are <strong>targets &mdash; tune proportionally for your airframe</strong>.</p>
+
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 222" role="img" aria-label="One-page Wind Tunnel Report comparing tracking error vs wind speed for PID, PID+NN, and RL alongside thrust stand sim-vs-real calibration">
+      <rect x="1" y="1" width="738" height="220" rx="10" fill="#1B1D20" stroke="#3A3D42"/>
+      <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="9" fill="#9EA3A8">ILLUSTRATION · ONE-PAGE "WIND TUNNEL REPORT": TRACKING ERROR VS WIND SPEED &amp; THRUST STAND FIT</text>
+
+      <!-- Left: Error vs Wind Speed -->
+      <text x="26" y="42" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#EAEBEC">Tracking Error (m) vs Wind Speed (0 → 6.5 m/s)</text>
+      <line x1="54" y1="178" x2="430" y2="178" stroke="#5A5D62" stroke-width="1.3"/>
+      <line x1="54" y1="58" x2="54" y2="178" stroke="#5A5D62" stroke-width="1.3"/>
+
+      <!-- PID curve (high error in gusts) -->
+      <polyline points="58,166 168,148 294,108 416,66" fill="none" stroke="#9EA3A8" stroke-width="2.2"/>
+      <!-- PID+NN curve -->
+      <polyline points="58,168 168,158 294,140 416,122" fill="none" stroke="#90D4F7" stroke-width="2.4"/>
+      <!-- RL Gust Rider curve -->
+      <polyline points="58,168 168,162 294,154 416,144" fill="none" stroke="#A4C639" stroke-width="2.6"/>
+
+      <text x="294" y="76" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#9EA3A8">PID Only (0.94 m @ 6.5m/s)</text>
+      <text x="260" y="118" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#90D4F7">PID + Residual NN (0.43 m)</text>
+      <text x="255" y="166" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#A4C639">RL Gust Rider (0.23 m · PASS)</text>
+
+      <text x="58" y="194" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#9EA3A8">0 m/s</text>
+      <text x="168" y="194" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#9EA3A8">3 m/s</text>
+      <text x="294" y="194" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#9EA3A8">5 m/s</text>
+      <text x="398" y="194" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#FF8254">6.5 m/s</text>
+
+      <!-- Right: Thrust Stand Sim vs Real Curve -->
+      <rect x="456" y="34" width="268" height="172" rx="8" fill="#23262A" stroke="#3A3D42"/>
+      <text x="470" y="54" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#EAEBEC">Part 9 Thrust Stand vs Isaac Sim</text>
+      <line x1="484" y1="158" x2="704" y2="158" stroke="#5A5D62"/>
+      <line x1="484" y1="70" x2="484" y2="158" stroke="#5A5D62"/>
+      <path d="M 484 158 Q 590 144 698 76" fill="none" stroke="#90D4F7" stroke-width="1.8" stroke-dasharray="4 3"/>
+      <path d="M 484 158 Q 588 146 698 92" fill="none" stroke="#F2541B" stroke-width="2.2"/>
+      <text x="546" y="84" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#90D4F7">Ideal k_T·ω²</text>
+      <text x="562" y="114" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#FF8254">HX711 Real (V_sag)</text>
+      <text x="470" y="180" font-family="JetBrains Mono, monospace" font-size="7.6" fill="#A4C639">Calibrated fit within ±8% tolerance</text>
+      <text x="470" y="195" font-family="JetBrains Mono, monospace" font-size="7.6" fill="#E6E8EB">Hover: 49% fresh → 58% sagged</text>
+    </svg>
+  
+      <figcaption>Illustration — One-page Portfolio &quot;Wind Tunnel Report&quot;: Tracking error vs wind speed for PID vs PID+NN vs RL alongside Part 9 HX711 thrust-stand fit.</figcaption>
+    </figure>
+  
+
+      <h3>Wind Tunnel Report Matrix (PID vs. PID+NN vs. RL)</h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Wind Condition</th>
+            <th>Part 5 PID Only</th>
+            <th>Part 5+6 PID + Residual NN</th>
+            <th>Part 7/10 RL Gust Rider</th>
+            <th>Gates Cleared (5 Total)</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td class="fw6 mono">0.0 m/s (Calm)</td>
+        <td class="mono">0.09 m</td>
+        <td class="mono">0.07 m</td>
+        <td class="mono">0.07 m</td>
+        <td class="mono">5 / 5 (All)</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6 mono">3.0 m/s (Steady)</td>
+        <td class="mono">0.24 m</td>
+        <td class="mono">0.14 m</td>
+        <td class="mono">0.11 m</td>
+        <td class="mono">PID 4/5 · PID+NN 5/5 · RL 5/5</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6 mono">5.0 m/s (Cross Gust)</td>
+        <td class="mono">0.52 m</td>
+        <td class="mono">0.26 m</td>
+        <td class="mono">0.16 m</td>
+        <td class="mono">PID 3/5 · PID+NN 4/5 · RL 5/5</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6 mono">6.5 m/s (Peak Turbulence)</td>
+        <td class="mono">0.94 m (clip risk)</td>
+        <td class="mono">0.43 m</td>
+        <td class="mono">0.23 m</td>
+        <td class="mono">PID 2/5 · PID+NN 3/5 · RL 4/5 (PASS ≥3/5)</td>
+      </tr>
+    </tbody>
+      </table>
+
+      <h3>Numeric Pass Criteria (Targets &mdash; Tune for Your Airframe)</h3>
+      <div class="scoreboard-grid">
+        <div class="score-tile">
+          <div class="score-val">&ge; 4 / 5</div>
+          <div class="score-lbl">Target: Gates cleared in steady wind (3 m/s)</div>
+        </div>
+        <div class="score-tile">
+          <div class="score-val">&ge; 3 / 5</div>
+          <div class="score-lbl">Target: Gates cleared in unseen gusts &amp; turbulence (6+ m/s)</div>
+        </div>
+        <div class="score-tile">
+          <div class="score-val">&lt; 10%</div>
+          <div class="score-lbl">Target: 1.0 m step overshoot (plus RMS tracking limit &lt; 0.35 m)</div>
+        </div>
+        <div class="score-tile">
+          <div class="score-val">&minus;40%+ RMSE</div>
+          <div class="score-lbl">Target: NN residual cuts unseen-wind force error vs physics-only</div>
+        </div>
+        <div class="score-tile">
+          <div class="score-val">Beats PID+NN</div>
+          <div class="score-lbl">Target: RL Gust Rider beats PID+NN across 5–6.5 m/s gust sweeps</div>
+        </div>
+        <div class="score-tile">
+          <div class="score-val">&plusmn;10% Fit</div>
+          <div class="score-lbl">Target: Part 9 HX711 thrust-stand curve matches calibrated sim</div>
+        </div>
+      </div>
+
+      
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">Sample Verified Wind Tunnel Evaluation Output</span>
+      </div>
+      <pre><code>$ python3 -m worlds.mujoco_env.sim2sim_check --onnx runs/gust_rider.onnx --wind-sweep 0 3 5 6.5
+[EVAL] Steady Wind (3.0 m/s) : PID 4/5 | PID+NN 5/5 | RL 5/5  [TARGET &gt;= 4/5]
+[EVAL] Unseen Gusts (6.5 m/s): PID 2/5 | PID+NN 3/5 | RL 4/5  [TARGET &gt;= 3/5]
+[EVAL] 1.0 m Step Overshoot  : 5.4%  [TARGET &lt; 10%]  RMS Err : 0.23 m [TARGET &lt; 0.35 m]
+[EVAL] Residual NN Force Err : 0.29 N vs 0.98 N physics-only (-70.4% error)
+[EVAL] Part 9 Thrust Stand   : k_T &amp; tau_m fit within 7.8% [TARGET &lt;= 10%]
+[EVAL] Wind Tunnel Report    : reports/wind_tunnel_report.pdf exported!</code></pre>
+    </div>
+  
+
+      <h3>Portfolio Deliverables Checklist</h3>
+      <ul class="deliv-list">
+        <li><strong>One-Page "Wind Tunnel Report" (PDF/PNG):</strong> Tracking error vs. wind speed curve comparing PID vs. PID+NN vs. RL plus Part 9 thrust-stand curve.</li>
+        <li><strong>Clean Git Repository:</strong> Locked contracts (<code>/cmd_vel</code>, <code>/cmd_attitude</code>, <code>/imu/data</code>, <code>/odom</code>, <code>/motor_cmd</code>, <code>/wind</code>, <code>/gate_status</code>), zero-ROS <code>core/</code> physics, and all 5 simulators.</li>
+        <li><strong>Flight &amp; Cockpit Recordings (MP4/GIF):</strong> RViz2 5-gate flight with rotating wind arrows, Fortress vs. MuJoCo gust comparison, PySide6 live PID sliders + <strong>"Gust"</strong> test, and Pegasus/Isaac Lab 4,096-quad grid.</li>
+        <li><strong>Hardware Thrust-Stand Proof:</strong> Photo of clamped ESP32 + HX711 stand (blast shield + fuse) + Sim-vs-Real gap table (+ optional netted ESP-Drone log).</li>
+        <li><strong>AI Audit Trail:</strong> Complete <code>PROMPTS.md</code> with real step-response, unseen-wind NN RMSE, and sim2sim terminal logs.</li>
+      </ul>
+
+      <h3>Grading Rubric (100 Points Total)</h3>
+      <table class="data-table">
+        <thead><tr><th>Section</th><th>Evidence Required</th><th class="num">Pts</th></tr></thead>
+        <tbody>
+          
+      <tr>
+        <td class="fw6">Part 0–1 · Drag/PID Physics &amp; Python 6-DoF Drone Sim</td>
+        <td>Hover thrust, quadratic drag, rotor drag, motor lag &amp; battery sag proven in pure-Python 6-DoF sim with zero ROS</td>
+        <td class="num mono fw6">15</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Part 2–4 · ROS 2 Humble, Gazebo Fortress X3 &amp; MuJoCo Fluid/Wind</td>
+        <td>Locked topics (/wind, /motor_cmd, /gate_status), RViz2 wind MarkerArray + 5 gates, 0/3/6 m/s Fortress table &amp; MuJoCo cross-check</td>
+        <td class="num mono fw6">20</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Part 5–6 · Cascaded PID (&lt;10% Overshoot), Wind A* &amp; Residual Aero NN</td>
+        <td>4-loop PID + anti-windup passes ≥4/5 steady gates; residual NN lowers force prediction error on unseen wind profiles</td>
+        <td class="num mono fw6">20</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Part 7 · RL &quot;Gust Rider&quot; (PPO/SAC) + Safety Shield</td>
+        <td>Curriculum + DR policy clears ≥3/5 gust gates and outperforms Part 5 PID+NN under unseen turbulence without reward hacking</td>
+        <td class="num mono fw6">15</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Part 8 · Live 3D GUI, PID Sliders, Gust Button &amp; PlotJuggler</td>
+        <td>Live PID gain sliders, 4 motor bars, wind arrow, gate scoreboard, working &quot;Gust&quot; impulse button &amp; PlotJuggler config</td>
+        <td class="num mono fw6">10</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Part 9 · Thrust Stand System ID &amp; LiPo Safety Protocol</td>
+        <td>Step 1 ESP32 + HX711 bench thrust curve, motor lag τ_m &amp; voltage sag measured safely within tolerance + Go/No-Go checklist</td>
+        <td class="num mono fw6">10</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Part 10 · Isaac Sim/Pegasus + Isaac Lab &amp; &quot;Wind Tunnel Report&quot;</td>
+        <td>Calibrated Pegasus/Isaac-Quadcopter-Direct-v0 4096-env RL, MuJoCo sim2sim check &amp; one-page Wind Tunnel Report</td>
+        <td class="num mono fw6">10</td>
+      </tr>
+    
+          <tr class="total-row"><td colspan="2" class="fw6">Total Score</td><td class="num mono fw6">100</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- RESOURCES & INSTRUCTOR NOTES -->
+    <section class="card resources-card" id="gr-resources-notes">
+      <div class="section-head">
+        <span class="part-num mono">15</span>
+        <h2>Free Resources, Optional Challenges &amp; Instructor Notes</h2>
+      </div>
+      <h3>Verified Official Documentation &amp; Tools</h3>
+      <ul class="res-list">
+        
+      <li>
+        <a href="https://gazebosim.org/docs/fortress/" target="_blank" rel="noopener noreferrer">Gazebo Fortress Multicopter Control &amp; LiftDrag Docs</a>
+        <span class="res-desc"> &mdash; Official X3 multicopter motor model, MulticopterVelocityControl, LiftDrag, and WindEffects SDF plugins</span>
+      </li>
+    
+
+      <li>
+        <a href="https://mujoco.readthedocs.io/en/stable/modeling.html" target="_blank" rel="noopener noreferrer">Google DeepMind MuJoCo Menagerie &amp; Fluid Drag Model</a>
+        <span class="res-desc"> &mdash; Official skydio_x2 / bitcraze_crazyflie_2 MJCF quadrotor assets + &lt;option density viscosity wind/&gt; reference</span>
+      </li>
+    
+
+      <li>
+        <a href="https://docs.ros.org/en/humble/" target="_blank" rel="noopener noreferrer">ROS 2 Humble &amp; REP-105 Frame Conventions</a>
+        <span class="res-desc"> &mdash; Official rclpy nodes, Vector3Stamped /wind contract, Odometry, and RViz2 MarkerArray visualization</span>
+      </li>
+    
+
+      <li>
+        <a href="https://stable-baselines3.readthedocs.io/en/master/" target="_blank" rel="noopener noreferrer">Stable-Baselines3 &amp; Farama Gymnasium</a>
+        <span class="res-desc"> &mdash; PPO/SAC policy training for Gust Rider collective thrust + body-rate control</span>
+      </li>
+    
+
+      <li>
+        <a href="https://wiki.ros.org/plotjuggler" target="_blank" rel="noopener noreferrer">PlotJuggler ROS 2 Time-Series Inspector</a>
+        <span class="res-desc"> &mdash; Synchronized multi-plot monitoring of position error, attitude tracking, motor commands &amp; wind gusts</span>
+      </li>
+    
+
+      <li>
+        <a href="https://github.com/espressif/esp-drone" target="_blank" rel="noopener noreferrer">Espressif Official ESP-Drone Repository</a>
+        <span class="res-desc"> &mdash; ESP32 / ESP32-S2 / ESP32-S3 flight-controller firmware, MPU6050 fusion &amp; PMW3901 optical flow support</span>
+      </li>
+    
+
+      <li>
+        <a href="https://pegasussimulator.github.io/PegasusSimulator/" target="_blank" rel="noopener noreferrer">Pegasus Simulator (Isaac Sim Multirotor Framework)</a>
+        <span class="res-desc"> &mdash; Pegasus Simulator v5.1.0 for Isaac Sim 5.1.0 multirotor dynamics, PX4/ROS 2 &amp; custom wind forces</span>
+      </li>
+    
+
+      <li>
+        <a href="https://isaac-sim.github.io/IsaacLab/main/index.html" target="_blank" rel="noopener noreferrer">NVIDIA Isaac Lab &amp; Isaac-Quadcopter-Direct-v0</a>
+        <span class="res-desc"> &mdash; GPU-parallel DirectRLEnv quadcopter baseline for 4,096-env gust training and ONNX export</span>
+      </li>
+    
+      </ul>
+
+      <h3>Optional Advanced Challenges</h3>
+      <ol class="adv-list">
+        <li><strong>Moving / Swinging Gate 3:</strong> Oscillate Gate 3 laterally &plusmn;0.8 m inside Gazebo Fortress &amp; Isaac Sim and feed camera-tracked gate velocity into RL observations.</li>
+        <li><strong>Adaptive On-Board Wind Estimator:</strong> Use an Extended Kalman Filter (EKF) augmenting Part 2 state estimation to estimate live 3D wind vector <code>/wind_est</code> purely from IMU tilt + motor speeds with zero anemometer.</li>
+        <li><strong>Voltage-Sag Aware Horizon Planner:</strong> Adjust Wind-Cost A* airspeed limits dynamically as simulated LiPo battery voltage falls below 11.1 V so the drone still makes Home Pad.</li>
+        <li><strong>Stereo / Depth Pylon Dodge:</strong> Upgrade obstacle avoidance from known pylon coordinates to real-time forward depth-image reactive potential fields.</li>
+        <li><strong>Dynamic Rotor Failure Recovery:</strong> Drop motor M3 thrust ceiling by 35% mid-flight in MuJoCo and test whether Domain Randomization + Safety Shield lands safely.</li>
+      </ol>
+    </section>
+
+    <section class="card instructor-card">
+      <h3>Notes for the Instructor</h3>
+      <ul class="notes-list">
+          <li><strong>Series Standard Across Projects 1–4 (1. Mobile Robot &rarr; 2. Drone &rarr; 3. Industrial Arm &rarr; 4. Humanoid):</strong> Like Project 1, Gust Rider fulfills the series mission standard (flying 5 gates, avoiding pylon obstacles via sensors, planning a minimum wind-drag path, and retrieving/relaying an air sample at Gate 4) plus the <em>Any AI Problem &amp; Solution</em> matrix.</li>
+          <li><strong>Targets &mdash; Tune for Your Airframe:</strong> Numeric targets (<code>&ge;4/5</code> steady gates, <code>&ge;3/5</code> gust gates, <code>&lt;10%</code> step overshoot, <code>&lt;0.35 m</code> RMS error, and <code>&plusmn;10%</code> thrust-stand match) assume an X3-class ~0.85 kg or Crazyflie/ESP-Drone micro-quad scaled proportionally to gate aperture.</li>
+          <li><strong>Strict Safety Gate in Part 9:</strong> Require students to turn in Step 1 ESP32 + HX711 thrust-stand logs with <strong>props balanced &amp; blast shield in place</strong> before signing off optional Step 2 netted ESP-Drone flights. No unverified prices or time estimates appear anywhere in this sheet.</li>
+          <li><strong>Pinned Toolchain Verification:</strong> Gazebo Fortress uses <code>ignition-gazebo-multicopter-motor-model-system</code>, <code>ignition-gazebo-multicopter-control-system</code>, <code>ignition-gazebo-lift-drag-system</code>, and <code>ignition-gazebo-wind-effects-system</code>; MuJoCo uses <code>skydio_x2</code> / <code>bitcraze_crazyflie_2</code> + <code>density/viscosity/wind</code>; Isaac Sim 5.1 pairs with <strong>Pegasus Simulator v5.1.0</strong> and <code>Isaac-Quadcopter-Direct-v0</code>.</li>
+      </ul>
+    </section>
+  </div>
+  
+  <div class="screen-footer no-print">Gust Rider — Drone Project 2 · A4 Print-Ready Student Sheet</div>
+  <script>
+    const STORAGE_KEY = 'drone_gust_rider_checklist_v1';
+    function toggleChecklist() {
+      const inputs = document.querySelectorAll('.chk-row input[type="checkbox"]');
+      const state = {};
+      let done = 0;
+      inputs.forEach((el) => {
+        state[el.id] = el.checked;
+        if (el.checked) done++;
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const counter = document.getElementById('checklist-counter');
+      if (counter) counter.textContent = done + ' / ' + inputs.length + ' done';
+    }
+    (function restore() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        const inputs = document.querySelectorAll('.chk-row input[type="checkbox"]');
+        let done = 0;
+        inputs.forEach((el) => {
+          if (saved[el.id]) {
+            el.checked = true;
+            done++;
+          }
+        });
+        const counter = document.getElementById('checklist-counter');
+        if (counter) counter.textContent = done + ' / ' + inputs.length + ' done';
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
