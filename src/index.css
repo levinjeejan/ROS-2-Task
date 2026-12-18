@@ -1,1 +1,58 @@
 @import "tailwindcss";
+
+:root {
+  --source-sim-bg: rgba(148, 163, 184, 0.16);
+  --source-sim-fg: #e2e8f0;
+  --source-sim-border: rgba(148, 163, 184, 0.42);
+
+  --source-hardware-bg: rgba(16, 185, 129, 0.16);
+  --source-hardware-fg: #6ee7b7;
+  --source-hardware-border: rgba(16, 185, 129, 0.48);
+
+  --source-gazebo-bg: rgba(6, 182, 212, 0.16);
+  --source-gazebo-fg: #67e8f9;
+  --source-gazebo-border: rgba(6, 182, 212, 0.52);
+
+  --source-replay-bg: rgba(245, 158, 11, 0.16);
+  --source-replay-fg: #fcd34d;
+  --source-replay-border: rgba(245, 158, 11, 0.5);
+}
+
+.source-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  border-width: 1px;
+  border-style: solid;
+  padding: 0.25rem 0.65rem;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.source-badge--sim {
+  background-color: var(--source-sim-bg);
+  color: var(--source-sim-fg);
+  border-color: var(--source-sim-border);
+}
+
+.source-badge--hardware {
+  background-color: var(--source-hardware-bg);
+  color: var(--source-hardware-fg);
+  border-color: var(--source-hardware-border);
+}
+
+.source-badge--gazebo {
+  background-color: var(--source-gazebo-bg);
+  color: var(--source-gazebo-fg);
+  border-color: var(--source-gazebo-border);
+}
+
+.source-badge--replay-gazebo {
+  background-color: var(--source-replay-bg);
+  color: var(--source-replay-fg);
+  border-color: var(--source-replay-border);
+}

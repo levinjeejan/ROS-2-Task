@@ -1,4 +1,5 @@
 import {
+  Activity,
   ChevronLeft,
   ChevronRight,
   Download,
@@ -15,6 +16,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PreviousTasksModal } from './components/PreviousTasksModal';
 import { TaskLibrarySidebar } from './components/TaskLibrarySidebar';
 import { TaskNavigator } from './components/TaskNavigator';
+import { SpaceInspectorDashboard } from './components/dashboard/SpaceInspectorDashboard';
 import { DEFAULT_TASK_ID, TASKS_REGISTRY, getTaskById } from './data/taskRegistry';
 import type { TaskDefinition, TaskId } from './data/taskTypes';
 import { exportTaskSheetToPdf } from './utils/exportPdf';
@@ -46,7 +48,17 @@ function loadAllChecklists(): Record<TaskId, Record<string, boolean>> {
   return initial;
 }
 
+function loadInitialViewMode(): 'sheets' | 'dashboard' {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('view') === 'dashboard' ? 'dashboard' : 'sheets';
+  } catch {
+    return 'sheets';
+  }
+}
+
 export default function App() {
+  const [viewMode, setViewMode] = useState<'sheets' | 'dashboard'>(loadInitialViewMode);
   const [activeTaskId, setActiveTaskId] = useState<TaskId>(loadInitialTaskId);
   const activeTask = useMemo(() => getTaskById(activeTaskId), [activeTaskId]);
 
@@ -100,8 +112,27 @@ export default function App() {
   const activeSection = activeTask.sections[activeIndex];
 
   useEffect(() => {
-    document.title = activeTask.title;
-  }, [activeTask]);
+    document.title =
+      viewMode === 'dashboard'
+        ? 'Space Inspector – Live Dashboard'
+        : activeTask.title;
+  }, [activeTask, viewMode]);
+
+  const handleSetViewMode = useCallback((nextMode: 'sheets' | 'dashboard') => {
+    setViewMode(nextMode);
+    try {
+      const url = new URL(window.location.href);
+      if (nextMode === 'dashboard') {
+        url.searchParams.set('view', 'dashboard');
+      } else {
+        url.searchParams.delete('view');
+      }
+      window.history.replaceState({}, '', url.toString());
+    } catch {
+      // ignore history errors
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
 
   const persistChecklistForTask = useCallback(
     (task: TaskDefinition, next: Record<string, boolean>) => {
@@ -272,6 +303,12 @@ export default function App() {
     link.remove();
     URL.revokeObjectURL(url);
   };
+
+  if (viewMode === 'dashboard') {
+    return (
+      <SpaceInspectorDashboard onBackToSheets={() => handleSetViewMode('sheets')} />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#D8DADF] text-[#262626]">
@@ -519,6 +556,16 @@ export default function App() {
             </div>
 
             <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleSetViewMode('dashboard')}
+                data-testid="open-live-dashboard-btn"
+                className="inline-flex items-center gap-1.5 rounded-[9px] border border-[#0891B2] bg-[#0B0E17] px-3 py-1.5 font-['Sora'] text-[12px] font-semibold text-[#67E8F9] transition-colors hover:bg-[#111827] whitespace-nowrap cursor-pointer"
+              >
+                <Activity className="h-3.5 w-3.5 text-[#22D3EE]" aria-hidden="true" />
+                <span>Live Dashboard</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => setPreviousTasksOpen(true)}
