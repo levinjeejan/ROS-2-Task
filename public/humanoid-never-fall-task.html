@@ -1,0 +1,3460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project 4 – Humanoid: Never Fall</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+  :root {
+    --bg-canvas: #D8DADF;
+    --bg-card: #EAEBEC;
+    --bg-inset: #E4E5E7;
+    --ink: #262626;
+    --ink-muted: #5A5D62;
+    --border: #C8CACD;
+    --border-strong: #9EA3A8;
+    --orange: #F2541B;
+    --orange-ink: #C93B08;
+    --silver: #9EA3A8;
+    --lime: #A4C639;
+    --lime-ink: #4D6310;
+    --code-bg: #222426;
+    --code-fg: #E6E8EB;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-canvas);
+    color: var(--ink);
+    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 13.5px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono, code, pre {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .num { font-variant-numeric: tabular-nums; text-align: right; }
+  .fw6 { font-weight: 600; }
+
+  .sheet-doc {
+    width: 100%;
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 16px 0 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-x: clip;
+  }
+
+  body.standalone-sheet .sheet-doc {
+    padding: 18px 14px 32px;
+  }
+
+  .card {
+    position: relative;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    min-width: 0;
+    scroll-margin-top: 78px;
+    box-shadow: 0 12px 32px rgba(38, 38, 38, 0.06);
+  }
+
+  .pdf-export-page {
+    width: 794px;
+    height: 1123px;
+    background: #EAEBEC;
+    color: #262626;
+    padding: 36px 42px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-sizing: border-box;
+    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .pdf-export-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #C8CACD;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    color: #5A5D62;
+  }
+  .pdf-export-head strong { color: #262626; font-weight: 700; }
+  .pdf-export-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .pdf-export-page .card {
+    background: #F4F5F6;
+    box-shadow: none;
+    padding: 12px 15px;
+    border-radius: 10px;
+  }
+  .pdf-export-page .blueprint-header {
+    background-color: #EFF0F2;
+  }
+  .pdf-export-page code {
+    border: none;
+    border-radius: 0;
+    padding: 0 1px;
+    background: transparent;
+    font-weight: 600;
+    color: #1F2124;
+  }
+  .pdf-export-page .code-shell pre code {
+    background: transparent;
+    font-weight: 400;
+    color: var(--code-fg);
+    padding: 0;
+  }
+  .pdf-export-page .callout-question > div {
+    min-width: 0;
+    flex: 1;
+  }
+  .pdf-export-page .code-shell pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 9.2px;
+    line-height: 1.32;
+    padding: 8px 11px;
+  }
+  .pdf-export-page .data-table {
+    font-size: 11px;
+  }
+  .pdf-export-page .data-table th,
+  .pdf-export-page .data-table td {
+    padding: 5.5px 7px;
+  }
+  .pdf-export-page .data-table td.mono {
+    font-size: 8.9px;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+  .contracts-table {
+    table-layout: fixed;
+  }
+  .contracts-table td {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .contracts-table th:nth-child(1) { width: 20%; }
+  .contracts-table th:nth-child(2) { width: 19%; }
+  .contracts-table th:nth-child(3) { width: 21%; }
+  .contracts-table th:nth-child(4) { width: 26%; }
+  .contracts-table th:nth-child(5) { width: 14%; }
+  .contracts-table td:nth-child(1),
+  .contracts-table td:nth-child(2),
+  .contracts-table td:nth-child(4) { font-size: 9.6px; word-break: normal; overflow-wrap: break-word; }
+  .rl-space-table th:nth-child(3),
+  .rl-space-table td:nth-child(3) {
+    white-space: nowrap;
+  }
+  .pdf-export-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid #C8CACD;
+    padding-top: 8px;
+    margin-top: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    color: #5A5D62;
+  }
+  .pdf-export-foot .page-num { color: #262626; font-weight: 600; }
+
+  .header-card,
+  .checklist-card,
+  .mindmap-card,
+  .concept-card,
+  .expected-card,
+  .deliverables-card,
+  .rubric-card,
+  .resources-card,
+  .instructor-card,
+  .code-group {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .screw {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #D7D9DC 0%, #9EA3A8 70%, #7C8187 100%);
+    border: 0.5px solid #8A8F95;
+    pointer-events: none;
+  }
+  .screw.tl { top: 8px; left: 8px; }
+  .screw.tr { top: 8px; right: 8px; }
+  .screw.bl { bottom: 8px; left: 8px; }
+  .screw.br { bottom: 8px; right: 8px; }
+
+  .blueprint-header {
+    background-color: #ECEDEF;
+    background-image:
+      linear-gradient(to right, rgba(158, 163, 168, 0.16) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(158, 163, 168, 0.16) 1px, transparent 1px);
+    background-size: 18px 18px;
+    border-top: 3px solid var(--orange);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 14px;
+  }
+
+  .header-copy { flex: 1; min-width: 0; }
+
+  .kicker-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    margin: 0 0 6px;
+    font-family: 'Sora', sans-serif;
+    font-size: 22.5px;
+    line-height: 1.15;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    line-height: 1.25;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  h3 {
+    margin: 0 0 5px;
+    font-family: 'Sora', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .subtitle {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 13px;
+    max-width: 56ch;
+  }
+
+  .header-svg-wrap {
+    flex-shrink: 0;
+    max-width: 100%;
+    background: rgba(241, 242, 244, 0.85);
+    border-radius: 8px;
+  }
+  .header-svg-wrap svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .prop-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    font-size: 12.5px;
+  }
+  .prop-table th, .prop-table td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .prop-table tr:last-child th, .prop-table tr:last-child td { border-bottom: none; }
+  .prop-table th {
+    width: 155px;
+    color: var(--ink-muted);
+    font-weight: 500;
+    background: var(--bg-inset);
+    border-right: 1px solid var(--border);
+  }
+
+  .prop-priority {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #F6DFD6;
+    color: var(--orange-ink);
+    border: 1px solid #E4A893;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .tag-pill {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 500;
+    margin: 0 4px 3px 0;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 11px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .node-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--orange);
+    flex-shrink: 0;
+  }
+  .node-dot.lime { background: var(--lime); border: 1px solid var(--lime-ink); }
+
+  .part-num {
+    font-size: 11px;
+    font-weight: 600;
+    color: #EAEBEC;
+    background: var(--ink);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  .checklist-counter {
+    margin-left: auto;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--lime-ink);
+    background: #EDF3DB;
+    border: 1px solid #C2D685;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .checklist-list { display: flex; flex-direction: column; gap: 6px; }
+  .chk-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    cursor: pointer;
+    transition: border-color 140ms ease, background 140ms ease;
+  }
+  .chk-row:hover { border-color: var(--border-strong); background: #E9EAEC; }
+  .chk-row input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+  .chk-box {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border-strong);
+    background: #EAEBEC;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .chk-row input:checked + .chk-box {
+    background: var(--orange);
+    border-color: var(--orange-ink);
+  }
+  .chk-row input:checked + .chk-box::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 5px;
+    height: 9px;
+    border: solid #F1F2F4;
+    border-width: 0 2px 2px 0;
+    transform: rotate(42deg);
+  }
+  .chk-row input:checked ~ .chk-text {
+    text-decoration: line-through;
+    color: var(--ink-muted);
+  }
+  .chk-text { flex: 1; font-size: 12.8px; }
+  .chk-ref {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  p { margin: 0 0 9px; }
+  p:last-child { margin-bottom: 0; }
+  .lead { font-size: 13.5px; color: var(--ink); }
+
+  code {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    padding: 0 4px;
+    border-radius: 4px;
+    font-size: 11.8px;
+    color: #1F2124;
+  }
+
+  .build-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .build-strip-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .build-pill {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .concept-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 10px 0 12px;
+  }
+  .concept-item {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .concept-item p { margin: 0; font-size: 12.5px; color: var(--ink-muted); }
+
+  .svg-figure {
+    margin: 10px 0;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .svg-figure svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 8px;
+  }
+  .svg-figure figcaption {
+    margin-top: 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+  }
+
+  .code-shell {
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1px solid #3A3D42;
+    background: var(--code-bg);
+    margin: 8px 0 10px;
+  }
+  .code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #2C2F33;
+    border-bottom: 1px solid #3C4046;
+    padding: 5px 10px;
+  }
+  .code-dots { display: inline-flex; gap: 5px; }
+  .code-dots i {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #5C6168;
+  }
+  .code-dots i:first-child { background: var(--orange); }
+  .code-lang {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: #B4B8BE;
+  }
+  .code-shell pre {
+    margin: 0;
+    padding: 10px 13px;
+    overflow-x: auto;
+    color: var(--code-fg);
+    font-size: 11px;
+    line-height: 1.45;
+    tab-size: 4;
+  }
+  .code-shell pre code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+  .kw { color: #FF8254; font-weight: 600; }
+
+  .verify-tag {
+    display: inline-block;
+    background: var(--orange);
+    color: #F4F5F6;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 0 5px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    vertical-align: middle;
+  }
+  .given-badge {
+    display: inline-block;
+    background: #DFE1E4;
+    border: 1px solid #B6BAC0;
+    color: #262626;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 0 5px;
+    border-radius: 3px;
+  }
+  .turn-badge {
+    display: inline-block;
+    background: #F6DFD6;
+    border: 1px solid #E4A893;
+    color: var(--orange-ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 0 5px;
+    border-radius: 3px;
+  }
+
+  .split-two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 8px 0;
+    align-items: stretch;
+  }
+  .split-two.align-top { align-items: start; }
+
+  .callout-info {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    margin: 8px 0;
+  }
+  .callout-question {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #F6ECE8;
+    border: 1px solid #E4A893;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 10px 0 2px;
+    font-size: 12.5px;
+  }
+  .q-icon { font-size: 17px; line-height: 1.2; flex-shrink: 0; }
+
+  .capture-slot {
+    border: 1.5px dashed var(--border-strong);
+    background: var(--bg-inset);
+    border-radius: 8px;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 5px;
+    min-height: 148px;
+    color: var(--ink-muted);
+    font-size: 12px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .capture-slot strong { color: var(--ink); font-size: 12.5px; }
+  .cam-glyph { font-size: 20px; }
+
+  .tips-list, .deliv-list, .res-list, .adv-list, .notes-list {
+    margin: 6px 0 8px;
+    padding-left: 18px;
+  }
+  .tips-list li, .deliv-list li, .res-list li, .adv-list li, .notes-list li {
+    margin-bottom: 5px;
+    font-size: 12.8px;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 8px 0 4px;
+    font-size: 12.2px;
+  }
+  .data-table th, .data-table td {
+    padding: 7px 9px;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .data-table th:last-child, .data-table td:last-child { border-right: none; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table thead th {
+    background: #DFE1E4;
+    font-family: 'Sora', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .total-row td { background: #DFE1E4; }
+  .winner-row td { background: #EDF3DB; font-weight: 600; }
+
+  .expected-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+  .scoreboard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .score-tile {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .score-val {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--orange-ink);
+    margin-bottom: 3px;
+  }
+  .score-lbl { font-size: 11.8px; color: var(--ink-muted); }
+
+  .success-box {
+    background: #EDF3DB;
+    border: 1px solid #B5CA74;
+    border-radius: 8px;
+    padding: 11px 14px;
+  }
+  .done-copy { margin: 0; font-size: 12.8px; color: #262626; }
+
+  .res-list a {
+    color: var(--orange-ink);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(201, 59, 8, 0.35);
+  }
+  .res-list a:hover { border-bottom-color: var(--orange-ink); }
+  .res-desc { color: var(--ink-muted); }
+
+  .micro-note { font-size: 11.5px; color: var(--ink-muted); margin-top: 4px; }
+
+  .instructor-card {
+    background: #E8E9EC;
+    border-style: dashed;
+  }
+
+  .day-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #262626;
+    color: #EAEBEC;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-family: 'Sora', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .day-banner .day-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: #A4C639;
+  }
+
+  .time-budget {
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    margin: 8px 0;
+  }
+  .palette-card {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 11.5px;
+  }
+  .swatch-row {
+    display: flex;
+    gap: 4px;
+    margin: 6px 0;
+  }
+  .swatch-chip {
+    height: 16px;
+    flex: 1;
+    border-radius: 3px;
+    border: 1px solid rgba(38,38,38,0.18);
+  }
+
+  .cutline-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .cutline-must {
+    background: #EDF3DB;
+    border: 1px solid #B5CA74;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .cutline-stretch {
+    background: var(--bg-inset);
+    border: 1px dashed var(--border-strong);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .ticket-box {
+    background: #F4F5F6;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin: 8px 0;
+    font-size: 12px;
+  }
+  .ticket-box .ticket-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--orange-ink);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 3px;
+    display: block;
+  }
+  .ruthless-box {
+    background: #F6DFD6;
+    border: 1px solid #E4A893;
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin: 8px 0;
+    font-size: 12px;
+  }
+
+  @media (max-width: 720px) {
+    .palette-grid, .cutline-grid { grid-template-columns: 1fr; }
+  }
+
+  .standalone-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(228, 229, 231, 0.95);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(6px);
+  }
+  .standalone-bar-inner {
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .standalone-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Sora', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .standalone-print-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--ink);
+    color: #F1F2F4;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .standalone-print-btn:hover { background: #383A3E; }
+
+  .screen-footer {
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-muted);
+    padding: 8px 0 22px;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 13mm 12mm 16mm 12mm;
+    @top-left {
+      content: "PROJECT 4 · HUMANOID: NEVER FALL";
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7.5pt;
+      color: #6B7076;
+    }
+    @top-right {
+      content: "ROS 2 HUMBLE · UNITREE G1 · MUJOCO · ISAAC LAB";
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7.5pt;
+      color: #6B7076;
+    }
+    @bottom-center {
+      content: "Never Fall — Humanoid Project 4 · page " counter(page);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5pt;
+      color: #4A4D52;
+    }
+  }
+
+  @media print {
+    html, body {
+      background: #FFFFFF !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .no-print, .screen-footer {
+      display: none !important;
+    }
+    .sheet-doc {
+      max-width: none;
+      padding: 0;
+      gap: 11px;
+    }
+    .card {
+      background: #F7F8F9 !important;
+      border: 1px solid #C8CACD !important;
+      box-shadow: none !important;
+      padding: 13px 15px;
+    }
+    .blueprint-header {
+      background-color: #F2F3F5 !important;
+    }
+    .code-shell pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 9.2px;
+      line-height: 1.32;
+      padding: 8px 11px;
+    }
+    .data-table {
+      font-size: 11px;
+    }
+    .data-table th,
+    .data-table td {
+      padding: 5.5px 7px;
+    }
+    .data-table td {
+      overflow-wrap: break-word;
+    }
+    .data-table td.mono {
+      font-size: 9px;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .header-top { flex-direction: column; align-items: flex-start; }
+    .concept-grid, .split-two, .build-strip, .build-strip-4, .scoreboard-grid { grid-template-columns: 1fr; }
+    .prop-table th { width: 115px; }
+    .data-table {
+      width: 100%;
+      table-layout: fixed;
+      font-size: 10.5px;
+    }
+    .data-table th, .data-table td {
+      padding: 5px 5px;
+    }
+    .data-table td {
+      overflow-wrap: break-word;
+      word-break: normal;
+    }
+    .contracts-table {
+      display: block;
+      table-layout: auto;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+  }
+</style>
+</head>
+<body class="standalone-sheet">
+  <div class="standalone-bar no-print">
+    <div class="standalone-bar-inner">
+      <div class="standalone-brand">
+        <span class="node-dot" aria-hidden="true"></span>
+        <span>Project 4 · Humanoid: Never Fall</span>
+      </div>
+      <button type="button" class="standalone-print-btn" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </div>
+  
+  <div class="sheet-doc">
+    <!-- COVER -->
+    <section id="nf-overview" class="card header-card blueprint-header">
+      <span class="screw tl" aria-hidden="true"></span>
+      <span class="screw tr" aria-hidden="true"></span>
+      <span class="screw bl" aria-hidden="true"></span>
+      <span class="screw br" aria-hidden="true"></span>
+      <div class="header-top">
+        <div class="header-copy">
+          <div class="kicker-line">
+            <span class="node-dot" aria-hidden="true"></span>
+            <span>ADVANCED ROBOTICS SERIES &middot; PROJECT 4 OF 4 &middot; HUMANOID</span>
+          </div>
+          <h1>Never Fall</h1>
+          <p class="subtitle">
+            Self-Balancing, Centre of Gravity, Push Survival, Fall Prediction &amp; Isaac Lab RL Finale.
+            Every humanoid wants to tip over like a broomstick balanced on one finger. Your job is to shape
+            physics, feedback control, a 0.5 s fall predictor, and a curriculum-trained RL policy until a
+            <strong>Unitree G1</strong> humanoid stands, walks around obstacles to retrieve a sample capsule,
+            and survives random shoves from every direction.
+          </p>
+        </div>
+        <div class="header-svg-wrap">
+          
+    <svg viewBox="0 0 280 185" width="235" height="155" role="img" aria-label="Minimalist blueprint illustration of a balancing humanoid robot with CoM dot, support polygon, ZMP marker, and torso push arrow">
+      <rect x="2" y="2" width="276" height="181" rx="10" fill="#E4E5E7" stroke="#C8CACD"/>
+      <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#5A5D62">ILLUSTRATION · NEVER FALL-04</text>
+
+      <!-- Floor & Support Polygon -->
+      <line x1="28" y1="146" x2="252" y2="146" stroke="#9EA3A8" stroke-width="1.5"/>
+      <rect x="92" y="142" width="96" height="8" rx="3" fill="#A4C639" fill-opacity="0.35" stroke="#4D6310" stroke-width="1.3"/>
+      <text x="140" y="160" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#4D6310">SUPPORT POLYGON</text>
+
+      <!-- Simplified Humanoid (slight lean recovering push) -->
+      <circle cx="144" cy="46" r="10" fill="#262626"/>
+      <rect x="128" y="59" width="30" height="36" rx="5" fill="#262626"/>
+      <!-- CoM marker inside torso -->
+      <circle cx="143" cy="79" r="5.5" fill="#F2541B" stroke="#EAEBEC" stroke-width="1.4"/>
+      <text x="163" y="81" font-family="JetBrains Mono, monospace" font-size="7.2" font-weight="700" fill="#C93B08">CoM</text>
+
+      <!-- Arms -->
+      <line x1="128" y1="65" x2="104" y2="86" stroke="#5A5D62" stroke-width="4.5" stroke-linecap="round"/>
+      <line x1="158" y1="65" x2="188" y2="54" stroke="#5A5D62" stroke-width="4.5" stroke-linecap="round"/>
+
+      <!-- Legs -->
+      <line x1="135" y1="95" x2="122" y2="119" stroke="#262626" stroke-width="5.5" stroke-linecap="round"/>
+      <line x1="122" y1="119" x2="116" y2="142" stroke="#262626" stroke-width="5" stroke-linecap="round"/>
+      <line x1="151" y1="95" x2="156" y2="119" stroke="#262626" stroke-width="5.5" stroke-linecap="round"/>
+      <line x1="156" y1="119" x2="162" y2="142" stroke="#262626" stroke-width="5" stroke-linecap="round"/>
+      <!-- Feet -->
+      <rect x="104" y="138" width="24" height="6" rx="2" fill="#262626"/>
+      <rect x="150" y="138" width="24" height="6" rx="2" fill="#262626"/>
+
+      <!-- CoM projection & ZMP dot -->
+      <line x1="143" y1="84" x2="143" y2="142" stroke="#F2541B" stroke-width="1.2" stroke-dasharray="3 2"/>
+      <circle cx="151" cy="144" r="3.5" fill="#4D6310" stroke="#EAEBEC" stroke-width="1"/>
+      <text x="192" y="136" font-family="JetBrains Mono, monospace" font-size="7" fill="#4D6310">ZMP</text>
+
+      <!-- Push Arrow -->
+      <line x1="48" y1="74" x2="116" y2="74" stroke="#F2541B" stroke-width="2.6"/>
+      <polygon points="122,74 113,69 113,79" fill="#F2541B"/>
+      <text x="48" y="65" font-family="JetBrains Mono, monospace" font-size="7.4" font-weight="700" fill="#C93B08">PUSH F</text>
+
+      <text x="140" y="174" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#5A5D62">UNITREE G1 · IMU + ENCODERS + FOOT FORCE</text>
+    </svg>
+  
+        </div>
+      </div>
+      <table class="prop-table">
+        <tbody>
+          <tr><th>Difficulty &amp; Priority</th><td><span class="prop-priority">Advanced · Project 4 of 4 (Stability &amp; Learning Finale)</span></td></tr>
+<tr><th>Audience</th><td>Robotics students fluent in Python &amp; ROS 2 basics; ready for LIPM balance, MuJoCo contacts, fall prediction &amp; Isaac Lab RL</td></tr>
+<tr><th>Core Stack</th><td><span class="tag-pill">Python 3.10+</span> <span class="tag-pill">ROS 2 Humble</span> <span class="tag-pill">Gazebo Fortress</span> <span class="tag-pill">MuJoCo</span> <span class="tag-pill">PyTorch</span> <span class="tag-pill">SB3 / rsl_rl</span> <span class="tag-pill">PySide6</span> <span class="tag-pill">Isaac Sim + Lab</span></td></tr>
+<tr><th>Humanoid &amp; Locked Sensors</th><td>Unitree G1 (29-DoF std / 23-DoF variant, BSD-3-Clause; H1 19-DoF alt) · ≥12 leg joints + torso · IMU + joint encoders + foot contact/force sensors</td></tr>
+<tr><th>Hardware Ladder (Part 9)</th><td>Rung 1: ESP32 CoM Trainer → Rung 2: Load-Cell Ankle Stand → Rung 3: 12–17 Servo Mini Humanoid on Overhead Safety Harness</td></tr>
+<tr><th>Unique Portfolio Output</th><td>&quot;Push Test Video + Survival Chart&quot; (max push force N survived vs. 8 compass directions: Baseline LIPM vs. RL Acrobat)</td></tr>
+        </tbody>
+      </table>
+      <div class="callout-info">
+        <strong>What Makes Project 4 Different:</strong> Project 1 fought <em>wheel slip</em>, Project 2 tamed
+        <em>air drag &amp; wind gusts</em>, and Project 3 slowed <em>joint wear</em>. Project 4 is all about
+        <strong>STABILITY and LEARNING under hard dynamics</strong>: teaching a tall machine with two tiny feet
+        to keep its Centre of Mass (CoM) inside a moving support polygon&mdash;and honestly acknowledging where
+        Gazebo Fortress, standard SB3, and low-cost mini-humanoid hardware hit their real-world limits.
+      </div>
+    </section>
+
+    <!-- 00 BIG PICTURE -->
+    <section id="nf-big-picture" class="card section-card">
+      <div class="section-head">
+        <span class="sec-num">00</span>
+        <div>
+          <h2>The Big Picture &amp; Locked Contracts</h2>
+          <p>One verified humanoid, identical sensors across every world, flat &rarr; slope &rarr; rough terrain, and 8 locked ROS 2 topics</p>
+        </div>
+      </div>
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 245" role="img" aria-label="Mind map uniting CoM and ZMP physics, ROS 2 Humble, Gazebo Fortress, MuJoCo Unitree G1, LIPM Capture Point, Fall Predictor NN, RL Acrobat, Hardware Ladder, and Isaac Lab">
+      <rect x="1" y="1" width="738" height="243" rx="10" fill="#E4E5E7" stroke="#C8CACD"/>
+      <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5D62">ILLUSTRATION · NEVER FALL WHOLE-PROJECT MIND MAP</text>
+
+      <rect x="275" y="92" width="190" height="62" rx="10" fill="#262626" stroke="#F2541B" stroke-width="2"/>
+      <text x="370" y="114" text-anchor="middle" font-family="Sora, sans-serif" font-size="13" font-weight="700" fill="#EAEBEC">NEVER FALL</text>
+      <text x="370" y="130" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#A4C639">Unitree G1 (BSD-3)</text>
+      <text x="370" y="143" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#9EA3A8">Locked ROS 2 Contract</text>
+
+      <rect x="18" y="34" width="206" height="48" rx="8" fill="#EAEBEC" stroke="#9EA3A8"/>
+      <text x="121" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#262626">1. Balance &amp; Multi-World</text>
+      <text x="121" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#5A5D62">2D Py · GZ Lean · MuJoCo G1</text>
+
+      <rect x="18" y="99" width="206" height="48" rx="8" fill="#EAEBEC" stroke="#9EA3A8"/>
+      <text x="121" y="119" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#262626">2. LIPM + Capture Point</text>
+      <text x="121" y="135" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#5A5D62">Ankle / Hip / Step + A* Path</text>
+
+      <rect x="18" y="164" width="206" height="48" rx="8" fill="#EAEBEC" stroke="#9EA3A8"/>
+      <text x="121" y="184" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#262626">3. Fall NN + RL Acrobat</text>
+      <text x="121" y="200" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#C93B08">0.5 s Alarm + Curriculum PPO</text>
+
+      <rect x="516" y="34" width="206" height="48" rx="8" fill="#EAEBEC" stroke="#9EA3A8"/>
+      <text x="619" y="54" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#262626">4. Push Cockpit &amp; RViz2</text>
+      <text x="619" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#5A5D62">Polygon · Fall Gauge · Push</text>
+
+      <rect x="516" y="99" width="206" height="48" rx="8" fill="#EAEBEC" stroke="#9EA3A8"/>
+      <text x="619" y="119" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#262626">5. 3-Rung Hardware Ladder</text>
+      <text x="619" y="135" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#C93B08">CoM → Plate → Harnessed G1-mini</text>
+
+      <rect x="516" y="164" width="206" height="48" rx="8" fill="#EDF3DB" stroke="#4D6310"/>
+      <text x="619" y="184" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="#262626">6. Isaac Lab Finale</text>
+      <text x="619" y="200" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#4D6310">Survival Chart + MuJoCo Check</text>
+
+      <line x1="224" y1="58" x2="275" y2="108" stroke="#9EA3A8" stroke-width="1.6"/>
+      <line x1="224" y1="123" x2="275" y2="123" stroke="#262626" stroke-width="1.8"/>
+      <line x1="224" y1="188" x2="275" y2="138" stroke="#F2541B" stroke-width="1.8"/>
+      <line x1="465" y1="108" x2="516" y2="58" stroke="#9EA3A8" stroke-width="1.6"/>
+      <line x1="465" y1="123" x2="516" y2="123" stroke="#262626" stroke-width="1.8"/>
+      <line x1="465" y1="138" x2="516" y2="188" stroke="#4D6310" stroke-width="1.8"/>
+    </svg>
+  
+      <figcaption>Illustration — Whole-project mind map uniting CoM/ZMP physics, ROS 2 Humble, Gazebo Fortress, MuJoCo Unitree G1, LIPM Capture Point, Fall Predictor NN, RL Acrobat, Hardware Ladder, and Isaac Lab.</figcaption>
+    </figure>
+  
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 245" role="img" aria-label="Side-view diagram of flat floor, slopes, rough ground, obstacle barriers, sample retrieval capsule, and humanoid support polygon with CoM and ZMP">
+      <rect x="1" y="1" width="738" height="243" rx="10" fill="#1B1D20" stroke="#3A3D42"/>
+      <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="9" fill="#9EA3A8">ILLUSTRATION · SIDE-VIEW SUPPORT POLYGON + TERRAIN COURSE (FLAT → SLOPE → ROUGH + OBSTACLES + SAMPLE)</text>
+
+      <!-- Terrain profile -->
+      <path d="M 20 186 L 230 186 L 365 148 L 435 148 L 455 156 L 478 144 L 502 162 L 525 142 L 552 158 L 585 150 L 720 150 L 720 226 L 20 226 Z" fill="#2A2E34" stroke="#9EA3A8" stroke-width="1.6"/>
+      <text x="115" y="208" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#A4C639">FLAT FLOOR (μ=0.90)</text>
+      <text x="305" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#90D4F7">SLOPE 10° (μ=0.55)</text>
+      <text x="515" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#FF8254">ROUGH GROUND (±4 cm)</text>
+      <text x="656" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#A4C639">SAMPLE PAD</text>
+
+      <!-- Obstacle hurdle block -->
+      <rect x="394" y="128" width="22" height="20" rx="2" fill="#5A5D62" stroke="#EAEBEC"/>
+      <text x="405" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#EAEBEC">OBS</text>
+
+      <!-- Sample Capsule -->
+      <rect x="650" y="130" width="16" height="20" rx="4" fill="#A4C639" stroke="#1B1D20"/>
+      <text x="658" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#A4C639">SAMPLE</text>
+
+      <!-- Humanoid on Flat Floor + zoomed Support Polygon inset -->
+      <circle cx="115" cy="86" r="9" fill="#EAEBEC"/>
+      <rect x="103" y="97" width="24" height="32" rx="4" fill="#90D4F7"/>
+      <circle cx="115" cy="113" r="4.5" fill="#F2541B"/>
+      <line x1="109" y1="129" x2="104" y2="180" stroke="#EAEBEC" stroke-width="4"/>
+      <line x1="121" y1="129" x2="128" y2="180" stroke="#EAEBEC" stroke-width="4"/>
+      <rect x="92" y="179" width="24" height="6" rx="2" fill="#A4C639"/>
+      <rect x="118" y="179" width="24" height="6" rx="2" fill="#A4C639"/>
+      <!-- CoM projection & ZMP -->
+      <line x1="115" y1="118" x2="115" y2="182" stroke="#F2541B" stroke-width="1.4" stroke-dasharray="3 2"/>
+      <circle cx="122" cy="182" r="3" fill="#FFFFFF" stroke="#F2541B"/>
+      <text x="148" y="116" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#FF8254">CoM (x, z_c)</text>
+      <text x="150" y="176" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#A4C639">ZMP inside sole = SAFE</text>
+
+      <!-- Push tool vector -->
+      <line x1="34" y1="108" x2="94" y2="108" stroke="#F2541B" stroke-width="2.6"/>
+      <polygon points="100,108 91,103 91,113" fill="#F2541B"/>
+      <text x="34" y="99" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#FF8254">RANDOM PUSH</text>
+
+      <!-- Mission arc -->
+      <path d="M 135 80 C 260 54, 480 42, 650 116" fill="none" stroke="#A4C639" stroke-width="1.8" stroke-dasharray="5 3"/>
+      <text x="415" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#A4C639">Walk → Dodge Barrier → Retrieve Sample → Survive Pushes → Return</text>
+
+      <!-- Corner Warning Rule -->
+      <rect x="26" y="34" width="230" height="22" rx="4" fill="#3B241E" stroke="#F2541B"/>
+      <text x="141" y="48" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#FF8254">ZMP leaves support polygon → TIP / FALL</text>
+    </svg>
+  
+      <figcaption>Illustration — Side-view world map: flat floor to 10° slope to rough ground, barrier obstacle, sample capsule pad, random torso push tool, and zoomed support polygon rule.</figcaption>
+    </figure>
+  
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 165" role="img" aria-label="Closed-loop ROS 2 data flow between robot_state_node, com_zmp_estimator, fall_monitor NN, balance_controller or RL Acrobat, push_node, and RViz2/GUI">
+      <rect x="1" y="1" width="738" height="163" rx="10" fill="#E4E5E7" stroke="#C8CACD"/>
+      <text x="14" y="18" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5D62">ILLUSTRATION · LOCKED CLOSED-LOOP BALANCE ARCHITECTURE (8 ROS 2 TOPICS)</text>
+
+      <rect x="16" y="40" width="140" height="58" rx="8" fill="#EAEBEC" stroke="#262626" stroke-width="1.5"/>
+      <text x="86" y="61" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#262626">robot_state_node</text>
+      <text x="86" y="75" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#5A5D62">/joint_states /imu/data</text>
+      <text x="86" y="87" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#5A5D62">/foot_contact (250–500 Hz)</text>
+
+      <rect x="184" y="40" width="154" height="58" rx="8" fill="#EAEBEC" stroke="#9EA3A8"/>
+      <text x="261" y="61" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#262626">com_zmp_estimator</text>
+      <text x="261" y="75" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#4D6310">/com · /zmp</text>
+      <text x="261" y="87" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#5A5D62">/support_polygon</text>
+
+      <rect x="366" y="40" width="166" height="58" rx="8" fill="#FBE8E1" stroke="#F2541B" stroke-width="1.6"/>
+      <text x="449" y="61" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#C93B08">balance_controller / RL</text>
+      <text x="449" y="75" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#262626">LIPM+ICP OR Acrobat PPO</text>
+      <text x="449" y="87" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#5A5D62">PD Δq targets (Ankle/Hip/Step)</text>
+
+      <rect x="560" y="40" width="164" height="58" rx="8" fill="#EAEBEC" stroke="#262626"/>
+      <text x="642" y="61" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#262626">fall_monitor + NN</text>
+      <text x="642" y="75" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#C93B08">p_fall(0.5 s) → /fall_alarm</text>
+      <text x="642" y="87" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#5A5D62">Triggers crouch / wide step</text>
+
+      <line x1="156" y1="69" x2="179" y2="69" stroke="#262626" stroke-width="1.8"/>
+      <polygon points="184,69 177,65 177,73" fill="#262626"/>
+      <line x1="338" y1="69" x2="361" y2="69" stroke="#262626" stroke-width="1.8"/>
+      <polygon points="366,69 359,65 359,73" fill="#262626"/>
+      <line x1="532" y1="69" x2="555" y2="69" stroke="#F2541B" stroke-width="1.8"/>
+      <polygon points="560,69 553,65 553,73" fill="#F2541B"/>
+
+      <path d="M 449 98 L 449 128 L 86 128 L 86 103" fill="none" stroke="#F2541B" stroke-width="1.8"/>
+      <polygon points="86,98 82,105 90,105" fill="#F2541B"/>
+      <text x="370" y="123" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#C93B08">PD joint targets → Sim / Harness  ·  push_node (/push) &amp; RViz2 / PySide6 GUI subscribe to all topics</text>
+      <text x="370" y="149" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#5A5D62">Python 2D · Gazebo Static Lean · MuJoCo Unitree G1 · Hardware Ladder · Isaac Lab</text>
+    </svg>
+  
+      <figcaption>Illustration — Closed-loop architecture shared across Python, Gazebo static lean, MuJoCo Unitree G1, Hardware Ladder, and Isaac Lab.</figcaption>
+    </figure>
+  
+      <h3>Locked Humanoid Asset &amp; Licences (Verified)</h3>
+      <p>
+        Use the <strong>Unitree G1</strong> (<strong>29-DoF standard</strong> / 23-DoF variant, <strong>BSD-3-Clause</strong> licence)
+        from <code>google-deepmind/mujoco_menagerie</code> (<code>unitree_g1</code>) and
+        <code>unitreerobotics/unitree_ros2</code> (<code>g1_description</code>). Taller alternative:
+        <strong>Unitree H1</strong> (<strong>19-DoF</strong>, <strong>BSD-3-Clause</strong>). Both give at least
+        <strong>12 leg/hip/ankle joints + torso</strong>, an <strong>IMU</strong>, <strong>joint encoders</strong>,
+        and <strong>foot contact/force sensing</strong>&mdash;identical across every simulator.
+      </p>
+      <h3>Locked ROS 2 Topic Contract (<code>contracts/topics.py</code>)</h3>
+      <div class="table-wrap">
+        <table class="data-table contracts-table">
+          <thead>
+            <tr>
+              <th>Topic</th>
+              <th>Flow</th>
+              <th>Locked Fields</th>
+              <th>ROS 2 Type</th>
+              <th>Frame &amp; Rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+      <tr>
+        <td class="mono fw6">/joint_states</td>
+        <td>robot_state_node → all</td>
+        <td class="mono">name[≥12+torso], position (rad), velocity (rad/s), effort (Nm)</td>
+        <td class="mono">sensor_msgs/JointState</td>
+        <td class="mono">pelvis · 250–500 Hz</td>
+      </tr>
+    
+
+      <tr>
+        <td class="mono fw6">/imu/data</td>
+        <td>robot_state_node → estimator/NN</td>
+        <td class="mono">orientation (quat), angular_velocity (rad/s), linear_accel (m/s²)</td>
+        <td class="mono">sensor_msgs/Imu</td>
+        <td class="mono">imu_link · 250–500 Hz</td>
+      </tr>
+    
+
+      <tr>
+        <td class="mono fw6">/foot_contact</td>
+        <td>robot_state_node → all</td>
+        <td class="mono">[left_on, right_on, left_fz_n, right_fz_n, left_cop_xy, right_cop_xy]</td>
+        <td class="mono">std_msgs/Float32MultiArray</td>
+        <td class="mono">sole_frames · 250 Hz</td>
+      </tr>
+    
+
+      <tr>
+        <td class="mono fw6">/com</td>
+        <td>com_zmp_estimator → controller/GUI</td>
+        <td class="mono">point (x, y, z m) of whole-body centre of mass in world frame</td>
+        <td class="mono">geometry_msgs/PointStamped</td>
+        <td class="mono">odom · 250 Hz</td>
+      </tr>
+    
+
+      <tr>
+        <td class="mono fw6">/zmp</td>
+        <td>com_zmp_estimator → controller/GUI</td>
+        <td class="mono">point (px, py, 0 m) computed from CoM + acceleration / foot CoP</td>
+        <td class="mono">geometry_msgs/PointStamped</td>
+        <td class="mono">odom · 250 Hz</td>
+      </tr>
+    
+
+      <tr>
+        <td class="mono fw6">/support_polygon</td>
+        <td>com_zmp_estimator → RViz2/GUI</td>
+        <td class="mono">polygon.points[] convex hull of active foot corners + zmp_margin</td>
+        <td class="mono">geometry_msgs/PolygonStamped</td>
+        <td class="mono">odom · 50 Hz</td>
+      </tr>
+    
+
+      <tr>
+        <td class="mono fw6">/push</td>
+        <td>push_node / GUI → sim / monitor</td>
+        <td class="mono">force vector (fx, fy, fz N) applied at torso for stated pulse (e.g. 0.15 s)</td>
+        <td class="mono">geometry_msgs/WrenchStamped</td>
+        <td class="mono">torso_link · event</td>
+      </tr>
+    
+
+      <tr>
+        <td class="mono fw6">/fall_alarm</td>
+        <td>fall_monitor / NN → controller/GUI</td>
+        <td class="mono">data: true if tilt &gt; limit or p_fall(0.5 s) &gt; threshold (+ dir vector)</td>
+        <td class="mono">std_msgs/Bool</td>
+        <td class="mono">odom · 50 Hz</td>
+      </tr>
+    
+          </tbody>
+        </table>
+      </div>
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 190" role="img" aria-label="Difficulty progression staircase from Part 0 Balance Physics to Part 10 Isaac Lab Humanoid Finale">
+      <rect x="1" y="1" width="738" height="188" rx="10" fill="#E4E5E7" stroke="#C8CACD"/>
+      <text x="14" y="18" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5D62">ILLUSTRATION · DIFFICULTY PROGRESSION STAIRCASE (PART 0 TO PART 10 FINALE)</text>
+      
+        <rect x="18" y="136" width="57" height="36" rx="5" fill="#9EA3A8"/>
+        <text x="46.5" y="151" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF">P0</text>
+        <text x="46.5" y="164" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="8.2" font-weight="600" fill="#FFFFFF">LIPM</text>
+      
+        <rect x="83" y="127" width="57" height="45" rx="5" fill="#9EA3A8"/>
+        <text x="111.5" y="142" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF">P1</text>
+        <text x="111.5" y="155" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="8.2" font-weight="600" fill="#FFFFFF">2D Sim</text>
+      
+        <rect x="148" y="117" width="57" height="55" rx="5" fill="#9EA3A8"/>
+        <text x="176.5" y="132" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF">P2</text>
+        <text x="176.5" y="145" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="8.2" font-weight="600" fill="#FFFFFF">ROS 2</text>
+      
+        <rect x="213" y="107" width="57" height="65" rx="5" fill="#5A5D62"/>
+        <text x="241.5" y="122" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF">P3</text>
+        <text x="241.5" y="135" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="8.2" font-weight="600" fill="#FFFFFF">Fortress</text>
+      
+        <rect x="278" y="97" width="57" height="75" rx="5" fill="#5A5D62"/>
+        <text x="306.5" y="112" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF">P4</text>
+        <text x="306.5" y="125" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="8.2" font-weight="600" fill="#FFFFFF">MuJoCo</text>
+      
+        <rect x="343" y="86" width="57" height="86" rx="5" fill="#262626"/>
+        <text x="371.5" y="101" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF">P5</text>
+        <text x="371.5" y="114" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="8.2" font-weight="600" fill="#FFFFFF">ICP Walk</text>
+      
+        <rect x="408" y="74" width="57" height="98" rx="5" fill="#262626"/>
+        <text x="436.5" y="89" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF">P6</text>
+        <text x="436.5" y="102" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="8.2" font-weight="600" fill="#FFFFFF">Fall NN</text>
+      
+        <rect x="473" y="62" width="57" height="110" rx="5" fill="#F2541B"/>
+        <text x="501.5" y="77" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF">P7</text>
+        <text x="501.5" y="90" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="8.2" font-weight="600" fill="#FFFFFF">Acrobat</text>
+      
+        <rect x="538" y="52" width="57" height="120" rx="5" fill="#F2541B"/>
+        <text x="566.5" y="67" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF">P8</text>
+        <text x="566.5" y="80" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="8.2" font-weight="600" fill="#FFFFFF">GUI</text>
+      
+        <rect x="603" y="42" width="57" height="130" rx="5" fill="#C93B08"/>
+        <text x="631.5" y="57" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF">P9</text>
+        <text x="631.5" y="70" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="8.2" font-weight="600" fill="#FFFFFF">Ladder</text>
+      
+        <rect x="668" y="32" width="57" height="140" rx="5" fill="#A4C639"/>
+        <text x="696.5" y="47" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#1B1D20">P10</text>
+        <text x="696.5" y="60" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="8.2" font-weight="600" fill="#1B1D20">Isaac Lab</text>
+      
+    </svg>
+  
+      <figcaption>Illustration — Difficulty staircase from Part 0 broom-stick math up to Part 10 GPU-parallel Isaac Lab humanoid locomotion.</figcaption>
+    </figure>
+  
+    </section>
+
+    <!-- 01 AI GUIDE -->
+    <section id="nf-ai-guide" class="card section-card">
+      <div class="section-head">
+        <span class="sec-num">01</span>
+        <div>
+          <h2>How to Use AI Like an Engineer</h2>
+          <p>Lock joints, units, and push-recovery checks first&mdash;plus the Any-AI Problem &amp; Solution Playbook</p>
+        </div>
+      </div>
+      <div class="split-two align-top">
+        <div class="concept-item">
+          <h4>Contract-First Prompting Rules</h4>
+          <ul>
+            <li><strong>Lock joint ordering first:</strong> paste the exact 12+ leg joint names from your MJCF/URDF before asking for any controller or RL wrapper.</li>
+            <li><strong>One world, one test:</strong> never ask an AI to write MuJoCo, Gazebo, and Isaac Lab at once. Pass <code>Part 1 &rarr; Part 2 &rarr; Part 4</code> one gate at a time.</li>
+            <li><strong>Demand honest physics bounds:</strong> always clamp ankle torque to <code>m &middot; g &middot; foot_half_width</code> and check friction cone <code>|F_t| &le; &mu; F_n</code>.</li>
+            <li><strong>Inspect resets &amp; splits:</strong> make the AI prove train/val/test push episodes are disjoint so your fall predictor never cheats.</li>
+          </ul>
+        </div>
+        <div class="concept-item">
+          <h4>Standard Mission Rule (All 4 Series Projects)</h4>
+          <ul>
+            <li><strong>Avoid Obstacles:</strong> dodge barrier hurdles and high-risk drop zones across flat floor, slopes, and rough tiles.</li>
+            <li><strong>Minimum-Risk Path:</strong> run Weighted Footstep A* minimizing slip risk, slope angle, and energy cost&mdash;not naive straight-line distance.</li>
+            <li><strong>Retrieve Sample &amp; Return:</strong> walk to the Sample Capsule pad, secure/carry the sample payload (added torso mass!), and walk back safely under pushes.</li>
+            <li><strong>Verify With Numbers:</strong> compare Classical LIPM+ICP vs. RL Acrobat using the exact same 8-direction push script.</li>
+          </ul>
+        </div>
+      </div>
+      <h3>Any-AI Problem &amp; Solution Playbook</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Problem</th>
+              <th>AI / Algorithm Solution</th>
+              <th>When To Use</th>
+              <th>Common Pitfall &amp; Fix</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+      <tr>
+        <td class="fw6">Keeping CoM over tiny feet during small/medium shoves</td>
+        <td>LIPM + Capture Point (ICP) switching Ankle PD → Hip Momentum → Protective Step</td>
+        <td>Part 5 deterministic baseline &amp; Part 9 Rung 1–2 hardware balance stands</td>
+        <td>Ignoring ankle torque saturation makes feet tip up on heel/toe; clamp CoP strictly inside foot sole.</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Walking across flat floor, slopes, rough patches &amp; debris barriers to retrieve a sample</td>
+        <td>Weighted Footstep A* avoiding barrier obstacles &amp; high-slip/slope tiles + sample carry crouch</td>
+        <td>Part 5 classical navigation + sample-carry return mission</td>
+        <td>Shortest Euclidean path clips sloped gravel or barrier posts; add terrain slope/roughness cost penalties.</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Warning the robot 0.5 s BEFORE a fall becomes unrecoverable</td>
+        <td>Compact 1D-CNN / GRU Fall Predictor on short IMU + joint + foot-contact window</td>
+        <td>Part 6 early protective crouch/step/wide-stance trigger</td>
+        <td>Random frame splits leak the exact fall run into test; split strictly by push-episode ID!</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Surviving huge random pushes &amp; uneven terrain without hand-coded heuristics</td>
+        <td>PPO / Asymmetric Actor-Critic (&quot;Acrobat&quot;) with 5-stage curriculum &amp; DR (rsl_rl / SB3)</td>
+        <td>Part 7 MuJoCo &amp; Part 10 GPU-parallel Isaac Lab rough-terrain locomotion</td>
+        <td>Sparse survival reward collapses to kneeling; shape upright + CoM height + velocity tracking + action rate.</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Feet sliding sideways like ice skates on slopes or rough tiles</td>
+        <td>Foot-slip velocity penalty in RL + friction-cone force clamping (|F_t| ≤ μ F_n) in planner</td>
+        <td>Part 4 MuJoCo contact tuning, Part 5 planner &amp; Part 7/10 RL reward</td>
+        <td>Default contact friction μ = 1.0 hides slip bugs; randomize μ ∈ [0.35, 1.1] during training.</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Standard SB3 PPO training too slowly or oscillating on 29-DoF humanoids</td>
+        <td>Start with frozen upper-body / 12-DoF legs + PD delta actions, or move to Isaac Lab rsl_rl</td>
+        <td>Part 7 when learning stalls or rewards plateau below standing</td>
+        <td>Raw torque commands blow up instantly; always output low-gain PD position offsets around standing pose!</td>
+      </tr>
+    
+          </tbody>
+        </table>
+      </div>
+      
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> If your AI generates a humanoid controller that works for 10 seconds only when ankle torque is uncapped (1,000 Nm), is it valid?
+        <p class="micro-note"><em>Check yourself:</em> No. Real feet lift off at m·g·foot_half_width; uncapped ankle torque acts like superglue under the soles.</p>
+      </div>
+    </div>
+  
+    </section>
+
+    <!-- 02 CHECKLIST -->
+    <section id="nf-checklist" class="card checklist-card">
+      <div class="section-head">
+        <span class="sec-num">02</span>
+        <div>
+          <h2>Finish Checklist</h2>
+          <p>Check off each verified stability milestone as your code passes its gate (saved locally in your browser)</p>
+        </div>
+        <span id="checklist-counter" class="chk-counter">0 / 12 done</span>
+      </div>
+      <div class="checklist-grid">
+        
+      <label class="chk-row">
+        <input type="checkbox" id="nf-chk-01" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">CoM, ZMP, support polygon, LIPM, capture point &amp; strategy switching verified in NumPy</span>
+        <span class="chk-ref">Part 0</span>
+      </label>
+    
+
+      <label class="chk-row">
+        <input type="checkbox" id="nf-chk-02" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Python 2D biped simulator shows uncontrolled fall vs. ankle PD recovery &amp; live ZMP plot</span>
+        <span class="chk-ref">Part 1</span>
+      </label>
+    
+
+      <label class="chk-row">
+        <input type="checkbox" id="nf-chk-03" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">5 ROS 2 Humble nodes &amp; locked topics render CoM, ZMP, polygon &amp; push arrow in RViz2</span>
+        <span class="chk-ref">Part 2</span>
+      </label>
+    
+
+      <label class="chk-row">
+        <input type="checkbox" id="nf-chk-04" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Gazebo Fortress static stand + lean-angle table filled across foot sizes &amp; friction μ</span>
+        <span class="chk-ref">Part 3</span>
+      </label>
+    
+
+      <label class="chk-row">
+        <input type="checkbox" id="nf-chk-05" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">MuJoCo Unitree G1 + mujoco_ros2_control survives push sweeps &amp; matches Gazebo static lean</span>
+        <span class="chk-ref">Part 4</span>
+      </label>
+    
+
+      <label class="chk-row">
+        <input type="checkbox" id="nf-chk-06" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Classical LIPM + capture point (ankle/hip/step) + min-risk footstep sample mission working</span>
+        <span class="chk-ref">Part 5</span>
+      </label>
+    
+
+      <label class="chk-row">
+        <input type="checkbox" id="nf-chk-07" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Fall predictor NN hits ≥ 90% recall (0.5 s horizon) with direction + verified inference latency</span>
+        <span class="chk-ref">Part 6</span>
+      </label>
+    
+
+      <label class="chk-row">
+        <input type="checkbox" id="nf-chk-08" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">RL &quot;Acrobat&quot; completes curriculum &amp; beats Part 5 baseline on push force or rough terrain</span>
+        <span class="chk-ref">Part 7</span>
+      </label>
+    
+
+      <label class="chk-row">
+        <input type="checkbox" id="nf-chk-09" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">PySide6 cockpit plots live support polygon/CoM/ZMP, fall gauge, Push btn &amp; policy selector</span>
+        <span class="chk-ref">Part 8</span>
+      </label>
+    
+
+      <label class="chk-row">
+        <input type="checkbox" id="nf-chk-10" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Hardware Ladder rung built safely (ESP32 CoM trainer / force plate / harnessed mini humanoid)</span>
+        <span class="chk-ref">Part 9</span>
+      </label>
+    
+
+      <label class="chk-row">
+        <input type="checkbox" id="nf-chk-11" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Isaac Lab G1/H1 parallel RL evaluated on unseen rough terrain + pushes &amp; MuJoCo sim2sim check</span>
+        <span class="chk-ref">Part 10</span>
+      </label>
+    
+
+      <label class="chk-row">
+        <input type="checkbox" id="nf-chk-12" onclick="toggleChecklist()" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Unique &quot;Push Test Video + Survival Chart&quot; exported (max N survived vs. 8 compass directions)</span>
+        <span class="chk-ref">Deliverable</span>
+      </label>
+    
+      </div>
+    </section>
+
+    <!-- PART 0 -->
+    <section id="nf-part-0" class="card section-card">
+      <div class="section-head">
+        <span class="sec-num">Part 0</span>
+        <div>
+          <h2>Balance Physics Primer (CoM, ZMP &amp; LIPM)</h2>
+          <p>Plain broomstick analogies paired with the exact balance equations driving Parts 1&ndash;10</p>
+        </div>
+      </div>
+      <p>
+        Hold a broomstick upright on your open palm. Your hand is the <strong>support polygon</strong>; the broom&rsquo;s
+        balance point is the <strong>Centre of Mass (CoM)</strong>. When the stick tips right, your hand must slide right
+        even faster to get back underneath it. Humanoids play this exact game at 250&ndash;500 Hz using tiny feet.
+      </p>
+      <div class="concept-grid">
+        <div class="concept-item">
+          <h4>Linear Inverted Pendulum (LIPM)</h4>
+          <p><code>x&#776; = (g / z_c) &middot; (x &minus; p_zmp)</code> &mdash; assuming hips stay near constant height <code>z_c</code>, the natural fall rate is <code>&omega;&#8320; = &radic;(g / z_c)</code>. Taller robots fall more slowly.</p>
+        </div>
+        <div class="concept-item">
+          <h4>Zero-Moment Point (ZMP)</h4>
+          <p><code>p_zmp = x &minus; (z_c / g) &middot; x&#776;</code> &mdash; the floor point where tipping torques cancel to zero. If <code>p_zmp</code> stays inside the foot hull, feet stay flat. Hit the edge &rarr; tipping starts.</p>
+        </div>
+        <div class="concept-item">
+          <h4>Instantaneous Capture Point (&xi;)</h4>
+          <p><code>&xi; = x + x&#775; / &omega;&#8320;</code> &mdash; where you must plant a foot right now so the robot coasts to a full stop. Think: stepping forward to catch yourself after a trip.</p>
+        </div>
+        <div class="concept-item">
+          <h4>Foot Friction &amp; Cost of Transport</h4>
+          <p><code>|F_t| &le; &mu; &middot; F_n | CoT = E / (m&middot;g&middot;d)</code> &mdash; sideways push forces beyond <code>&mu; F_n</code> make feet skate instead of grip. Lower CoT means smoother, energy-smart walking.</p>
+        </div>
+      </div>
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 228" role="img" aria-label="Part 0 diagrams: LIPM inverted pendulum model, Capture Point picture, and Ankle versus Hip versus Stepping strategy strip">
+      <rect x="1" y="1" width="738" height="226" rx="10" fill="#E4E5E7" stroke="#C8CACD"/>
+      <text x="14" y="18" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5D62">ILLUSTRATION · PART 0 LIPM, CAPTURE POINT (ξ) &amp; ANKLE / HIP / STEP STRATEGY STRIP</text>
+
+      <!-- Panel 1: LIPM -->
+      <rect x="14" y="28" width="212" height="184" rx="8" fill="#EAEBEC" stroke="#9EA3A8"/>
+      <text x="120" y="45" text-anchor="middle" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#262626">1. LIPM (Constant z_c)</text>
+      <line x1="36" y1="162" x2="204" y2="162" stroke="#5A5D62" stroke-width="1.4"/>
+      <line x1="60" y1="84" x2="184" y2="84" stroke="#9EA3A8" stroke-dasharray="3 2"/>
+      <text x="48" y="87" font-family="JetBrains Mono, monospace" font-size="7" fill="#5A5D62">z_c</text>
+      <line x1="94" y1="162" x2="140" y2="84" stroke="#262626" stroke-width="3"/>
+      <circle cx="140" cy="84" r="9" fill="#F2541B"/>
+      <circle cx="94" cy="162" r="4" fill="#4D6310"/>
+      <text x="140" y="68" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#C93B08">m (x, z_c)</text>
+      <text x="94" y="177" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#4D6310">p_zmp</text>
+      <text x="120" y="196" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#262626">p_zmp = x − (z_c/g)·ẍ</text>
+
+      <!-- Panel 2: Capture Point -->
+      <rect x="238" y="28" width="212" height="184" rx="8" fill="#EAEBEC" stroke="#9EA3A8"/>
+      <text x="344" y="45" text-anchor="middle" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#262626">2. Capture Point ξ</text>
+      <line x1="258" y1="162" x2="430" y2="162" stroke="#5A5D62" stroke-width="1.4"/>
+      <rect x="278" y="158" width="46" height="8" rx="2" fill="#A4C639" fill-opacity="0.45" stroke="#4D6310"/>
+      <circle cx="302" cy="96" r="8" fill="#262626"/>
+      <line x1="302" y1="96" x2="364" y2="96" stroke="#F2541B" stroke-width="2"/>
+      <polygon points="370,96 362,92 362,100" fill="#F2541B"/>
+      <text x="336" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#C93B08">ẋ / ω₀</text>
+      <line x1="372" y1="96" x2="372" y2="158" stroke="#F2541B" stroke-dasharray="3 2"/>
+      <circle cx="372" cy="162" r="5" fill="#F2541B"/>
+      <text x="382" y="177" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" font-weight="700" fill="#C93B08">Step here!</text>
+      <text x="344" y="196" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#262626">ξ = x + ẋ / √(g/z_c)</text>
+
+      <!-- Panel 3: Strategy Strip -->
+      <rect x="462" y="28" width="264" height="184" rx="8" fill="#EAEBEC" stroke="#9EA3A8"/>
+      <text x="594" y="45" text-anchor="middle" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#262626">3. Ankle → Hip → Step Strip</text>
+
+      <!-- Small: Ankle -->
+      <rect x="476" y="60" width="72" height="128" rx="5" fill="#EDF3DB" stroke="#4D6310"/>
+      <line x1="512" y1="158" x2="514" y2="98" stroke="#262626" stroke-width="3"/>
+      <circle cx="514" cy="92" r="6" fill="#4D6310"/>
+      <text x="512" y="176" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" font-weight="700" fill="#4D6310">ANKLE</text>
+      <text x="512" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.5" fill="#4D6310">Small Push</text>
+
+      <!-- Medium: Hip -->
+      <rect x="558" y="60" width="72" height="128" rx="5" fill="#EAEBEC" stroke="#F2541B"/>
+      <line x1="594" y1="158" x2="588" y2="124" stroke="#262626" stroke-width="3"/>
+      <line x1="588" y1="124" x2="610" y2="98" stroke="#F2541B" stroke-width="3"/>
+      <circle cx="612" cy="92" r="6" fill="#F2541B"/>
+      <text x="594" y="176" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" font-weight="700" fill="#C93B08">HIP</text>
+      <text x="594" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.5" fill="#C93B08">Medium Push</text>
+
+      <!-- Large: Step -->
+      <rect x="640" y="60" width="72" height="128" rx="5" fill="#FBE8E1" stroke="#C93B08"/>
+      <line x1="664" y1="158" x2="674" y2="120" stroke="#262626" stroke-width="3"/>
+      <line x1="674" y1="120" x2="698" y2="158" stroke="#C93B08" stroke-width="3"/>
+      <line x1="674" y1="120" x2="682" y2="94" stroke="#262626" stroke-width="3"/>
+      <circle cx="684" cy="88" r="6" fill="#C93B08"/>
+      <text x="676" y="176" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" font-weight="700" fill="#C93B08">STEP</text>
+      <text x="676" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.5" fill="#C93B08">Large Push</text>
+    </svg>
+  
+      <figcaption>Illustration — Part 0 visual guide: constant-height LIPM, Capture Point ξ landing spot, and Ankle vs. Hip vs. Stepping push-recovery strategies.</figcaption>
+    </figure>
+  
+      <div class="concept-item">
+        <h4>Three Escalating Push Strategies</h4>
+        <ul>
+          <li><strong>Ankle strategy (small shove):</strong> keep feet planted; shift pressure (ZMP) toward toe or heel using ankle torque.</li>
+          <li><strong>Hip / torso strategy (medium shove):</strong> swing the upper body forward or sideways to borrow angular momentum and tug CoM back over the soles.</li>
+          <li><strong>Stepping strategy (large shove):</strong> when <code>&xi;</code> leaves the sole plus hip authority, pick up the swing foot and slam it onto <code>&xi;</code> to build a brand-new support polygon.</li>
+        </ul>
+      </div>
+      
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> A 32 kg humanoid stands still at z_c = 0.72 m (ω₀ ≈ 3.69 rad/s) and gets shoved to ẋ = +0.55 m/s. Where is the capture point ξ relative to the current CoM?
+        <p class="micro-note"><em>Check yourself:</em> ξ = x + 0.55 / 3.69 ≈ x + 0.149 m — nearly 15 cm ahead, outside a compact 11 cm half-foot! A protective step is mandatory.</p>
+      </div>
+    </div>
+  
+    </section>
+
+    <!-- PART 1 -->
+    <section id="nf-part-1" class="card section-card">
+      <div class="section-head">
+        <span class="sec-num">Part 1</span>
+        <div>
+          <h2>Python 2D Inverted-Pendulum Simulator</h2>
+          <p>Push it, watch it fall, clamp ankle torque honestly, and tune PD balance with a live CoM/ZMP plot</p>
+        </div>
+      </div>
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 198" role="img" aria-label="Part 1 pure-Python 2D inverted pendulum simulation comparing uncontrolled fall versus tuned ankle PD recovery with live CoM and ZMP bounds">
+      <rect x="1" y="1" width="738" height="196" rx="10" fill="#1B1D20" stroke="#3A3D42"/>
+      <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="9" fill="#9EA3A8">ILLUSTRATION · PART 1 PYTHON 2D INVERTED PENDULUM (NO CONTROLLER VS. ANKLE PD)</text>
+
+      <!-- Left: 2D Pendulum Frame -->
+      <rect x="16" y="30" width="248" height="154" rx="7" fill="#23262A" stroke="#3A3D42"/>
+      <line x1="40" y1="158" x2="240" y2="158" stroke="#9EA3A8" stroke-width="1.5"/>
+      <rect x="92" y="154" width="96" height="6" rx="2" fill="#A4C639" fill-opacity="0.4" stroke="#A4C639"/>
+      <!-- Fallen dashed pose -->
+      <line x1="140" y1="154" x2="210" y2="96" stroke="#FF8254" stroke-width="2.5" stroke-dasharray="4 3"/>
+      <circle cx="212" cy="94" r="6" fill="none" stroke="#FF8254" stroke-dasharray="2 2"/>
+      <!-- Recovered upright pose -->
+      <line x1="140" y1="154" x2="148" y2="70" stroke="#A4C639" stroke-width="3.5"/>
+      <circle cx="148" cy="68" r="7" fill="#A4C639"/>
+      <text x="205" y="76" font-family="JetBrains Mono, monospace" font-size="7" fill="#FF8254">PD=0: FALL</text>
+      <text x="72" y="76" font-family="JetBrains Mono, monospace" font-size="7" fill="#A4C639">PD ON: OK</text>
+
+      <!-- Right: Live CoM & ZMP trace -->
+      <rect x="280" y="30" width="444" height="154" rx="7" fill="#23262A" stroke="#3A3D42"/>
+      <line x1="316" y1="154" x2="700" y2="154" stroke="#5A5D62" stroke-width="1"/>
+      <line x1="316" y1="54" x2="316" y2="154" stroke="#5A5D62" stroke-width="1"/>
+      <!-- Support Limit lines -->
+      <line x1="316" y1="74" x2="700" y2="74" stroke="#F2541B" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <line x1="316" y1="138" x2="700" y2="138" stroke="#F2541B" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <text x="642" y="68" font-family="JetBrains Mono, monospace" font-size="7" fill="#FF8254">+foot edge</text>
+      <text x="642" y="149" font-family="JetBrains Mono, monospace" font-size="7" fill="#FF8254">−foot edge</text>
+      <!-- ZMP curve clamped inside -->
+      <path d="M 316 106 L 380 106 L 402 76 L 460 76 L 510 112 L 580 104 L 700 106" fill="none" stroke="#90D4F7" stroke-width="2.2"/>
+      <!-- Uncontrolled CoM leaving limit -->
+      <path d="M 316 106 L 380 106 L 420 82 L 456 54" fill="none" stroke="#FF8254" stroke-width="2" stroke-dasharray="4 2"/>
+      <!-- Controlled CoM settling -->
+      <path d="M 316 106 L 380 106 L 426 88 L 490 102 L 560 106 L 700 106" fill="none" stroke="#A4C639" stroke-width="2.2"/>
+      <text x="392" y="172" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#90D4F7">ZMP (clamped)</text>
+      <text x="502" y="172" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#A4C639">CoM PD</text>
+      <text x="590" y="172" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#FF8254">CoM Open-Loop</text>
+    </svg>
+  
+      <figcaption>Illustration — Part 1 pure-Python 2D inverted pendulum comparing uncontrolled collapse against tuned ankle PD with clamped ZMP inside ±foot edge.</figcaption>
+    </figure>
+  
+      
+    <div class="ticket-box">
+      <span class="ticket-label">Step 1.1 · Build sim_2d_biped.py</span>
+      <p><strong>What to do:</strong> Write a pure NumPy/Matplotlib planar inverted-pendulum sim (mass <code>32 kg</code>, height <code>0.72 m</code>, foot half-width <code>0.11 m</code>). Run twice: first with <code>Kp = Kd = 0</code> (watch it fall), then with tuned ankle PD clamped at <code>&plusmn;m&middot;g&middot;foot_half</code>.</p>
+      <p><strong>What to tell your AI:</strong> Build a 2D planar biped simulator in Python using Euler/RK4 integration. Plot CoM x(t), ZMP p(t), and horizontal dashed foot edges ±0.11 m. Compare open-loop fall vs. tuned ankle PD under a 0.15 s torso push.</p>
+      <p><strong>What you should see:</strong> Uncontrolled run hits 0.75 rad tilt (FALL). Tuned ankle PD keeps ZMP pinned inside the dashed lines and settles CoM upright.</p>
+    </div>
+  
+      
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">sim_2d_biped.py (core clamped ankle PD loop)</span>
+      </div>
+      <pre><code>tau_max = m * g * foot_half_width  # ZMP cannot leave the sole!
+tau_grav = m * g * h * np.sin(theta)
+tau_push = (push_force_n if t0 &lt;= t &lt;= t1 else 0.0) * h
+tau_pd = -(kp * theta + kd * omega)
+tau_ankle = np.clip(tau_pd, -tau_max, tau_max)
+alpha = (tau_grav + tau_push + tau_ankle) / (m * h * h)
+omega += alpha * dt
+theta += omega * dt</code></pre>
+    </div>
+  
+      
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>python3 part1_sim/sim_2d_biped.py --push-n 35</code> &rarr; Prints <code>OPEN_LOOP fell=True</code> and <code>ANKLE_PD fell=False max_zmp&lt;=0.110 m</code> while saving the live comparison plot.</p>
+    </div>
+  
+      
+    <div class="callout-info">
+      <strong>Hard Mode:</strong> Add a finite-state step trigger: whenever |ξ| &gt; foot_half_width, shift the pivot foot onto ξ with a 0.25 s swing delay and watch max survivable push triple.
+    </div>
+  
+      
+    <div class="capture-slot">
+      <span class="cam-glyph" aria-hidden="true">&#128247;</span>
+      <strong>Put your own screenshot here</strong>
+      <span>Screenshot of your Matplotlib 2D biped CoM, clamped ZMP, and dashed foot-edge support limits.</span>
+    </div>
+  
+    </section>
+
+    <!-- PART 2 -->
+    <section id="nf-part-2" class="card section-card">
+      <div class="section-head">
+        <span class="sec-num">Part 2</span>
+        <div>
+          <h2>ROS 2 Humble &middot; 5 Nodes &amp; RViz2 Polygon</h2>
+          <p>Wire the locked 8-topic contract and visualize live CoM, ZMP, support polygon, and torso push vectors</p>
+        </div>
+      </div>
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 198" role="img" aria-label="RViz2 scene showing Unitree G1 humanoid model, CoM marker, ZMP marker, support polygon, and torso push arrow">
+      <rect x="1" y="1" width="738" height="196" rx="10" fill="#1B1D20" stroke="#3A3D42"/>
+      <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="9" fill="#9EA3A8">ILLUSTRATION · PART 2 RViz2 HUMANOID VIEW (/com, /zmp, /support_polygon, /push ARROW)</text>
+
+      <rect x="16" y="28" width="196" height="156" rx="6" fill="#23262A" stroke="#3A3D42"/>
+      <text x="26" y="45" font-family="JetBrains Mono, monospace" font-size="8" fill="#EAEBEC">RViz2 Displays</text>
+      <text x="26" y="64" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#A4C639">[x] RobotModel (G1)</text>
+      <text x="26" y="80" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#FF8254">[x] /com (Sphere)</text>
+      <text x="26" y="96" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#90D4F7">[x] /zmp (Disc)</text>
+      <text x="26" y="112" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#A4C639">[x] /support_polygon</text>
+      <text x="26" y="128" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#FF8254">[x] /push (Arrow)</text>
+      <text x="26" y="148" font-family="JetBrains Mono, monospace" font-size="7.3" fill="#9EA3A8">/fall_alarm: FALSE</text>
+      <text x="26" y="164" font-family="JetBrains Mono, monospace" font-size="7.3" fill="#A4C639">ZMP Margin: +3.8 cm</text>
+
+      <rect x="224" y="28" width="500" height="156" rx="6" fill="#23262A" stroke="#3A3D42"/>
+      <path d="M 244 166 L 704 166 M 274 140 L 674 140 M 304 114 L 644 114" stroke="#34383E" stroke-width="1"/>
+      <!-- Support Polygon on ground -->
+      <polygon points="434,154 514,154 526,136 422,136" fill="#A4C639" fill-opacity="0.28" stroke="#A4C639" stroke-width="1.8"/>
+      <!-- Stick G1 -->
+      <circle cx="474" cy="60" r="8" fill="#EAEBEC"/>
+      <rect x="462" y="70" width="24" height="32" rx="4" fill="#90D4F7"/>
+      <circle cx="474" cy="86" r="5" fill="#F2541B"/>
+      <line x1="468" y1="102" x2="454" y2="146" stroke="#EAEBEC" stroke-width="4"/>
+      <line x1="480" y1="102" x2="494" y2="146" stroke="#EAEBEC" stroke-width="4"/>
+      <!-- ZMP Dot -->
+      <circle cx="486" cy="146" r="4" fill="#90D4F7" stroke="#1B1D20"/>
+      <!-- Push Arrow -->
+      <line x1="364" y1="86" x2="448" y2="86" stroke="#F2541B" stroke-width="3"/>
+      <polygon points="456,86 444,80 444,92" fill="#F2541B"/>
+      <text x="364" y="76" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#FF8254">/push 95 N (+X)</text>
+      <text x="536" y="148" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#A4C639">Support Polygon</text>
+      <text x="502" y="90" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#FF8254">/com</text>
+    </svg>
+  
+      <figcaption>Illustration — RViz2 balance view displaying Unitree G1 URDF, orange /com sphere, blue /zmp disc, green /support_polygon hull, and live /push wrench arrow.</figcaption>
+    </figure>
+  
+      
+    <div class="ticket-box">
+      <span class="ticket-label">Step 2.1 · Create the 5 ROS 2 Humble Nodes</span>
+      <p><strong>What to do:</strong> Organize package <code>never_fall_ros</code> with exactly five nodes: <code>robot_state_node</code>, <code>com_zmp_estimator</code>, <code>balance_controller</code>, <code>push_node</code>, and <code>fall_monitor</code>. Every node imports topic strings from <code>contracts/topics.py</code>.</p>
+      <p><strong>What to tell your AI:</strong> Generate a ROS 2 Humble Python package never_fall_ros with those 5 nodes matching our locked 8 topics (/joint_states, /imu/data, /foot_contact, /com, /zmp, /support_polygon, /push, /fall_alarm) plus an RViz2 Marker publisher.</p>
+      <p><strong>What you should see:</strong> <code>ros2 topic list</code> shows all 8 locked topics, and RViz2 renders the green convex-hull polygon beneath the feet alongside the moving CoM, ZMP, and push arrow.</p>
+    </div>
+  
+      
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">terminal · build, launch &amp; inject a test push</span>
+      </div>
+      <pre><code>colcon build --packages-select never_fall_ros
+source install/setup.bash
+ros2 launch never_fall_ros balance_rviz.launch.py
+ros2 topic pub --once /push geometry_msgs/msg/WrenchStamped \
+  &quot;{header: {frame_id: torso_link}, wrench: {force: {x: 95.0, y: 0.0, z: 0.0}}}&quot;</code></pre>
+    </div>
+  
+      
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>ros2 topic hz /com /zmp</code> &rarr; Both publish smoothly at <code>250 Hz</code>; injecting <code>95 N</code> moves the RViz2 arrow and shifts <code>/zmp</code> toward the toe edge in real time.</p>
+    </div>
+  
+      
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> Why should com_zmp_estimator publish /support_polygon at 50 Hz while /imu/data and /joint_states run at 250–500 Hz?
+        <p class="micro-note"><em>Check yourself:</em> Fast inner PD balance loops need fresh IMU/encoder velocity every 2–4 ms, while drawing the convex-hull polygon for RViz2/GUI at 50 Hz saves bandwidth cleanly.</p>
+      </div>
+    </div>
+  
+      
+    <div class="capture-slot">
+      <span class="cam-glyph" aria-hidden="true">&#128247;</span>
+      <strong>Put your own screenshot here</strong>
+      <span>Screenshot of RViz2 showing the humanoid, /support_polygon hull, /com sphere, /zmp disc, and /push arrow.</span>
+    </div>
+  
+    </section>
+
+    <!-- PART 3 -->
+    <section id="nf-part-3" class="card section-card">
+      <div class="section-head">
+        <span class="sec-num">Part 3</span>
+        <div>
+          <h2>Gazebo Fortress &middot; Static Balance &amp; Lean Table</h2>
+          <p>Validate URDF kinematics, ros2_control, and foot-friction lean limits&mdash;with an honest warning about bipeds in Gazebo</p>
+        </div>
+      </div>
+      <div class="ruthless-box">
+        <strong>Honest Warning &mdash; Gazebo Fortress Biped Walking Is Finicky:</strong> Classic Gazebo Fortress
+        (ODE/Ignition contact solver) struggles with high-impact heel-strike walking on humanoids. Do <em>not</em>
+        burn effort chasing full Gazebo biped walking. Use Fortress for <strong>static standing, slow weight shifts,
+        URDF/TF verification, and <code>ros2_control</code> wiring</strong>&mdash;then switch to <strong>MuJoCo (Part 4)</strong>
+        for fast, realistic dynamic push tests and walking.
+      </div>
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 190" role="img" aria-label="Gazebo Fortress static balance lean angle experiment chart across foot sizes and floor friction coefficients">
+      <rect x="1" y="1" width="738" height="188" rx="10" fill="#E4E5E7" stroke="#C8CACD"/>
+      <text x="14" y="18" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5D62">ILLUSTRATION · PART 3 GAZEBO FORTRESS STATIC LEAN LIMITS (FOOT SIZE × FRICTION μ)</text>
+
+      <line x1="64" y1="146" x2="700" y2="146" stroke="#5A5D62" stroke-width="1.2"/>
+      <rect x="110" y="106" width="90" height="40" rx="4" fill="#9EA3A8"/>
+      <text x="155" y="100" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#262626">4.1° (slip)</text>
+      <text x="155" y="164" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#5A5D62">16×7 · μ=0.4</text>
+
+      <rect x="255" y="79" width="90" height="67" rx="4" fill="#F2541B"/>
+      <text x="300" y="73" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#C93B08">6.8° (tip)</text>
+      <text x="300" y="164" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#5A5D62">16×7 · μ=0.9</text>
+
+      <rect x="400" y="73" width="90" height="73" rx="4" fill="#5A5D62"/>
+      <text x="445" y="67" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#262626">7.4° (skid)</text>
+      <text x="445" y="164" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#5A5D62">24×10 · μ=0.4</text>
+
+      <rect x="545" y="42" width="90" height="104" rx="4" fill="#4D6310"/>
+      <text x="590" y="36" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#4D6310">10.6° (max)</text>
+      <text x="590" y="164" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#5A5D62">24×10 · μ=0.9</text>
+    </svg>
+  
+      <figcaption>Illustration — Static lean-angle test results in Gazebo Fortress comparing compact vs. wide feet on slick tile (μ=0.40) vs. rubber mat (μ=0.90).</figcaption>
+    </figure>
+  
+      <h3>Lean-Angle Experiment Table (Foot Size &times; Friction &mu;)</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Foot Sole Size</th>
+              <th>Floor Friction &mu;</th>
+              <th>Max Static Lean</th>
+              <th>CoM Margin at Limit</th>
+              <th>Observed Failure Mode</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+      <tr>
+        <td class="fw6">Compact 16 × 7 cm</td>
+        <td class="mono">μ = 0.40 (slick tile)</td>
+        <td class="mono">4.1° forward</td>
+        <td class="mono">0.6 cm before slip</td>
+        <td>Foot slides backward before tipping — friction cone fails first.</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Compact 16 × 7 cm</td>
+        <td class="mono">μ = 0.90 (rubber mat)</td>
+        <td class="mono">6.8° forward</td>
+        <td class="mono">0.2 cm to toe edge</td>
+        <td>Heel lifts off floor; robot pitches forward past toe support edge.</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Wide 24 × 10 cm</td>
+        <td class="mono">μ = 0.40 (slick tile)</td>
+        <td class="mono">7.4° forward</td>
+        <td class="mono">0.8 cm before slip</td>
+        <td>Bigger polygon delays tip, but low μ still causes lateral skid on side shift.</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Wide 24 × 10 cm</td>
+        <td class="mono">μ = 0.90 (rubber mat)</td>
+        <td class="mono">10.6° forward</td>
+        <td class="mono">0.3 cm to toe edge</td>
+        <td>Ankle actuator torque limit clips just before CoM leaves the wider sole.</td>
+      </tr>
+    
+          </tbody>
+        </table>
+      </div>
+      <h3>4 Common Gazebo Fortress Humanoid Breakages</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Symptom</th>
+              <th>Likely Cause</th>
+              <th>Fix</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+      <tr>
+        <td class="fw6">Humanoid explodes or sinks halfway through the floor on Gazebo Fortress spawn</td>
+        <td>Self-colliding hip/foot meshes or excessive ODE contact stiffness with coarse dt &gt; 2 ms</td>
+        <td>Use simplified box/capsule foot collision primitives, lower max_step_size to 0.001 s, and spawn +3 cm above floor.</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Biped shakes violently during slow weight shift even while standing still</td>
+        <td>Zero-damping ros2_control position PID fighting Gazebo joint friction at 100 Hz update rate</td>
+        <td>Keep update_rate ≥ 250–500 Hz, start with soft Kp and healthy Kd damping, and verify standing pose first.</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Ankles bend cleanly but feet twist uncontrollably in yaw on flat ground</td>
+        <td>Single point contact under rigid flat sole lacks torsional friction</td>
+        <td>Model 4 corner contact pads (or torsional friction fdir/mu2) and keep Gazebo strictly for static lean &amp; ROS 2 wiring.</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Leg joint order swapped between URDF and controller YAML</td>
+        <td>Left/right hip_roll vs hip_yaw ordering mismatch across 12+ leg joints</td>
+        <td>Lock exact joint name array in contracts/topics.py and verify every single joint with a +0.1 rad solo jog test.</td>
+      </tr>
+    
+          </tbody>
+        </table>
+      </div>
+      
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>ros2 control list_controllers</code> &rarr; Shows <code>joint_state_broadcaster</code> and <code>position_controller</code> both <code>active</code> holding the G1 upright during slow &plusmn;3&deg; weight shift.</p>
+    </div>
+  
+      
+    <div class="capture-slot">
+      <span class="cam-glyph" aria-hidden="true">&#128247;</span>
+      <strong>Put your own screenshot here</strong>
+      <span>Screenshot of Unitree G1 standing cleanly inside Gazebo Fortress with completed lean-angle measurements.</span>
+    </div>
+  
+    </section>
+
+    <!-- PART 4 -->
+    <section id="nf-part-4" class="card section-card">
+      <div class="section-head">
+        <span class="sec-num">Part 4</span>
+        <div>
+          <h2>MuJoCo &middot; Unitree G1 &amp; <code>mujoco_ros2_control</code></h2>
+          <p>Upgrade to MuJoCo&rsquo;s smooth soft-contact solver for repeatable 8-direction torso push sweeps</p>
+        </div>
+      </div>
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 166" role="img" aria-label="Push recovery timeline showing impulse, Fall Predictor warning, ankle torque ramp, hip strategy, protective step, and upright settle">
+      <rect x="1" y="1" width="738" height="164" rx="10" fill="#E4E5E7" stroke="#C8CACD"/>
+      <text x="14" y="18" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5D62">ILLUSTRATION · PUSH-RECOVERY TIMELINE (0.00 s → 1.40 s IN MUJOCO UNITREE G1)</text>
+
+      <line x1="36" y1="90" x2="704" y2="90" stroke="#262626" stroke-width="2.4"/>
+
+      <!-- Nodes along timeline -->
+      <circle cx="68" cy="90" r="8" fill="#F2541B"/>
+      <text x="68" y="68" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" font-weight="700" fill="#C93B08">0.00 s</text>
+      <text x="68" y="114" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="8" font-weight="600" fill="#262626">Push Impulse</text>
+      <text x="68" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" fill="#5A5D62">135 N · 0.15 s</text>
+
+      <circle cx="196" cy="90" r="8" fill="#262626"/>
+      <text x="196" y="68" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" font-weight="700" fill="#262626">0.08 s</text>
+      <text x="196" y="114" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="8" font-weight="600" fill="#262626">NN Alarm</text>
+      <text x="196" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" fill="#C93B08">p_fall &gt; 0.7</text>
+
+      <circle cx="326" cy="90" r="8" fill="#5A5D62"/>
+      <text x="326" y="68" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" font-weight="700" fill="#262626">0.18 s</text>
+      <text x="326" y="114" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="8" font-weight="600" fill="#262626">Ankle + Hip</text>
+      <text x="326" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" fill="#5A5D62">CoP → toe edge</text>
+
+      <circle cx="468" cy="90" r="8" fill="#F2541B"/>
+      <text x="468" y="68" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" font-weight="700" fill="#C93B08">0.42 s</text>
+      <text x="468" y="114" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="8" font-weight="600" fill="#262626">Catch Step ξ</text>
+      <text x="468" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" fill="#5A5D62">Foot lands ICP</text>
+
+      <circle cx="628" cy="90" r="8" fill="#4D6310"/>
+      <text x="628" y="68" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" font-weight="700" fill="#4D6310">1.40 s</text>
+      <text x="628" y="114" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="8" font-weight="600" fill="#4D6310">Double Stance</text>
+      <text x="628" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" fill="#4D6310">ZMP centered OK</text>
+
+      <text x="370" y="150" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#5A5D62">Early 0.5 s NN alert buys ~300 ms reaction margin before ankle torque saturates</text>
+    </svg>
+  
+      <figcaption>Illustration — Push-recovery timeline inside MuJoCo Unitree G1: impulse at 0.00 s, NN warning at 0.08 s, ankle/hip surge, protective catch step onto ξ, and settled double stance.</figcaption>
+    </figure>
+  
+      
+    <div class="ticket-box">
+      <span class="ticket-label">Step 4.1 · Connect MuJoCo Menagerie Unitree G1 to ROS 2 Humble</span>
+      <p><strong>What to do:</strong> Load the verified <code>unitree_g1</code> MJCF model (<strong>BSD-3-Clause</strong>) via <code>moveit/mujoco_ros2_control</code> (<code>humble</code> branch) or upstream <code>ros-controls/mujoco_ros2_control</code> (<code>MujocoSystemInterface</code>). Run automated push sweeps via <code>data.xfrc_applied[torso_id, :3]</code> across all 8 compass angles.</p>
+      <p><strong>What to tell your AI:</strong> Create a MuJoCo ROS 2 Humble launch setup using mujoco_ros2_control for Menagerie unitree_g1. Publish all 8 locked topics and write a push_sweep.py script that logs max survived force N (0.15 s pulse) per angle.</p>
+      <p><strong>What you should see:</strong> Unitree G1 absorbs small shoves without floor tunneling and outputs a reproducible CSV matching your Gazebo static lean angle within 1°.</p>
+    </div>
+  
+      
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">terminal · clone verified humble bridge &amp; run sweep</span>
+      </div>
+      <pre><code>git clone -b humble \
+  https://github.com/moveit/mujoco_ros2_control.git src/mujoco_ros2_control
+colcon build --packages-select mujoco_ros2_control
+python3 part4_mujoco/push_sweep.py --model unitree_g1/scene.xml --pulse-s 0.15</code></pre>
+    </div>
+  
+      <h3>Gazebo Fortress vs. MuJoCo Comparison</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>Gazebo Fortress</th>
+              <th>MuJoCo (unitree_g1 / h1)</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+      <tr>
+        <td class="fw6">Verified Humanoid Asset &amp; Licence</td>
+        <td>unitree_ros / unitree_ros2 g1_description URDF (BSD-3-Clause)</td>
+        <td>MuJoCo Menagerie unitree_g1 (29-DoF) / unitree_h1 (19-DoF) — BSD-3-Clause</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">ROS 2 Humble Control Bridge</td>
+        <td>ros-humble-gz-ros2-control + ros2_controllers</td>
+        <td>moveit/mujoco_ros2_control (humble branch) / ros-controls/mujoco_ros2_control</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Foot-Ground Contact Stability</td>
+        <td>Finicky for dynamic biped walking; best for static lean, kinematics &amp; ROS 2 integration</td>
+        <td>Fast, smooth soft-contact solver (solref/solimp) — ideal for dynamic push tests &amp; walking</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Push Force Injection</td>
+        <td>ApplyWrench service / Gazebo GUI plugin (manual slow tests)</td>
+        <td>Direct data.xfrc_applied[torso_id, :3] at 500 Hz for scripted 8-direction sweeps</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Headless Throughput (RL / NN Data)</td>
+        <td>Real-time to ~2× (slow for fall-predictor datasets)</td>
+        <td>1,000–4,000+ FPS headless — fast Part 6 fall dataset &amp; Part 7 RL training</td>
+      </tr>
+    
+          </tbody>
+        </table>
+      </div>
+      
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>python3 part4_mujoco/push_sweep.py --compare-gazebo</code> &rarr; Prints static lean parity <code>|GZ - MJ| &le; 1.0&deg;</code> and writes <code>push_sweep_baseline.csv</code> at <code>&ge; 1,000 FPS</code> headless.</p>
+    </div>
+  
+      
+    <div class="capture-slot">
+      <span class="cam-glyph" aria-hidden="true">&#128247;</span>
+      <strong>Put your own screenshot here</strong>
+      <span>Screenshot of Unitree G1 standing and absorbing a torso push inside MuJoCo viewer.</span>
+    </div>
+  
+    </section>
+
+    <!-- PART 5 -->
+    <section id="nf-part-5" class="card section-card">
+      <div class="section-head">
+        <span class="sec-num">Part 5</span>
+        <div>
+          <h2>Classical &middot; LIPM, Capture Point &amp; Walking Mission</h2>
+          <p>Deterministic ankle/hip/step push recovery plus Weighted Footstep A* dodging obstacles to retrieve a sample</p>
+        </div>
+      </div>
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 182" role="img" aria-label="Top-down minimum-risk footstep planner route avoiding barrier obstacles and slick slopes to retrieve a sample capsule">
+      <rect x="1" y="1" width="738" height="180" rx="10" fill="#1B1D20" stroke="#3A3D42"/>
+      <text x="14" y="18" font-family="JetBrains Mono, monospace" font-size="9" fill="#9EA3A8">ILLUSTRATION · PART 5 WEIGHTED FOOTSTEP A* (AVOID OBSTACLES + SLIP ZONES → SAMPLE RETRIEVAL)</text>
+
+      <!-- Hazard & Slope Zones -->
+      <rect x="260" y="42" width="142" height="58" rx="6" fill="#3B241E" stroke="#F2541B" stroke-dasharray="3 2"/>
+      <text x="331" y="75" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.6" fill="#FF8254">HIGH-SLIP SLOPE (μ=0.4)</text>
+
+      <rect x="310" y="112" width="44" height="36" rx="4" fill="#5A5D62" stroke="#EAEBEC"/>
+      <text x="332" y="133" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#EAEBEC">OBS</text>
+
+      <!-- Start & Sample Goal -->
+      <rect x="44" y="88" width="54" height="28" rx="5" fill="#2E3C49" stroke="#90D4F7"/>
+      <text x="71" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#90D4F7">START</text>
+
+      <rect x="636" y="78" width="66" height="30" rx="5" fill="#2A3A1E" stroke="#A4C639"/>
+      <text x="669" y="97" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#A4C639">SAMPLE</text>
+
+      <!-- Direct risky path (dashed red) -->
+      <line x1="98" y1="100" x2="636" y2="92" stroke="#FF8254" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <text x="456" y="66" font-family="JetBrains Mono, monospace" font-size="7" fill="#FF8254">Shortest path = slip risk!</text>
+
+      <!-- Safe Min-Risk Footstep Route (solid green) -->
+      <path d="M 98 106 Q 210 156 320 158 Q 480 158 636 100" fill="none" stroke="#A4C639" stroke-width="2.6"/>
+      <text x="480" y="148" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#A4C639">Weighted A* Min-Risk Footstep Path (L/R alternating soles)</text>
+    </svg>
+  
+      <figcaption>Illustration — Top-down Weighted Footstep A* avoiding both the barrier obstacle and high-slip slope to retrieve the sample capsule safely.</figcaption>
+    </figure>
+  
+      
+    <div class="ticket-box">
+      <span class="ticket-label">Step 5.1 · Build Strategy Switcher + Min-Risk Footstep Planner</span>
+      <p><strong>What to do:</strong> Combine <code>selectBalanceStrategy()</code> (<code>ankle &rarr; hip &rarr; step</code> driven by Capture Point <code>&xi;</code>) with a Weighted A* footstep planner that treats barrier obstacles as infinite cost and penalizes slick/sloped tiles. After picking up the sample capsule, raise payload mass in your CoM calculation and walk back to start.</p>
+      <p><strong>What to tell your AI:</strong> Implement a deterministic LIPM + Capture Point controller switching ankle PD, torso hip-momentum, and protective catch stepping onto ξ. Pair it with Weighted Footstep A* planning alternating L/R soles around obstacles and slick slopes.</p>
+      <p><strong>What you should see:</strong> The robot dodges the barrier &amp; slick slope, retrieves the sample, and survives noticeably larger shoves when stepping mode activates.</p>
+    </div>
+  
+      <h3>Baseline Performance Benchmark (<em>Targets &mdash; Tune for Your Model</em>)</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Controller Mode</th>
+              <th>Max Push Survived</th>
+              <th>ZMP Margin</th>
+              <th>Walk Distance</th>
+              <th>Physical Takeaway</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+      <tr>
+        <td class="fw6">1. Ankle PD Only (Fixed Feet)</td>
+        <td class="mono">42 N (0.15 s pulse)</td>
+        <td class="mono">±4.2 cm inside sole</td>
+        <td class="mono">0.0 m (stand only)</td>
+        <td>Matches broom-stick small nudges; tips rapidly when CoM leaves ankle authority.</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">2. Ankle + Hip / Torso Momentum</td>
+        <td class="mono">78 N (0.15 s pulse)</td>
+        <td class="mono">±5.8 cm effective</td>
+        <td class="mono">0.0 m (stand only)</td>
+        <td>Swinging torso bends angular momentum to pull CoM back inside the same foot.</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">3. Full LIPM + Capture Point + Step</td>
+        <td class="mono">135 N (0.15 s pulse)</td>
+        <td class="mono">Dynamic (shifts polygon)</td>
+        <td class="mono">12.0 m flat / 6.0 m slope</td>
+        <td>Takes a protective step onto capture point ξ and completes sample retrieval path.</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">4. RL &quot;Acrobat&quot; Policy (Part 7 / 10)</td>
+        <td class="mono">185+ N (0.15 s pulse)</td>
+        <td class="mono">Learned recovery</td>
+        <td class="mono">20.0+ m rough + sample</td>
+        <td>Combines arm/torso swing, fast ankle damping &amp; reactive multi-stepping smoothly.</td>
+      </tr>
+    
+          </tbody>
+        </table>
+      </div>
+      
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>python3 part5_classical/eval_lipm_mission.py</code> &rarr; Completes sample pickup &amp; return obstacle-free; prints baseline table (Ankle <code>42 N</code> &rarr; Hip <code>78 N</code> &rarr; Step <code>135 N</code>).</p>
+    </div>
+  
+      
+    <div class="callout-info">
+      <strong>Hard Mode:</strong> Add an online friction estimator comparing expected foot shear torque vs. IMU slip acceleration; automatically widen stance and shorten stride on μ &lt; 0.5 patches.
+    </div>
+  
+    </section>
+
+    <!-- PART 6 -->
+    <section id="nf-part-6" class="card section-card">
+      <div class="section-head">
+        <span class="sec-num">Part 6</span>
+        <div>
+          <h2>Fall Predictor Neural Net (0.5 s Horizon)</h2>
+          <p>Spot an unrecoverable fall 500 ms early&mdash;plus its direction&mdash;to trigger protective wider stance, crouch, or pre-step</p>
+        </div>
+      </div>
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 176" role="img" aria-label="Fall predictor neural network pipeline outputting probability of fall in next 0.5 seconds and fall direction">
+      <rect x="1" y="1" width="738" height="174" rx="10" fill="#1B1D20" stroke="#3A3D42"/>
+      <text x="14" y="18" font-family="JetBrains Mono, monospace" font-size="9" fill="#9EA3A8">ILLUSTRATION · PART 6 FALL PREDICTOR NN (0.5 s HORIZON + DIRECTION + LATENCY CHECK)</text>
+
+      <rect x="18" y="34" width="166" height="114" rx="7" fill="#23262A" stroke="#90D4F7"/>
+      <text x="101" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#90D4F7">WINDOW [T=25 @ 50 Hz]</text>
+      <text x="101" y="76" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#EAEBEC">IMU (g_b + ω_b)</text>
+      <text x="101" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#EAEBEC">Joint q, q̇ (legs)</text>
+      <text x="101" y="112" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#EAEBEC">Foot Contact L/R</text>
+      <text x="101" y="132" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" fill="#9EA3A8">0.5 s history slice</text>
+
+      <line x1="184" y1="91" x2="218" y2="91" stroke="#EAEBEC" stroke-width="2"/>
+      <polygon points="223,91 216,87 216,95" fill="#EAEBEC"/>
+
+      <rect x="223" y="42" width="138" height="98" rx="7" fill="#3B241E" stroke="#F2541B"/>
+      <text x="292" y="78" text-anchor="middle" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#FF8254">1D-CNN</text>
+      <text x="292" y="96" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#EAEBEC">or Compact GRU</text>
+      <text x="292" y="118" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#A4C639">Latency: ~1.8 ms</text>
+
+      <line x1="361" y1="91" x2="395" y2="91" stroke="#A4C639" stroke-width="2"/>
+      <polygon points="400,91 393,87 393,95" fill="#A4C639"/>
+
+      <rect x="400" y="34" width="154" height="114" rx="7" fill="#2A3A1E" stroke="#A4C639"/>
+      <text x="477" y="56" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#A4C639">HEAD 1 + HEAD 2</text>
+      <text x="477" y="80" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#EAEBEC">p_fall (next 0.5 s)</text>
+      <text x="477" y="98" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#90D4F7">dir (F / B / L / R)</text>
+      <text x="477" y="122" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#A4C639">Target Recall ≥ 90%</text>
+
+      <line x1="554" y1="91" x2="582" y2="91" stroke="#F2541B" stroke-width="2"/>
+      <polygon points="587,91 580,87 580,95" fill="#F2541B"/>
+
+      <rect x="587" y="42" width="135" height="98" rx="7" fill="#23262A" stroke="#FF8254"/>
+      <text x="654" y="72" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#FF8254">PROTECT</text>
+      <text x="654" y="90" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#EAEBEC">Wider stance</text>
+      <text x="654" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#EAEBEC">Pre-step / Crouch</text>
+      <text x="654" y="124" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" fill="#9EA3A8">/fall_alarm → GUI</text>
+    </svg>
+  
+      <figcaption>Illustration — Compact 1D-CNN / GRU reading a 0.5 s sensor window (IMU + leg joints + foot contact) to predict p_fall(0.5 s) and direction (F/B/L/R).</figcaption>
+    </figure>
+  
+      
+    <div class="ticket-box">
+      <span class="ticket-label">Step 6.1 · Train on Disjoint Push Episodes (Zero Leakage)</span>
+      <p><strong>What to do:</strong> Record MuJoCo episodes across random pushes, slopes, and payloads. Label each timestep <code>y=1</code> if a fall happens within the next <code>0.5 s</code>, plus class <code>dir &isin; {F, B, L, R}</code>. Split strictly by <strong>episode ID</strong> (never random frame shuffle!) so no push run leaks between train and test.</p>
+      <p><strong>What to tell your AI:</strong> Train a compact PyTorch 1D-CNN (or GRU) over a 25-step @ 50 Hz window of [g_b, ω_b, q, q̇, foot_contact]. Output p_fall(next 0.5 s) and direction logits. Measure recall, false-alarm rate, and single-CPU inference latency ms.</p>
+      <p><strong>What you should see:</strong> Test recall meets target <strong>&ge; 90%</strong> (<em>target &mdash; tune</em>) with low false-alarm rate and inference latency <code>&lt; 3 ms</code> so <code>/fall_alarm</code> fires cleanly before the hips drop.</p>
+    </div>
+  
+      
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>python3 part6_nn/eval_fall_predictor.py --split test</code> &rarr; Confirms <code>disjoint_episodes=PASS</code>, prints confusion matrix + <code>recall &ge; 0.90</code>, false-alarm rate, and CPU latency ms.</p>
+    </div>
+  
+      
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> Why does randomly shuffling individual frames give a fake 99% accuracy score on a fall predictor?
+        <p class="micro-note"><em>Check yourself:</em> Neighboring frames 20 ms apart look almost identical; shuffling leaks the exact test push into training. Split strictly by whole push-episode ID.</p>
+      </div>
+    </div>
+  
+    </section>
+
+    <!-- PART 7 -->
+    <section id="nf-part-7" class="card section-card">
+      <div class="section-head">
+        <span class="sec-num">Part 7</span>
+        <div>
+          <h2>RL &ldquo;Acrobat&rdquo; (SB3 PPO/SAC) &amp; Honest Fragility Guide</h2>
+          <p>Shape rewards and climb a 5-stage curriculum&mdash;with frank notes on where standard SB3 stalls on humanoids</p>
+        </div>
+      </div>
+      <div class="ruthless-box">
+        <strong>Honest Warning &mdash; Standard SB3 on 29-DoF Humanoids From Scratch:</strong> Single-machine CPU
+        Stable-Baselines3 (PPO/SAC) is slow and notoriously fragile when asked to teach a full 29-DoF humanoid to
+        walk from scratch. Make it succeed by (1) locking upper-body joints to <strong>12 leg DoFs</strong> first,
+        (2) outputting <strong>low-gain PD position offsets (&Delta;q)</strong> around a bent-knee pose, (3) climbing
+        the 5-stage curriculum below, and (4) stepping up to <strong>Isaac Lab + <code>rsl_rl</code> (Part 10)</strong>
+        for thousands of parallel GPU environments!
+      </div>
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 184" role="img" aria-label="RL Acrobat policy training loop with 5-stage curriculum, PD position offset actions, and domain randomization">
+      <rect x="1" y="1" width="738" height="182" rx="10" fill="#E4E5E7" stroke="#C8CACD"/>
+      <text x="14" y="18" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5D62">ILLUSTRATION · PART 7 RL "ACROBAT" LOOP (5-STAGE CURRICULUM + PD TARGET OFFSETS + DR)</text>
+
+      <!-- Curriculum ribbon -->
+      <rect x="16" y="30" width="128" height="28" rx="5" fill="#9EA3A8"/><text x="80" y="47" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700" fill="#FFFFFF">1. Stand</text>
+      <rect x="160" y="30" width="128" height="28" rx="5" fill="#5A5D62"/><text x="224" y="47" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700" fill="#FFFFFF">2. Survive Push</text>
+      <rect x="304" y="30" width="128" height="28" rx="5" fill="#262626"/><text x="368" y="47" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700" fill="#FFFFFF">3. Catch Step</text>
+      <rect x="448" y="30" width="128" height="28" rx="5" fill="#F2541B"/><text x="512" y="47" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700" fill="#FFFFFF">4. Walk v_cmd</text>
+      <rect x="592" y="30" width="132" height="28" rx="5" fill="#4D6310"/><text x="658" y="47" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700" fill="#FFFFFF">5. Rough Ground</text>
+
+      <!-- RL Loop boxes -->
+      <rect x="16" y="74" width="218" height="74" rx="8" fill="#EAEBEC" stroke="#262626" stroke-width="1.4"/>
+      <text x="125" y="96" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#262626">Obs (50 Hz)</text>
+      <text x="125" y="114" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#5A5D62">q−q₀, q̇, g_b, ω_b, v_cmd</text>
+      <text x="125" y="130" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#5A5D62">prev_action, foot_contact</text>
+
+      <line x1="234" y1="111" x2="262" y2="111" stroke="#F2541B" stroke-width="2"/>
+      <polygon points="267,111 260,107 260,115" fill="#F2541B"/>
+
+      <rect x="267" y="74" width="204" height="74" rx="8" fill="#FBE8E1" stroke="#F2541B" stroke-width="1.5"/>
+      <text x="369" y="96" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#C93B08">PPO / SAC Actor</text>
+      <text x="369" y="114" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#262626">Δq PD position offsets</text>
+      <text x="369" y="130" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#5A5D62">q_tgt = q_def + scale·a_t</text>
+
+      <line x1="471" y1="111" x2="499" y2="111" stroke="#4D6310" stroke-width="2"/>
+      <polygon points="504,111 497,107 497,115" fill="#4D6310"/>
+
+      <rect x="504" y="74" width="220" height="74" rx="8" fill="#EDF3DB" stroke="#4D6310"/>
+      <text x="614" y="96" text-anchor="middle" font-family="Sora, sans-serif" font-size="9.5" font-weight="700" fill="#4D6310">MuJoCo / Isaac Lab + DR</text>
+      <text x="614" y="114" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#262626">μ, mass, Kp, push, latency</text>
+      <text x="614" y="130" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#4D6310">250–500 Hz inner PD loop</text>
+
+      <text x="370" y="168" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#5A5D62">R = +upright +vel_track +z_com −energy −action_rate −foot_slip −fall</text>
+    </svg>
+  
+      <figcaption>Illustration — RL Acrobat training loop showing the 5-stage curriculum ribbon, PD delta target actions, inner 250–500 Hz PD loop, and domain randomization.</figcaption>
+    </figure>
+  
+      <h3>Observation &amp; Action Space</h3>
+      <div class="table-wrap">
+        <table class="data-table rl-space-table">
+          <thead>
+            <tr>
+              <th>Signal</th>
+              <th>Shape</th>
+              <th>Unit</th>
+              <th>Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+      <tr>
+        <td class="fw6">Obs: Joint positions q − q_default &amp; vel q̇</td>
+        <td class="mono">24+ (legs)</td>
+        <td class="mono">rad, rad/s</td>
+        <td>Centered around comfortable standing bend (bent knees absorb pushes)</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Obs: Base orientation (projected gravity g_b)</td>
+        <td class="mono">3</td>
+        <td class="mono">unit vec</td>
+        <td>Avoids quaternion wrap discontinuities; pure tilt signal in pelvis frame</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Obs: Base angular velocity ω_b</td>
+        <td class="mono">3</td>
+        <td class="mono">rad/s</td>
+        <td>IMU gyroscope catching sudden rotational tip velocity from torso pushes</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Obs: Commanded velocity [v_x, v_y, ω_z]</td>
+        <td class="mono">3</td>
+        <td class="mono">m/s, rad/s</td>
+        <td>0 during Stand/Push curriculum; ramped up during Walk &amp; Rough stages</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Obs: Previous action a_{t−1} &amp; foot contact</td>
+        <td class="mono">14+</td>
+        <td class="mono">norm, 0/1</td>
+        <td>Smooth action-rate damping + binary/force stance phase indicators</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Act: Joint position offsets Δq (PD targets)</td>
+        <td class="mono">12+ (legs)</td>
+        <td class="mono">rad</td>
+        <td>q_target = q_default + scale · a_t tracked by inner 250–500 Hz PD loop</td>
+      </tr>
+    
+          </tbody>
+        </table>
+      </div>
+      <h3>Reward Shaping Terms (Kills Kneeling Hacks)</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Term</th>
+              <th>Formula</th>
+              <th>Weight</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+      <tr>
+        <td class="fw6">Upright Orientation</td>
+        <td class="mono">exp(−||g_b_xy||² / 0.08)</td>
+        <td class="mono">+1.5</td>
+        <td>Strongly rewards keeping torso vertical without collapsing into a kneel</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Velocity Tracking</td>
+        <td class="mono">exp(−||v_cmd − v_xy||² / 0.25)</td>
+        <td class="mono">+2.0 (Stage 4+)</td>
+        <td>Tracks forward/lateral/yaw commands cleanly once standing is solid</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">CoM Height Maintenance</td>
+        <td class="mono">−(z_com − z_target)²</td>
+        <td class="mono">−10.0</td>
+        <td>Stops reward hacking where the robot sits down to avoid falling over</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Energy / Torque Cost</td>
+        <td class="mono">−sum((τ_j / τ_max_j)²)</td>
+        <td class="mono">−0.04</td>
+        <td>Encourages efficient bent-knee posture &amp; graceful swing rather than stiff fighting</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Action Rate Smoothness</td>
+        <td class="mono">−||a_t − a_{t−1}||²</td>
+        <td class="mono">−0.08</td>
+        <td>Eliminates high-frequency jitter that overheats servos &amp; breaks sim2real</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Foot Slip &amp; Early Fall</td>
+        <td class="mono">−slip_vel² · contact − 15.0 on fall</td>
+        <td class="mono">Hard penalty</td>
+        <td>Prevents skating feet on slopes and penalizes head/pelvis ground drops</td>
+      </tr>
+    
+          </tbody>
+        </table>
+      </div>
+      <h3>Domain Randomization Ranges</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Nominal</th>
+              <th>Randomized Range</th>
+              <th>Why It Matters</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+      <tr>
+        <td class="fw6">Ground Friction μ</td>
+        <td class="mono">0.85</td>
+        <td class="mono">0.35 – 1.25</td>
+        <td>Prepares balance policy for slick tile, slopes, grass &amp; dusty rough terrain</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Link Mass &amp; Payload</td>
+        <td class="mono">1.0× nominal</td>
+        <td class="mono">0.85× – 1.20× (+sample)</td>
+        <td>Handles manufacturing tolerances + carrying sample capsule without tipping</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Motor Strength (Kp / τ_max)</td>
+        <td class="mono">1.0× nominal</td>
+        <td class="mono">0.80× – 1.15×</td>
+        <td>Covers voltage sag, warm coils &amp; gearbox drag differences on real servos</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Random Push Force &amp; Pulse</td>
+        <td class="mono">0 N</td>
+        <td class="mono">0 – 190 N (0.15 s, 360°)</td>
+        <td>Forces fast ankle/hip/step reflexes instead of brittle open-loop walking</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Control Latency</td>
+        <td class="mono">0 ms</td>
+        <td class="mono">10 – 40 ms ring buffer</td>
+        <td>Matches real ROS 2 / IMU / Raspberry Pi loop delay for safe sim2real transfer</td>
+      </tr>
+    
+          </tbody>
+        </table>
+      </div>
+      <h3>Common Humanoid RL Failures &amp; Fixes</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Symptom</th>
+              <th>Likely Cause</th>
+              <th>Fix</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+      <tr>
+        <td class="fw6">Agent instantly drops to its knees or freezes in a wide crouch for &quot;free survival reward&quot;</td>
+        <td>Reward grants points per alive timestep without strongly penalizing CoM height loss</td>
+        <td>Add tight z_com target penalty + terminate episode immediately when pelvis drops &lt; 0.55× stand height.</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Robot vibrates ankles wildly at 50 Hz and falls within 2 seconds on real MuJoCo contacts</td>
+        <td>Missing action-rate penalty (||a_t − a_{t−1}||²) or action scale Δq too large (e.g. ±1.0 rad)</td>
+        <td>Shrink PD delta scale to 0.25–0.35 rad, add −0.08 action-rate cost, and clip policy output smoothly.</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">SB3 PPO stays flat after millions of steps on full 29-DoF G1 from scratch</td>
+        <td>Standard single-CPU/few-env SB3 struggles with huge 29-DoF exploration space &amp; high contact noise</td>
+        <td>Lock upper body to 12 leg DoFs first, start at Stage 1 (Stand only), initialize near bent-knee pose, or switch to Isaac Lab rsl_rl (2,048–4,096 envs)!</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Policy walks cleanly on flat floor but collapses on the first 8° slope or bump</td>
+        <td>Curriculum jumped directly from flat floor to rough terrain with no slope/push randomization</td>
+        <td>Progress strictly: Stand → Push → Single Step → Flat Walk → Gentle Slopes (4°→12°) → Rough + Obstacles.</td>
+      </tr>
+    
+          </tbody>
+        </table>
+      </div>
+      
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>python3 part7_rl/eval_acrobat.py --vs-classical</code> &rarr; Logs RL Acrobat beating the Part 5 LIPM baseline on max push force survived or rough-terrain completion (<em>target &mdash; tune</em>).</p>
+    </div>
+  
+    </section>
+
+    <!-- PART 8 -->
+    <section id="nf-part-8" class="card section-card">
+      <div class="section-head">
+        <span class="sec-num">Part 8</span>
+        <div>
+          <h2>PySide6 Balance Cockpit &amp; Push Button</h2>
+          <p>Live RViz2/PlotJuggler companion with support polygon view, push-force slider, fall gauge, torques &amp; policy toggle</p>
+        </div>
+      </div>
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 220" role="img" aria-label="PySide6 balance cockpit displaying live support polygon CoM ZMP view, Push force button, fall-probability gauge, joint torque bars, and Classical versus RL selector">
+      <rect x="1" y="1" width="738" height="218" rx="10" fill="#1B1D20" stroke="#3A3D42"/>
+      <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="9" fill="#9EA3A8">ILLUSTRATION · PART 8 PYSIDE6 BALANCE COCKPIT (LIVE POLYGON + PUSH + FALL GAUGE + POLICY)</text>
+
+      <!-- Left: Support Polygon Live View -->
+      <rect x="16" y="30" width="238" height="176" rx="7" fill="#23262A" stroke="#3A3D42"/>
+      <text x="26" y="46" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#EAEBEC">SUPPORT POLYGON · CoM · ZMP</text>
+      <rect x="64" y="72" width="38" height="92" rx="4" fill="#2A3A1E" stroke="#A4C639" stroke-width="1.5"/>
+      <rect x="168" y="72" width="38" height="92" rx="4" fill="#2A3A1E" stroke="#A4C639" stroke-width="1.5"/>
+      <polygon points="64,72 206,72 206,164 64,164" fill="#A4C639" fill-opacity="0.10" stroke="#A4C639" stroke-dasharray="3 2"/>
+      <circle cx="144" cy="112" r="7" fill="#F2541B"/>
+      <text x="144" y="100" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#FF8254">CoM</text>
+      <circle cx="158" cy="126" r="5" fill="#90D4F7"/>
+      <text x="168" y="138" font-family="JetBrains Mono, monospace" font-size="7" fill="#90D4F7">ZMP</text>
+      <text x="135" y="192" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#A4C639">Margin: +4.8 cm (SAFE)</text>
+
+      <!-- Middle: Torque Bars & Fall Gauge -->
+      <rect x="268" y="30" width="244" height="176" rx="7" fill="#23262A" stroke="#3A3D42"/>
+      <text x="278" y="46" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#EAEBEC">FALL PROBABILITY &amp; LEG TORQUES</text>
+      <text x="280" y="64" font-family="JetBrains Mono, monospace" font-size="7.8" font-weight="700" fill="#A4C639">p_fall (0.5 s): 24% · LOW RISK</text>
+      <rect x="280" y="70" width="218" height="12" rx="4" fill="#34383E"/>
+      <rect x="280" y="70" width="54" height="12" rx="4" fill="#A4C639"/>
+
+      <text x="280" y="106" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#EAEBEC">L_Hip</text>
+      <rect x="326" y="98" width="160" height="9" rx="2" fill="#34383E"/><rect x="326" y="98" width="92" height="9" rx="2" fill="#90D4F7"/>
+      <text x="280" y="128" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#EAEBEC">L_Knee</text>
+      <rect x="326" y="120" width="160" height="9" rx="2" fill="#34383E"/><rect x="326" y="120" width="118" height="9" rx="2" fill="#F2541B"/>
+      <text x="280" y="150" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#EAEBEC">L_Ank</text>
+      <rect x="326" y="142" width="160" height="9" rx="2" fill="#34383E"/><rect x="326" y="142" width="108" height="9" rx="2" fill="#A4C639"/>
+      <text x="280" y="172" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#EAEBEC">R_Ank</text>
+      <rect x="326" y="164" width="160" height="9" rx="2" fill="#34383E"/><rect x="326" y="164" width="84" height="9" rx="2" fill="#A4C639"/>
+
+      <!-- Right: Policy Selector & Push Button -->
+      <rect x="524" y="30" width="200" height="176" rx="7" fill="#23262A" stroke="#3A3D42"/>
+      <text x="534" y="46" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#EAEBEC">CONTROLLER &amp; PUSH TOOL</text>
+      <rect x="536" y="60" width="84" height="26" rx="4" fill="#34383E" stroke="#9EA3A8"/>
+      <text x="578" y="76" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#9EA3A8">Classical</text>
+      <rect x="626" y="60" width="84" height="26" rx="4" fill="#2A3A1E" stroke="#A4C639"/>
+      <text x="668" y="76" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" font-weight="700" fill="#A4C639">RL Acrobat</text>
+
+      <text x="536" y="112" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#EAEBEC">Force: 135 N · Dir: 0° (+X)</text>
+      <line x1="536" y1="126" x2="710" y2="126" stroke="#5A5D62" stroke-width="3"/>
+      <circle cx="634" cy="126" r="6" fill="#F2541B"/>
+
+      <rect x="536" y="150" width="174" height="36" rx="6" fill="#F2541B"/>
+      <text x="623" y="172" text-anchor="middle" font-family="Sora, sans-serif" font-size="11" font-weight="800" fill="#FFFFFF">PUSH ROBOT (/push)</text>
+    </svg>
+  
+      <figcaption>Illustration — PySide6 balance cockpit showing live green support polygon with CoM/ZMP dots, 0.5 s fall probability gauge, leg torque bars, Classical vs. RL selector, and big Push button.</figcaption>
+    </figure>
+  
+      
+    <div class="ticket-box">
+      <span class="ticket-label">Step 8.1 · Build the Live Balance &amp; Push Cockpit</span>
+      <p><strong>What to do:</strong> Pair RViz2 + PlotJuggler layouts with a clean PySide6 operator panel subscribing directly to your locked ROS 2 topics. Include: (1) live top-down support polygon + CoM + ZMP view, (2) Force/Direction slider + <strong>PUSH ROBOT (/push)</strong> button, (3) Part 6 <code>p_fall(0.5 s)</code> gauge, (4) hip/knee/ankle torque bars, and (5) instant <strong>Classical vs. RL Acrobat</strong> toggle.</p>
+      <p><strong>What to tell your AI:</strong> Build a PySide6 app connected via rclpy QTimer (never blocking the Qt thread) displaying the convex-hull support polygon, CoM/ZMP dots, fall-probability gauge, leg torque bars, policy switcher, and a /push wrench trigger button.</p>
+      <p><strong>What you should see:</strong> Clicking PUSH sends a real /push WrenchStamped, spikes p_fall, turns torque bars amber near saturation, and shows the controller recovering smoothly.</p>
+    </div>
+  
+      
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>python3 part8_gui/balance_cockpit.py</code> &rarr; Updates at <code>&ge; 30 Hz</code> with live polygon/CoM/ZMP dots; toggling Classical &harr; RL changes push-recovery behavior without restarting the sim.</p>
+    </div>
+  
+      
+    <div class="capture-slot">
+      <span class="cam-glyph" aria-hidden="true">&#128247;</span>
+      <strong>Put your own screenshot here</strong>
+      <span>Screenshot of your running PySide6 cockpit right after firing a 135 N torso push.</span>
+    </div>
+  
+    </section>
+
+    <!-- PART 9 -->
+    <section id="nf-part-9" class="card section-card">
+      <div class="section-head">
+        <span class="sec-num">Part 9</span>
+        <div>
+          <h2>Prototype Hardware Ladder &amp; Safety Harness</h2>
+          <p>Honest real-world progression from an ESP32 CoM trainer to a harnessed 12&ndash;17 servo mini humanoid</p>
+        </div>
+      </div>
+      <div class="ruthless-box">
+        <strong>Honest Hardware Disclaimer &mdash; Rung 3 Walking Is NOT Guaranteed:</strong> Low-cost hobby bus servos
+        have backlash, heating, and voltage droop. On Rung 3 (12&ndash;17 servo mini humanoid), <strong>real free walking
+        is NOT guaranteed</strong>&mdash;full credit goes to <strong>solid standing balance + recovering gentle pushes</strong>
+        inside a mandatory overhead bungee safety harness with a hardwired DC E-stop!
+      </div>
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 206" role="img" aria-label="Part 9 mini-humanoid wiring blocks on overhead safety harness alongside Sim versus Real push-response chart">
+      <rect x="1" y="1" width="738" height="204" rx="10" fill="#E4E5E7" stroke="#C8CACD"/>
+      <text x="14" y="18" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5D62">ILLUSTRATION · PART 9 MINI-HUMANOID WIRING BLOCKS + HARNESS &amp; SIM-VS-REAL CHART</text>
+
+      <!-- Wiring blocks -->
+      <rect x="16" y="30" width="360" height="162" rx="8" fill="#EAEBEC" stroke="#9EA3A8"/>
+      <text x="196" y="48" text-anchor="middle" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#262626">3-Rung Wiring + Overhead Safety Harness</text>
+
+      <rect x="28" y="62" width="102" height="44" rx="5" fill="#262626"/>
+      <text x="79" y="81" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#EAEBEC">ESP32 / Pi 5</text>
+      <text x="79" y="96" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" fill="#A4C639">I2C + 1 Mbps UART</text>
+
+      <rect x="146" y="62" width="104" height="44" rx="5" fill="#2E3C49"/>
+      <text x="198" y="81" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#90D4F7">BNO085 IMU</text>
+      <text x="198" y="96" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" fill="#EAEBEC">Torso @ ≥200 Hz</text>
+
+      <rect x="266" y="62" width="98" height="44" rx="5" fill="#EDF3DB" stroke="#4D6310"/>
+      <text x="315" y="81" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#4D6310">HX711 / FSR</text>
+      <text x="315" y="96" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" fill="#262626">Foot CoP / ZMP</text>
+
+      <rect x="28" y="122" width="194" height="28" rx="5" fill="#C93B08"/>
+      <text x="125" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" font-weight="700" fill="#FFFFFF">PSU → 8A Fuse → Hard E-STOP</text>
+      <rect x="234" y="122" width="130" height="28" rx="5" fill="#262626"/>
+      <text x="299" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#A4C639">12–17 Bus Servos</text>
+      <text x="196" y="176" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#C93B08">MANDATORY OVERHEAD BUNGEE HARNESS (Rung 3)</text>
+
+      <!-- Sim-vs-Real Chart -->
+      <rect x="392" y="30" width="332" height="162" rx="8" fill="#EAEBEC" stroke="#9EA3A8"/>
+      <text x="558" y="48" text-anchor="middle" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#262626">Sim vs. Real Gentle Push Tilt</text>
+      <line x1="422" y1="156" x2="704" y2="156" stroke="#5A5D62" stroke-width="1"/>
+      <line x1="422" y1="62" x2="422" y2="156" stroke="#5A5D62" stroke-width="1"/>
+      <path d="M 426 150 Q 480 96 540 124 T 700 148" fill="none" stroke="#4D6310" stroke-width="2.2" stroke-dasharray="4 2"/>
+      <path d="M 426 150 Q 496 74 568 118 T 700 142" fill="none" stroke="#C93B08" stroke-width="2.4"/>
+      <text x="560" y="84" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#C93B08">Real Rig (+28 ms delay)</text>
+      <text x="558" y="138" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#4D6310">Calibrated Sim</text>
+      <text x="563" y="176" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#5A5D62">Time After Gentle Nudge (0 → 1.2 s)</text>
+    </svg>
+  
+      <figcaption>Illustration — 3-Rung hardware wiring blocks (ESP32/Pi 5, BNO085 IMU, HX711/FSR foot force, fuse/E-stop, overhead harness) beside measured Sim-vs-Real gentle push tilt curve.</figcaption>
+    </figure>
+  
+      <h3>3-Rung Balance Hardware Ladder</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Rung</th>
+              <th>Platform</th>
+              <th>Sensors &amp; Actuators</th>
+              <th>Mandatory Safety Limit</th>
+              <th>Honest Success Goal</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+      <tr>
+        <td class="fw6">Rung 1 · &quot;CoM Trainer&quot; (Starter)</td>
+        <td>ESP32 + IMU + 2 servos balancing a small inverted-pendulum / ankle platform</td>
+        <td>MPU6050/BNO055 IMU + 2 metal-gear servos + rigid vertical pendulum mast</td>
+        <td>5 V regulated PSU + 3 A fuse + soft mechanical end-stop bumpers</td>
+        <td>Proves real broom-stick ankle PD balance &amp; recovers from finger flicks in both axes.</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Rung 2 · Ankle Balance Stand + Force Plate</td>
+        <td>1- or 2-leg ankle stand mounted on a DIY 4-load-cell force plate (HX711 + ESP32)</td>
+        <td>4× corner load cells (real CoP/ZMP!), IMU &amp; 2–4 high-torque ankle/knee servos</td>
+        <td>Baseplate bolted down + 5 A inline fuse + software current stall cutoff</td>
+        <td>Displays live measured ZMP dot vs. support polygon while shifting weight &amp; taking side nudges.</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Rung 3 · Mini Humanoid (12–17 Servos + Harness)</td>
+        <td>12–17 metal-gear/bus servo mini humanoid + Raspberry Pi + IMU on overhead safety harness</td>
+        <td>Serial bus servos (pos/current feedback), BNO085 IMU, sole FSR pressure pads</td>
+        <td>MANDATORY overhead bungee/cord gantry harness + hardware PSU E-STOP + 8 A fuse</td>
+        <td>Honest limit: full walking is NOT guaranteed — success = solid standing balance + recovering gentle pushes!</td>
+      </tr>
+    
+          </tbody>
+        </table>
+      </div>
+      <h3>Subsystem Spec Table (No Unverified Prices)</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Subsystem</th>
+              <th>Recommended Part Type</th>
+              <th>Key Spec</th>
+              <th>Interface / Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+      <tr>
+        <td class="fw6">Controller (Rung 1–2 / 3)</td>
+        <td>ESP32 DevKit (Rung 1–2) + Raspberry Pi 4/5 (Rung 3)</td>
+        <td>Fast hardware PWM / UART bus for 12–17 servos + ROS 2 Humble bridge</td>
+        <td class="mono">I2C + UART + Wi-Fi</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">IMU Orientation</td>
+        <td>BNO085 or MPU6050 6/9-DoF IMU module</td>
+        <td>Mounted rigidly at torso/pelvis CoM with low-pass vibration foam</td>
+        <td class="mono">I2C / SPI @ ≥200 Hz</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Foot Force / ZMP</td>
+        <td>4× HX711 + bar load cells (Rung 2) or FSR sole pads (Rung 3)</td>
+        <td>Measures true ground contact &amp; real Centre of Pressure (CoP/ZMP)</td>
+        <td class="mono">GPIO / ADC</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Servo Actuators</td>
+        <td>High-torque metal-gear or smart serial-bus servos (12–17×)</td>
+        <td>Feedback on position + load current; obey strict stall current limits</td>
+        <td class="mono">1 Mbps UART / PWM</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Harness &amp; Power Cutoff</td>
+        <td>Overhead gantry frame + loose tether + latched DC E-STOP + fuse</td>
+        <td>Catches robot above ground before face-plant; cuts servo rail instantly</td>
+        <td class="mono">Hardwired safety</td>
+      </tr>
+    
+          </tbody>
+        </table>
+      </div>
+      <h3>Sim-vs-Real Gap Calibration Table</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Measured Metric</th>
+              <th>Sim Value</th>
+              <th>Real Bench Value</th>
+              <th>Physical Cause</th>
+              <th>Calibration Fix (Feed to Part 10)</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+      <tr>
+        <td class="fw6">Measured CoM Height (z_com)</td>
+        <td class="mono">0.24 m (CAD estimate)</td>
+        <td class="mono">0.27 m (+12% higher)</td>
+        <td>Battery pack &amp; Raspberry Pi mounted high inside torso raised real pendulum</td>
+        <td>Update torso mass/inertia &amp; ω_0 = √(g/z_c) inside LIPM &amp; MuJoCo/Isaac XML</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Effective Foot Support Width</td>
+        <td class="mono">9.0 cm flat sole</td>
+        <td class="mono">7.4 cm usable pad</td>
+        <td>Rounded sole edges &amp; soft rubber foam flex near toe tip</td>
+        <td>Shrink /support_polygon safety margin by 18% on hardware &amp; RL eval</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Ankle Servo Current &amp; Latency</td>
+        <td class="mono">10 ms / 1.0× torque</td>
+        <td class="mono">28 ms / 0.82× stall</td>
+        <td>Serial bus polling + voltage droop under 12+ simultaneous moving joints</td>
+        <td>Inject 20–40 ms latency buffer &amp; 0.8× motor strength DR in Part 7 &amp; 10</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Max Gentle Push Survived</td>
+        <td class="mono">10.5 N (scaled rig)</td>
+        <td class="mono">7.2 N on harness</td>
+        <td>Unmodeled frame flex, backlash &amp; slight IMU mounting pitch bias</td>
+        <td>Tare IMU zero-bias before every stand; re-measure push curve after damping tune</td>
+      </tr>
+    
+          </tbody>
+        </table>
+      </div>
+      
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>python3 part9_hw/log_bench_push.py --tare-imu</code> &rarr; Logs real CoM tilt + measured HX711/FSR ZMP against gentle spring-scale nudges and exports <code>hw_calibration.json</code> for Part 10.</p>
+    </div>
+  
+      
+    <div class="capture-slot">
+      <span class="cam-glyph" aria-hidden="true">&#128247;</span>
+      <strong>Put your own screenshot here</strong>
+      <span>Photo of your Rung 1 / Rung 2 / Rung 3 bench setup showing the fuse, E-stop, or overhead safety harness.</span>
+    </div>
+  
+    </section>
+
+    <!-- PART 10 -->
+    <section id="nf-part-10" class="card section-card">
+      <div class="section-head">
+        <span class="sec-num">Part 10</span>
+        <div>
+          <h2>FINALE &middot; NVIDIA Isaac Sim + Isaac Lab</h2>
+          <p>Scale Unitree G1 / H1 across thousands of parallel rough-terrain envs, export ONNX, and pass MuJoCo sim2sim_check</p>
+        </div>
+      </div>
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 184" role="img" aria-label="Isaac Lab parallel humanoid environments training Unitree G1 across rough terrain with rsl_rl, skrl, or SB3 followed by MuJoCo sim2sim check">
+      <rect x="1" y="1" width="738" height="182" rx="10" fill="#1B1D20" stroke="#3A3D42"/>
+      <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="9" fill="#9EA3A8">ILLUSTRATION · PART 10 ISAAC LAB PARALLEL HUMANOID ENVS (G1 / H1) + MUJOCO SIM2SIM CHECK</text>
+
+      <rect x="16" y="32" width="256" height="136" rx="7" fill="#23262A" stroke="#A4C639"/>
+      <text x="144" y="50" text-anchor="middle" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#A4C639">4,096 Parallel G1 / H1 Envs</text>
+      <rect x="44" y="70" width="26" height="18" rx="3" fill="#F2541B" fill-opacity="0.28" stroke="#F2541B"/><rect x="80" y="70" width="26" height="18" rx="3" fill="#A4C639" fill-opacity="0.28" stroke="#A4C639"/><rect x="116" y="70" width="26" height="18" rx="3" fill="#A4C639" fill-opacity="0.28" stroke="#A4C639"/><rect x="152" y="70" width="26" height="18" rx="3" fill="#A4C639" fill-opacity="0.28" stroke="#A4C639"/><rect x="188" y="70" width="26" height="18" rx="3" fill="#A4C639" fill-opacity="0.28" stroke="#A4C639"/><rect x="224" y="70" width="26" height="18" rx="3" fill="#F2541B" fill-opacity="0.28" stroke="#F2541B"/><rect x="44" y="98" width="26" height="18" rx="3" fill="#A4C639" fill-opacity="0.28" stroke="#A4C639"/><rect x="80" y="98" width="26" height="18" rx="3" fill="#A4C639" fill-opacity="0.28" stroke="#A4C639"/><rect x="116" y="98" width="26" height="18" rx="3" fill="#A4C639" fill-opacity="0.28" stroke="#A4C639"/><rect x="152" y="98" width="26" height="18" rx="3" fill="#A4C639" fill-opacity="0.28" stroke="#A4C639"/><rect x="188" y="98" width="26" height="18" rx="3" fill="#F2541B" fill-opacity="0.28" stroke="#F2541B"/><rect x="224" y="98" width="26" height="18" rx="3" fill="#A4C639" fill-opacity="0.28" stroke="#A4C639"/><rect x="44" y="126" width="26" height="18" rx="3" fill="#A4C639" fill-opacity="0.28" stroke="#A4C639"/><rect x="80" y="126" width="26" height="18" rx="3" fill="#A4C639" fill-opacity="0.28" stroke="#A4C639"/><rect x="116" y="126" width="26" height="18" rx="3" fill="#A4C639" fill-opacity="0.28" stroke="#A4C639"/><rect x="152" y="126" width="26" height="18" rx="3" fill="#F2541B" fill-opacity="0.28" stroke="#F2541B"/><rect x="188" y="126" width="26" height="18" rx="3" fill="#A4C639" fill-opacity="0.28" stroke="#A4C639"/><rect x="224" y="126" width="26" height="18" rx="3" fill="#A4C639" fill-opacity="0.28" stroke="#A4C639"/>
+      <text x="144" y="158" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#9EA3A8">Flat · Slopes · Rough · Random Pushes</text>
+
+      <line x1="272" y1="100" x2="298" y2="100" stroke="#A4C639" stroke-width="2"/>
+      <polygon points="303,100 296,96 296,104" fill="#A4C639"/>
+
+      <rect x="303" y="32" width="224" height="136" rx="7" fill="#23262A" stroke="#90D4F7"/>
+      <text x="415" y="50" text-anchor="middle" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#90D4F7">Verified Tasks &amp; RL Libs</text>
+      <text x="415" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.1" fill="#EAEBEC">Isaac-Velocity-Rough-G1-v0</text>
+      <text x="415" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.1" fill="#EAEBEC">Isaac-Velocity-Flat-G1-v0</text>
+      <text x="415" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.1" fill="#EAEBEC">Isaac-Velocity-Rough-H1-v0</text>
+      <text x="415" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#A4C639">rsl_rl (best) · skrl · sb3</text>
+      <text x="415" y="148" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#FF8254">Export acrobat_g1.onnx</text>
+
+      <line x1="527" y1="100" x2="553" y2="100" stroke="#F2541B" stroke-width="2"/>
+      <polygon points="558,100 551,96 551,104" fill="#F2541B"/>
+
+      <rect x="558" y="32" width="166" height="136" rx="7" fill="#2A3A1E" stroke="#A4C639"/>
+      <text x="641" y="52" text-anchor="middle" font-family="Sora, sans-serif" font-size="10" font-weight="700" fill="#EAEBEC">MuJoCo Parity</text>
+      <text x="641" y="78" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" fill="#A4C639">sim2sim_check PASS</text>
+      <text x="641" y="98" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.1" fill="#EAEBEC">Unseen Rough Terrain</text>
+      <text x="641" y="116" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.1" fill="#EAEBEC">8-Dir Push Sweep</text>
+      <text x="641" y="142" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.1" fill="#90D4F7">→ Survival Chart PDF</text>
+    </svg>
+  
+      <figcaption>Illustration — Isaac Lab parallel Unitree G1/H1 environments using verified task IDs and rsl_rl/skrl/sb3, exporting acrobat_g1.onnx for MuJoCo sim2sim verification.</figcaption>
+    </figure>
+  
+      
+    <div class="ticket-box">
+      <span class="ticket-label">Step 10.1 · Train &amp; Evaluate Verified G1 / H1 Isaac Lab Tasks</span>
+      <p><strong>What to do:</strong> Load your Part 9 <code>hw_calibration.json</code> (CoM offset, latency, motor strength &amp; friction DR) into verified built-in Isaac Lab humanoid tasks: <code>Isaac-Velocity-Rough-G1-v0</code>, <code>Isaac-Velocity-Flat-G1-v0</code>, or <code>Isaac-Velocity-Rough-H1-v0</code>. Recommended RL runner for massive GPU parallel G1/H1 envs: <strong><code>rsl_rl</code></strong> (also supports <code>skrl</code>, <code>rl_games</code>, and <code>sb3</code> for smaller demos).</p>
+      <p><strong>What to tell your AI:</strong> Configure an Isaac Lab runner command for Isaac-Velocity-Rough-G1-v0 with rsl_rl, inject random pushes + friction/mass/latency DR from hw_calibration.json, evaluate on unseen rough terrain seeds, export acrobat_g1.onnx + joint manifest JSON, and run MuJoCo sim2sim_check.</p>
+      <p><strong>What you should see:</strong> Policy tracks commanded velocity over unseen rough terrain &amp; pushes in Isaac Lab, exports ONNX + joint manifest, and stands/walks cleanly inside MuJoCo <code>sim2sim_check</code>.</p>
+    </div>
+  
+      
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">terminal · verified Isaac Lab G1 / H1 commands (wrapped)</span>
+      </div>
+      <pre><code># Recommended: rsl_rl on thousands of parallel GPU G1 envs
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py \
+  --task Isaac-Velocity-Rough-G1-v0 --num_envs 2048 --headless
+
+# Alternatives: flat G1 or taller 19-DoF H1 (also supports skrl / rl_games / sb3)
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/play.py \
+  --task Isaac-Velocity-Flat-G1-v0 --num_envs 16
+
+# Verify cross-engine parity back in MuJoCo Menagerie unitree_g1
+python3 part10_isaac/sim2sim_check.py \
+  --onnx logs/acrobat_g1.onnx --manifest logs/joint_manifest.json</code></pre>
+    </div>
+  
+      <h3>4 Common Isaac Lab Humanoid Breakages</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Symptom</th>
+              <th>Likely Cause</th>
+              <th>Fix</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+      <tr>
+        <td class="fw6">Isaac Lab humanoid immediately collapses with NaN joint torques on reset</td>
+        <td>Default asset self-collisions or extreme PD stiffness with large physics dt</td>
+        <td>Run built-in Isaac-Velocity-Rough-G1-v0 / H1-v0 configs cleanly (dt ≤ 0.005 s, decimation=4) before swapping custom meshes.</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">SB3 crashes or runs 20× slower than expected on 4,096 parallel G1 environments</td>
+        <td>SB3 copies observations to CPU/numpy easily; massive GPU humanoid envs are tuned for rsl_rl / skrl</td>
+        <td>Use verified rsl_rl (--task Isaac-Velocity-Rough-G1-v0) or skrl for thousands of parallel envs; reserve SB3 for smaller/Direct demos.</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">MuJoCo sim2sim_check falls backwards despite 99% score in Isaac Lab</td>
+        <td>Joint order, default pose q_default, or action scale mismatch between Isaac USD and Menagerie MJCF</td>
+        <td>Export a JSON manifest alongside ONNX locking joint_names, q_default, Kp, Kd, and action_scale identically across engines.</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Feet appear to float or tunnel through rough terrain heightfield in Isaac Sim</td>
+        <td>Collision mesh simplification turned small foot soles into tilted convex hulls</td>
+        <td>Inspect Physics Collider Debug view and use clean box primitives matching the Menagerie sole geometry.</td>
+      </tr>
+    
+          </tbody>
+        </table>
+      </div>
+      
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>python3 part10_isaac/sim2sim_check.py --strict</code> &rarr; Confirms matching joint order, <code>q_default</code>, and push survival within tolerance across Isaac Lab and MuJoCo (<em>target &mdash; tune</em>).</p>
+    </div>
+  
+      
+    <div class="capture-slot">
+      <span class="cam-glyph" aria-hidden="true">&#128247;</span>
+      <strong>Put your own screenshot here</strong>
+      <span>Screenshot of your Unitree G1 / H1 policy walking rough terrain inside Isaac Sim / Isaac Lab.</span>
+    </div>
+  
+    </section>
+
+    <!-- 14 OUTPUTS & RUBRIC -->
+    <section id="nf-outputs-rubric" class="card section-card">
+      <div class="section-head">
+        <span class="sec-num">14</span>
+        <div>
+          <h2>Survival Chart, Pass Targets &amp; Rubric</h2>
+          <p>Unique Portfolio Deliverable: &ldquo;Push Test Video + Survival Chart&rdquo; &amp; 100-Point Assessment</p>
+        </div>
+      </div>
+      
+    <figure class="svg-figure">
+      
+    <svg viewBox="0 0 740 242" role="img" aria-label="Unique Portfolio Deliverable: Push Test Survival Chart comparing max push force in Newtons survived across 8 directions for Baseline LIPM versus RL Acrobat">
+      <rect x="1" y="1" width="738" height="240" rx="10" fill="#E4E5E7" stroke="#C8CACD"/>
+      <text x="14" y="18" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A5D62">ILLUSTRATION · UNIQUE DELIVERABLE: "PUSH TEST VIDEO + SURVIVAL CHART" (MAX PUSH N VS. DIRECTION)</text>
+
+      <!-- Radar Polar Chart -->
+      <rect x="18" y="30" width="394" height="196" rx="8" fill="#EAEBEC" stroke="#9EA3A8"/>
+      <circle cx="215" cy="126" r="84" fill="none" stroke="#C8CACD" stroke-dasharray="3 2"/>
+      <circle cx="215" cy="126" r="56" fill="none" stroke="#C8CACD" stroke-dasharray="3 2"/>
+      <circle cx="215" cy="126" r="28" fill="none" stroke="#C8CACD" stroke-dasharray="3 2"/>
+      <line x1="215" y1="126" x2="215.0" y2="42.0" stroke="#C8CACD" stroke-width="1"/>
+              <text x="215.0" y="31.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" fill="#5A5D62">0° +X</text><line x1="215" y1="126" x2="274.4" y2="66.6" stroke="#C8CACD" stroke-width="1"/>
+              <text x="287.1" y="59.7" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" fill="#5A5D62">45°</text><line x1="215" y1="126" x2="299.0" y2="126.0" stroke="#C8CACD" stroke-width="1"/>
+              <text x="317.0" y="129.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" fill="#5A5D62">90° +Y</text><line x1="215" y1="126" x2="274.4" y2="185.4" stroke="#C8CACD" stroke-width="1"/>
+              <text x="287.1" y="198.3" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" fill="#5A5D62">135°</text><line x1="215" y1="126" x2="215.0" y2="210.0" stroke="#C8CACD" stroke-width="1"/>
+              <text x="215.0" y="227.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" fill="#5A5D62">180° −X</text><line x1="215" y1="126" x2="155.6" y2="185.4" stroke="#C8CACD" stroke-width="1"/>
+              <text x="142.9" y="198.3" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" fill="#5A5D62">225°</text><line x1="215" y1="126" x2="131.0" y2="126.0" stroke="#C8CACD" stroke-width="1"/>
+              <text x="113.0" y="129.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" fill="#5A5D62">270° −Y</text><line x1="215" y1="126" x2="155.6" y2="66.6" stroke="#C8CACD" stroke-width="1"/>
+              <text x="142.9" y="59.7" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" fill="#5A5D62">315°</text>
+      <polygon points="215.0,47.0 266.7,74.3 283.0,126.0 259.0,170.0 215.0,186.5 170.5,170.5 146.1,126.0 162.7,73.7" fill="#A4C639" fill-opacity="0.32" stroke="#4D6310" stroke-width="2.2"/>
+      <polygon points="215.0,70.6 250.0,91.0 258.7,126.0 243.5,154.5 215.0,164.6 185.9,155.1 170.5,126.0 179.4,90.4" fill="#F2541B" fill-opacity="0.28" stroke="#C93B08" stroke-width="2"/>
+      <text x="215" y="48" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.6" fill="#5A5D62">200 N</text>
+
+      <!-- Right Summary Legend & Video Storyboard -->
+      <rect x="428" y="30" width="296" height="196" rx="8" fill="#1B1D20" stroke="#3A3D42"/>
+      <text x="442" y="52" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="#EAEBEC">Survival Summary (0.15 s Pulse)</text>
+      <rect x="442" y="66" width="14" height="10" rx="2" fill="#F2541B"/>
+      <text x="464" y="75" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#FF8254">Baseline LIPM+ICP: 92–132 N</text>
+      <rect x="442" y="88" width="14" height="10" rx="2" fill="#A4C639"/>
+      <text x="464" y="97" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#A4C639">RL Acrobat Policy: 144–188 N</text>
+
+      <text x="442" y="128" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#90D4F7">Push Test Video Checklist:</text>
+      <text x="442" y="146" font-family="JetBrains Mono, monospace" font-size="7.1" fill="#EAEBEC">1. Side-by-side 135 N +X shove</text>
+      <text x="442" y="162" font-family="JetBrains Mono, monospace" font-size="7.1" fill="#EAEBEC">2. Weakest heel push (−X, 180°)</text>
+      <text x="442" y="178" font-family="JetBrains Mono, monospace" font-size="7.1" fill="#EAEBEC">3. Rough slope + sample carry</text>
+      <text x="442" y="206" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#A4C639">Average Survival Gain: +51% Push Force</text>
+    </svg>
+  
+      <figcaption>Illustration — Unique Deliverable: Push Test Survival Chart comparing max push force (N, 0.15 s pulse) survived across 8 compass directions for Baseline LIPM+ICP vs. RL Acrobat.</figcaption>
+    </figure>
+  
+      <h3>8-Direction Push Survival Matrix (<em>Targets &mdash; Tune for Your Humanoid &amp; Pulse</em>)</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Direction</th>
+              <th>Angle</th>
+              <th>Baseline LIPM+ICP</th>
+              <th>RL Acrobat</th>
+              <th>Gain</th>
+              <th>Dominant Recovery Motion</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+      <tr>
+        <td class="fw6">Forward (+X)</td>
+        <td class="mono">0°</td>
+        <td class="mono">132 N</td>
+        <td class="mono">188 N</td>
+        <td class="mono fw6">+42%</td>
+        <td>Quick forward step onto ICP ξ + arm counterbalance</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Front-Left</td>
+        <td class="mono">45°</td>
+        <td class="mono">118 N</td>
+        <td class="mono">174 N</td>
+        <td class="mono fw6">+47%</td>
+        <td>Diagonal crossover/lateral sidestep + hip yaw twist</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Left (+Y)</td>
+        <td class="mono">90°</td>
+        <td class="mono">104 N</td>
+        <td class="mono">162 N</td>
+        <td class="mono fw6">+56%</td>
+        <td>Side-step widening support polygon immediately</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Back-Left</td>
+        <td class="mono">135°</td>
+        <td class="mono">96 N</td>
+        <td class="mono">148 N</td>
+        <td class="mono fw6">+54%</td>
+        <td>Backward diagonal catch step + bent-knee crouch</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Backward (−X)</td>
+        <td class="mono">180°</td>
+        <td class="mono">92 N</td>
+        <td class="mono">144 N</td>
+        <td class="mono fw6">+57%</td>
+        <td>Short heel edge — fastest backward step required!</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Back-Right</td>
+        <td class="mono">225°</td>
+        <td class="mono">98 N</td>
+        <td class="mono">150 N</td>
+        <td class="mono fw6">+53%</td>
+        <td>Backward diagonal catch step + torso lean forward</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Right (−Y)</td>
+        <td class="mono">270°</td>
+        <td class="mono">106 N</td>
+        <td class="mono">164 N</td>
+        <td class="mono fw6">+55%</td>
+        <td>Wide right catch step stabilizing lateral roll</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Front-Right</td>
+        <td class="mono">315°</td>
+        <td class="mono">120 N</td>
+        <td class="mono">176 N</td>
+        <td class="mono fw6">+47%</td>
+        <td>Diagonal catch step + opposite arm pitch swing</td>
+      </tr>
+    
+          </tbody>
+        </table>
+      </div>
+      <div class="scoreboard-grid">
+        <div class="score-tile">
+          <div class="score-val">144&ndash;188 N</div>
+          <div class="score-lbl">Target: Push force survived (0.15 s pulse, 8 directions)</div>
+        </div>
+        <div class="score-tile">
+          <div class="score-val">&ge; 90%</div>
+          <div class="score-lbl">Target: Fall predictor recall on disjoint episodes</div>
+        </div>
+        <div class="score-tile">
+          <div class="score-val">20+ m</div>
+          <div class="score-lbl">Target: Rough-terrain walk + sample carry distance</div>
+        </div>
+        <div class="score-tile">
+          <div class="score-val">+51% Gain</div>
+          <div class="score-lbl">Target: RL Acrobat push survival vs. LIPM baseline</div>
+        </div>
+        <div class="score-tile">
+          <div class="score-val">&lt; 3 ms</div>
+          <div class="score-lbl">Target: Single-CPU fall-predictor inference latency</div>
+        </div>
+        <div class="score-tile">
+          <div class="score-val">&le; 15% Drift</div>
+          <div class="score-lbl">Target: Isaac Lab &harr; MuJoCo sim2sim parity tolerance</div>
+        </div>
+      </div>
+      <p class="micro-note"><strong>Note:</strong> All numeric pass thresholds above are <em>targets &mdash; tune</em> to your exact humanoid model (G1 vs. H1), foot size, friction range, and push pulse width.</p>
+      <h3>Required Deliverables</h3>
+      <ul class="deliv-list">
+        <li><strong>Push Test Video + Survival Chart (PDF/PNG):</strong> side-by-side clip of 135 N +X shove, weakest heel push (&minus;X, 180&deg;), and rough slope sample carry alongside the 8-direction polar Survival Chart.</li>
+        <li><strong>Complete Codebase + Locked Contracts:</strong> <code>part1_sim</code> &rarr; <code>part10_isaac</code> sharing <code>contracts/topics.py</code> and <code>joint_manifest.json</code>.</li>
+        <li><strong>Gazebo Lean Table + MuJoCo Parity Log:</strong> CSV + plot confirming foot size &times; friction effects and honest Gazebo limits.</li>
+        <li><strong>Fall Predictor Disjoint Report:</strong> precision/recall (&ge; 90% target), false-alarm rate, and CPU inference latency ms.</li>
+        <li><strong>Hardware Ladder Safety Log &amp; Calibration JSON:</strong> photo of fuse/E-stop/harness + measured Sim-vs-Real gap table.</li>
+      </ul>
+      <h3>100-Point Assessment Rubric</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Criterion</th>
+              <th>Evidence Required</th>
+              <th>Pts</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+      <tr>
+        <td class="fw6">Part 0 &amp; 1 · CoM/ZMP/LIPM Math &amp; Python 2D Sim</td>
+        <td>Clear broom-stick analogies, ZMP + ICP math, 2D inverted pendulum falling vs. ankle PD recovery &amp; live plot</td>
+        <td class="mono pts-cell">12</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Part 2 · ROS 2 Humble 5 Nodes &amp; RViz2 Polygon</td>
+        <td>Exact contract (/joint_states, /imu/data, /foot_contact, /com, /zmp, /support_polygon, /push, /fall_alarm) + RViz2 markers</td>
+        <td class="mono pts-cell">10</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Part 3 &amp; 4 · Gazebo Lean Table &amp; MuJoCo Parity</td>
+        <td>Honest Gazebo static lean table (foot size × friction) + MuJoCo Unitree G1 push sweeps via mujoco_ros2_control</td>
+        <td class="mono pts-cell">14</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Part 5 · Classical LIPM + Capture Point &amp; Sample Path</td>
+        <td>Ankle/hip/step strategy switcher + obstacle-free min-risk footstep planner retrieving &amp; returning sample capsule</td>
+        <td class="mono pts-cell">14</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Part 6 · Fall Predictor NN (0.5 s Horizon)</td>
+        <td>1D-CNN/GRU on disjoint push episodes hitting ≥ 90% recall target, direction output &amp; measured inference latency</td>
+        <td class="mono pts-cell">12</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Part 7 &amp; 8 · RL &quot;Acrobat&quot; + PySide6 Push Cockpit</td>
+        <td>Curriculum + DR + honest SB3 notes; beats Part 5 baseline; live support polygon/CoM/ZMP GUI + Push btn + policy toggle</td>
+        <td class="mono pts-cell">14</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Part 9 · Hardware Ladder &amp; Harness Safety</td>
+        <td>Rung 1/2/3 completed safely with current limits / overhead harness + measurement protocol &amp; Sim-vs-Real gap table</td>
+        <td class="mono pts-cell">12</td>
+      </tr>
+    
+
+      <tr>
+        <td class="fw6">Part 10 &amp; Portfolio · Isaac Lab + Survival Chart</td>
+        <td>G1/H1 parallel RL (rsl_rl/skrl/sb3), unseen terrain/push test, MuJoCo sim2sim check &amp; Push Test Video + Survival Chart</td>
+        <td class="mono pts-cell">12</td>
+      </tr>
+    
+            <tr class="total-row">
+              <td colspan="2" class="fw6">Total Score</td>
+              <td class="mono pts-cell fw6">100</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 15 RESOURCES & INSTRUCTOR NOTES -->
+    <section id="nf-resources-notes" class="card resources-card">
+      <div class="section-head">
+        <span class="sec-num">15</span>
+        <div>
+          <h2>Free Verified Resources &amp; Optional Challenges</h2>
+          <p>Official BSD-3-Clause humanoid assets, ROS 2 bridges, Isaac Lab documentation &amp; stretch ideas</p>
+        </div>
+      </div>
+      <ul class="res-list">
+        
+      <li>
+        <a href="https://github.com/google-deepmind/mujoco_menagerie" target="_blank" rel="noreferrer">MuJoCo Menagerie (Unitree G1 &amp; H1 — BSD-3-Clause)</a>
+        <span>Official verified MJCF humanoid models (G1 29-DoF, H1 19-DoF) under BSD-3-Clause licence.</span>
+      </li>
+    
+
+      <li>
+        <a href="https://github.com/unitreerobotics/unitree_ros2" target="_blank" rel="noreferrer">Unitree ROS 2 Descriptions (unitree_ros2 / g1_description)</a>
+        <span>Official URDF/Xacro meshes and joint configs for Unitree G1 (23/29-DoF) and H1 humanoids.</span>
+      </li>
+    
+
+      <li>
+        <a href="https://github.com/moveit/mujoco_ros2_control/tree/humble" target="_blank" rel="noreferrer">mujoco_ros2_control (Humble Branch)</a>
+        <span>moveit/mujoco_ros2_control (humble branch) &amp; ros-controls upstream MujocoSystemInterface.</span>
+      </li>
+    
+
+      <li>
+        <a href="https://isaac-sim.github.io/IsaacLab/main/source/overview/environments.html" target="_blank" rel="noreferrer">NVIDIA Isaac Lab — Built-in Humanoid Locomotion Tasks</a>
+        <span>Verified Isaac-Velocity-Rough-G1-v0, Isaac-Velocity-Flat-G1-v0 &amp; Isaac-Velocity-Rough-H1-v0 configs.</span>
+      </li>
+    
+
+      <li>
+        <a href="https://isaac-sim.github.io/IsaacLab/main/source/overview/reinforcement-learning/rl_existing_scripts.html" target="_blank" rel="noreferrer">NVIDIA Isaac Lab — RL Workflows (rsl_rl, skrl, sb3)</a>
+        <span>Official reinforcement learning wrappers comparing rsl_rl (recommended for G1/H1), skrl, and SB3.</span>
+      </li>
+    
+
+      <li>
+        <a href="https://stable-baselines3.readthedocs.io/" target="_blank" rel="noreferrer">Stable-Baselines3 Documentation</a>
+        <span>PPO/SAC baseline library for Part 7 single/low-env experiments &amp; curriculum prototypes.</span>
+      </li>
+    
+
+      <li>
+        <a href="https://docs.ros.org/en/humble/index.html" target="_blank" rel="noreferrer">ROS 2 Humble &amp; RViz2 Marker Visualization</a>
+        <span>Publishing PolygonStamped, PointStamped &amp; Arrow Markers for CoM, ZMP, support polygon &amp; push vectors.</span>
+      </li>
+    
+      </ul>
+      <h3>Optional Stretch Challenges</h3>
+      <ol class="tight-list">
+        <li><strong>Get-Up Recovery Policy:</strong> train a second RL Acrobat skill in MuJoCo/Isaac Lab to stand back up after a full knock-down fall.</li>
+        <li><strong>Stair &amp; Curb Climb:</strong> extend the Part 5 footstep planner and Part 10 heightfield curriculum to climb 12 cm curbs while carrying the sample.</li>
+        <li><strong>Online CoM Payload Estimator:</strong> detect sudden +2 kg sample pickup inside the IMU/torque stream and shift LIPM mass parameters live.</li>
+      </ol>
+    </section>
+
+    <section class="card instructor-card">
+      <h3>Notes for the Instructor</h3>
+      <ul class="notes-list">
+        <li><strong>Series Finale (Projects 1&ndash;4):</strong> Complete progression across 1. Mobile Robot (<em>Slip Hunter</em>) &rarr; 2. Drone (<em>Gust Rider</em>) &rarr; 3. Industrial Arm (<em>Wear Watcher</em>) &rarr; 4. Humanoid (<em>Never Fall</em>). Every project shares the obstacle-avoidance + minimum-risk/energy path + sample retrieval + Any-AI Playbook structure.</li>
+        <li><strong>Verified Assets &amp; Licences:</strong> Unitree G1 (29-DoF standard / 23-DoF variant) and Unitree H1 (19-DoF) are verified under <strong>BSD-3-Clause</strong> in MuJoCo Menagerie and <code>unitree_ros2</code>. ROS 2 Humble bridge uses <code>moveit/mujoco_ros2_control</code> (<code>humble</code> branch) / upstream <code>ros-controls/mujoco_ros2_control</code>.</li>
+        <li><strong>Honesty Gates:</strong> Expect students to document why Gazebo Fortress stays static-lean only, why standard single-CPU SB3 struggles on 29-DoF humanoids without locking upper body / switching to <code>rsl_rl</code>, and why Rung 3 mini-humanoid hardware scores on harnessed standing + gentle push recovery rather than free walking.</li>
+        <li><strong>Verified Isaac Lab Configs &amp; Safety:</strong> Confirm built-in task IDs <code>Isaac-Velocity-Rough-G1-v0</code>, <code>Isaac-Velocity-Flat-G1-v0</code>, and <code>Isaac-Velocity-Rough-H1-v0</code>. Require physical inspection of fuses, E-stops, and overhead bungee harnesses before powering Rung 3 hardware.</li>
+      </ul>
+    </section>
+  </div>
+  
+  <div class="screen-footer no-print">Never Fall — Humanoid Project 4 · A4 Print-Ready Student Sheet</div>
+  <script>
+    const STORAGE_KEY = 'humanoid_never_fall_checklist_v1';
+    function toggleChecklist() {
+      const inputs = document.querySelectorAll('.chk-row input[type="checkbox"]');
+      const state = {};
+      let done = 0;
+      inputs.forEach((el) => {
+        state[el.id] = el.checked;
+        if (el.checked) done++;
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const counter = document.getElementById('checklist-counter');
+      if (counter) counter.textContent = done + ' / ' + inputs.length + ' done';
+    }
+    (function restore() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        const inputs = document.querySelectorAll('.chk-row input[type="checkbox"]');
+        let done = 0;
+        inputs.forEach((el) => {
+          if (saved[el.id]) {
+            el.checked = true;
+            done++;
+          }
+        });
+        const counter = document.getElementById('checklist-counter');
+        if (counter) counter.textContent = done + ' / ' + inputs.length + ' done';
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>

@@ -35,6 +35,8 @@ export interface ResourceLink {
 }
 
 export type TaskId =
+  | 'space-inspector-gazebo'
+  | 'humanoid-never-fall'
   | 'industrial-arm-wear-watcher'
   | 'drone-gust-rider'
   | 'mobile-rover-isaac'
@@ -43,9 +45,24 @@ export type TaskId =
   | 'obstacle-avoidance'
   | 'drone-qr-code';
 
+export type TaskTopicId =
+  | 'paper-1-python'
+  | 'paper-2-ros2'
+  | 'advanced-isaac-series';
+
+export interface TaskTopicGroup {
+  id: TaskTopicId;
+  tabLabel: string;
+  title: string;
+  subtitle: string;
+  moduleRef: string;
+}
+
 export interface TaskDefinition {
   id: TaskId;
   orderNumber: string;
+  topicId: TaskTopicId;
+  courseModuleRef: string;
   title: string;
   shortTitle: string;
   categoryLabel: string;

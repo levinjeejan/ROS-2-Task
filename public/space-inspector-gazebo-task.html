@@ -1,0 +1,3361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Space Inspector – Task 2: The Gazebo Digital Twin</title>
+  <meta name="description" content="Advanced print-ready student task sheet for building a zero-gravity Gazebo Fortress digital twin bridged into ROS 2 Humble, RViz2, and the Space Inspector dashboard." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+  :root {
+    --bg-canvas: #D8DADF;
+    --bg-card: #EAEBEC;
+    --bg-inset: #E4E5E7;
+    --ink: #262626;
+    --ink-muted: #5A5D62;
+    --border: #C8CACD;
+    --border-strong: #9EA3A8;
+    --orange: #F2541B;
+    --orange-ink: #C93B08;
+    --silver: #9EA3A8;
+    --lime: #A4C639;
+    --lime-ink: #4D6310;
+    --code-bg: #222426;
+    --code-fg: #E6E8EB;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-canvas);
+    color: var(--ink);
+    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 13.5px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono, code, pre {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .num { font-variant-numeric: tabular-nums; text-align: right; }
+  .fw6 { font-weight: 600; }
+
+  .sheet-doc {
+    width: 100%;
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 16px 0 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-x: clip;
+  }
+
+  body.standalone-sheet .sheet-doc {
+    padding: 18px 14px 32px;
+  }
+
+  .card {
+    position: relative;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    min-width: 0;
+    scroll-margin-top: 78px;
+    box-shadow: 0 12px 32px rgba(38, 38, 38, 0.06);
+  }
+
+  .pdf-export-page {
+    width: 794px;
+    height: 1123px;
+    background: #EAEBEC;
+    color: #262626;
+    padding: 36px 42px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-sizing: border-box;
+    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .pdf-export-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #C8CACD;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    color: #5A5D62;
+  }
+  .pdf-export-head strong { color: #262626; font-weight: 700; }
+  .pdf-export-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .pdf-export-page .card {
+    background: #F4F5F6;
+    box-shadow: none;
+    padding: 12px 15px;
+    border-radius: 10px;
+  }
+  .pdf-export-page .blueprint-header {
+    background-color: #EFF0F2;
+  }
+  .pdf-export-page code {
+    border: none;
+    border-radius: 0;
+    padding: 0 1px;
+    background: transparent;
+    font-weight: 600;
+    color: #1F2124;
+  }
+  .pdf-export-page .code-shell pre code {
+    background: transparent;
+    font-weight: 400;
+    color: var(--code-fg);
+    padding: 0;
+  }
+  .pdf-export-page .callout-question > div {
+    min-width: 0;
+    flex: 1;
+  }
+  .pdf-export-page .code-shell pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 9.2px;
+    line-height: 1.32;
+    padding: 8px 11px;
+  }
+  .pdf-export-page .data-table {
+    font-size: 11px;
+  }
+  .pdf-export-page .data-table th,
+  .pdf-export-page .data-table td {
+    padding: 5.5px 7px;
+  }
+  .pdf-export-page .data-table td.mono {
+    font-size: 8.9px;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+  .contracts-table {
+    table-layout: fixed;
+  }
+  .contracts-table td {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .contracts-table th:nth-child(1) { width: 20%; }
+  .contracts-table th:nth-child(2) { width: 19%; }
+  .contracts-table th:nth-child(3) { width: 21%; }
+  .contracts-table th:nth-child(4) { width: 26%; }
+  .contracts-table th:nth-child(5) { width: 14%; }
+  .contracts-table td:nth-child(1),
+  .contracts-table td:nth-child(2),
+  .contracts-table td:nth-child(4) { font-size: 9.6px; word-break: normal; overflow-wrap: break-word; }
+  .rl-space-table th:nth-child(3),
+  .rl-space-table td:nth-child(3) {
+    white-space: nowrap;
+  }
+  .pdf-export-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid #C8CACD;
+    padding-top: 8px;
+    margin-top: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    color: #5A5D62;
+  }
+  .pdf-export-foot .page-num { color: #262626; font-weight: 600; }
+
+  .header-card,
+  .checklist-card,
+  .mindmap-card,
+  .concept-card,
+  .expected-card,
+  .deliverables-card,
+  .rubric-card,
+  .resources-card,
+  .instructor-card,
+  .code-group {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .screw {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #D7D9DC 0%, #9EA3A8 70%, #7C8187 100%);
+    border: 0.5px solid #8A8F95;
+    pointer-events: none;
+  }
+  .screw.tl { top: 8px; left: 8px; }
+  .screw.tr { top: 8px; right: 8px; }
+  .screw.bl { bottom: 8px; left: 8px; }
+  .screw.br { bottom: 8px; right: 8px; }
+
+  .blueprint-header {
+    background-color: #ECEDEF;
+    background-image:
+      linear-gradient(to right, rgba(158, 163, 168, 0.16) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(158, 163, 168, 0.16) 1px, transparent 1px);
+    background-size: 18px 18px;
+    border-top: 3px solid var(--orange);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 14px;
+  }
+
+  .header-copy { flex: 1; min-width: 0; }
+
+  .kicker-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    margin: 0 0 6px;
+    font-family: 'Sora', sans-serif;
+    font-size: 22.5px;
+    line-height: 1.15;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    line-height: 1.25;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  h3 {
+    margin: 0 0 5px;
+    font-family: 'Sora', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .subtitle {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 13px;
+    max-width: 56ch;
+  }
+
+  .header-svg-wrap {
+    flex-shrink: 0;
+    max-width: 100%;
+    background: rgba(241, 242, 244, 0.85);
+    border-radius: 8px;
+  }
+  .header-svg-wrap svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .prop-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    font-size: 12.5px;
+  }
+  .prop-table th, .prop-table td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .prop-table tr:last-child th, .prop-table tr:last-child td { border-bottom: none; }
+  .prop-table th {
+    width: 155px;
+    color: var(--ink-muted);
+    font-weight: 500;
+    background: var(--bg-inset);
+    border-right: 1px solid var(--border);
+  }
+
+  .prop-priority {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #F6DFD6;
+    color: var(--orange-ink);
+    border: 1px solid #E4A893;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .tag-pill {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 500;
+    margin: 0 4px 3px 0;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 11px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .node-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--orange);
+    flex-shrink: 0;
+  }
+  .node-dot.lime { background: var(--lime); border: 1px solid var(--lime-ink); }
+
+  .part-num {
+    font-size: 11px;
+    font-weight: 600;
+    color: #EAEBEC;
+    background: var(--ink);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  .checklist-counter {
+    margin-left: auto;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--lime-ink);
+    background: #EDF3DB;
+    border: 1px solid #C2D685;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .checklist-list { display: flex; flex-direction: column; gap: 6px; }
+  .chk-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    cursor: pointer;
+    transition: border-color 140ms ease, background 140ms ease;
+  }
+  .chk-row:hover { border-color: var(--border-strong); background: #E9EAEC; }
+  .chk-row input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+  .chk-box {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border-strong);
+    background: #EAEBEC;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .chk-row input:checked + .chk-box {
+    background: var(--orange);
+    border-color: var(--orange-ink);
+  }
+  .chk-row input:checked + .chk-box::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 5px;
+    height: 9px;
+    border: solid #F1F2F4;
+    border-width: 0 2px 2px 0;
+    transform: rotate(42deg);
+  }
+  .chk-row input:checked ~ .chk-text {
+    text-decoration: line-through;
+    color: var(--ink-muted);
+  }
+  .chk-text { flex: 1; font-size: 12.8px; }
+  .chk-ref {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  p { margin: 0 0 9px; }
+  p:last-child { margin-bottom: 0; }
+  .lead { font-size: 13.5px; color: var(--ink); }
+
+  code {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    padding: 0 4px;
+    border-radius: 4px;
+    font-size: 11.8px;
+    color: #1F2124;
+  }
+
+  .build-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .build-strip-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .build-pill {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .concept-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 10px 0 12px;
+  }
+  .concept-item {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .concept-item p { margin: 0; font-size: 12.5px; color: var(--ink-muted); }
+
+  .svg-figure {
+    margin: 10px 0;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .svg-figure svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 8px;
+  }
+  .svg-figure figcaption {
+    margin-top: 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+  }
+
+  .code-shell {
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1px solid #3A3D42;
+    background: var(--code-bg);
+    margin: 8px 0 10px;
+  }
+  .code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #2C2F33;
+    border-bottom: 1px solid #3C4046;
+    padding: 5px 10px;
+  }
+  .code-dots { display: inline-flex; gap: 5px; }
+  .code-dots i {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #5C6168;
+  }
+  .code-dots i:first-child { background: var(--orange); }
+  .code-lang {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: #B4B8BE;
+  }
+  .code-shell pre {
+    margin: 0;
+    padding: 10px 13px;
+    overflow-x: auto;
+    color: var(--code-fg);
+    font-size: 11px;
+    line-height: 1.45;
+    tab-size: 4;
+  }
+  .code-shell pre code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+  .kw { color: #FF8254; font-weight: 600; }
+
+  .verify-tag {
+    display: inline-block;
+    background: var(--orange);
+    color: #F4F5F6;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 0 5px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    vertical-align: middle;
+  }
+  .given-badge {
+    display: inline-block;
+    background: #DFE1E4;
+    border: 1px solid #B6BAC0;
+    color: #262626;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 0 5px;
+    border-radius: 3px;
+  }
+  .turn-badge {
+    display: inline-block;
+    background: #F6DFD6;
+    border: 1px solid #E4A893;
+    color: var(--orange-ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 0 5px;
+    border-radius: 3px;
+  }
+
+  .split-two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 8px 0;
+    align-items: stretch;
+  }
+  .split-two.align-top { align-items: start; }
+
+  .callout-info {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    margin: 8px 0;
+  }
+  .callout-question {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #F6ECE8;
+    border: 1px solid #E4A893;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 10px 0 2px;
+    font-size: 12.5px;
+  }
+  .q-icon { font-size: 17px; line-height: 1.2; flex-shrink: 0; }
+
+  .capture-slot {
+    border: 1.5px dashed var(--border-strong);
+    background: var(--bg-inset);
+    border-radius: 8px;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 5px;
+    min-height: 148px;
+    color: var(--ink-muted);
+    font-size: 12px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .capture-slot strong { color: var(--ink); font-size: 12.5px; }
+  .cam-glyph { font-size: 20px; }
+
+  .tips-list, .deliv-list, .res-list, .adv-list, .notes-list {
+    margin: 6px 0 8px;
+    padding-left: 18px;
+  }
+  .tips-list li, .deliv-list li, .res-list li, .adv-list li, .notes-list li {
+    margin-bottom: 5px;
+    font-size: 12.8px;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 8px 0 4px;
+    font-size: 12.2px;
+  }
+  .data-table th, .data-table td {
+    padding: 7px 9px;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .data-table th:last-child, .data-table td:last-child { border-right: none; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table thead th {
+    background: #DFE1E4;
+    font-family: 'Sora', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .total-row td { background: #DFE1E4; }
+  .winner-row td { background: #EDF3DB; font-weight: 600; }
+
+  .expected-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+  .scoreboard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .score-tile {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .score-val {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--orange-ink);
+    margin-bottom: 3px;
+  }
+  .score-lbl { font-size: 11.8px; color: var(--ink-muted); }
+
+  .success-box {
+    background: #EDF3DB;
+    border: 1px solid #B5CA74;
+    border-radius: 8px;
+    padding: 11px 14px;
+  }
+  .done-copy { margin: 0; font-size: 12.8px; color: #262626; }
+
+  .res-list a {
+    color: var(--orange-ink);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(201, 59, 8, 0.35);
+  }
+  .res-list a:hover { border-bottom-color: var(--orange-ink); }
+  .res-desc { color: var(--ink-muted); }
+
+  .micro-note { font-size: 11.5px; color: var(--ink-muted); margin-top: 4px; }
+
+  .instructor-card {
+    background: #E8E9EC;
+    border-style: dashed;
+  }
+
+  .day-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #262626;
+    color: #EAEBEC;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-family: 'Sora', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .day-banner .day-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: #A4C639;
+  }
+
+  .time-budget {
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    margin: 8px 0;
+  }
+  .palette-card {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 11.5px;
+  }
+  .swatch-row {
+    display: flex;
+    gap: 4px;
+    margin: 6px 0;
+  }
+  .swatch-chip {
+    height: 16px;
+    flex: 1;
+    border-radius: 3px;
+    border: 1px solid rgba(38,38,38,0.18);
+  }
+
+  .cutline-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .cutline-must {
+    background: #EDF3DB;
+    border: 1px solid #B5CA74;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .cutline-stretch {
+    background: var(--bg-inset);
+    border: 1px dashed var(--border-strong);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .ticket-box {
+    background: #F4F5F6;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin: 8px 0;
+    font-size: 12px;
+  }
+  .ticket-box .ticket-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--orange-ink);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 3px;
+    display: block;
+  }
+  .ruthless-box {
+    background: #F6DFD6;
+    border: 1px solid #E4A893;
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin: 8px 0;
+    font-size: 12px;
+  }
+
+  @media (max-width: 720px) {
+    .palette-grid, .cutline-grid { grid-template-columns: 1fr; }
+  }
+
+  .standalone-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(228, 229, 231, 0.95);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(6px);
+  }
+  .standalone-bar-inner {
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .standalone-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Sora', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .standalone-print-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--ink);
+    color: #F1F2F4;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .standalone-print-btn:hover { background: #383A3E; }
+
+  .screen-footer {
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-muted);
+    padding: 8px 0 22px;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 13mm 12mm 16mm 12mm;
+    @top-left {
+      content: "SPACE INSPECTOR – TASK 2: THE GAZEBO DIGITAL TWIN";
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7.5pt;
+      color: #6B7076;
+    }
+    @top-right {
+      content: "ROS 2 HUMBLE · GAZEBO FORTRESS · RVIZ2";
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7.5pt;
+      color: #6B7076;
+    }
+    @bottom-center {
+      content: "Space Inspector Task 2 · page " counter(page);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5pt;
+      color: #4A4D52;
+    }
+  }
+
+  @media print {
+    html, body {
+      background: #FFFFFF !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .no-print, .screen-footer {
+      display: none !important;
+    }
+    .sheet-doc {
+      max-width: none;
+      padding: 0;
+      gap: 11px;
+    }
+    .card {
+      background: #F7F8F9 !important;
+      border: 1px solid #C8CACD !important;
+      box-shadow: none !important;
+      padding: 13px 15px;
+    }
+    .blueprint-header {
+      background-color: #F2F3F5 !important;
+    }
+    .code-shell pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 9.2px;
+      line-height: 1.32;
+      padding: 8px 11px;
+    }
+    .data-table {
+      font-size: 11px;
+    }
+    .data-table th,
+    .data-table td {
+      padding: 5.5px 7px;
+    }
+    .data-table td {
+      overflow-wrap: break-word;
+    }
+    .data-table td.mono {
+      font-size: 9px;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .header-top { flex-direction: column; align-items: flex-start; }
+    .concept-grid, .split-two, .build-strip, .build-strip-4, .scoreboard-grid { grid-template-columns: 1fr; }
+    .prop-table th { width: 115px; }
+    .data-table {
+      width: 100%;
+      table-layout: fixed;
+      font-size: 10.5px;
+    }
+    .data-table th, .data-table td {
+      padding: 5px 5px;
+    }
+    .data-table td {
+      overflow-wrap: break-word;
+      word-break: normal;
+    }
+    .contracts-table {
+      display: block;
+      table-layout: auto;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+  }
+</style>
+</head>
+<body class="standalone-sheet">
+  <main class="sheet-doc">
+    
+  <!-- COVER -->
+  <section id="sigz-cover" class="card header-card blueprint-header">
+    <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+    <div class="header-top">
+      <div class="header-copy">
+        <div class="kicker-line">
+          <span class="node-dot" aria-hidden="true"></span>
+          <span>SPACE INSPECTOR SERIES &middot; TASK 2 OF 2 &middot; DIGITAL TWIN</span>
+        </div>
+        <h1>Space Inspector – Task 2: The Gazebo Digital Twin</h1>
+        <p class="subtitle">
+          Replace the fake 2D world from Task 1 with a real zero-gravity physics world in <strong>Gazebo Fortress</strong>, bridge every sensor into <strong>ROS 2 Humble</strong>, visualize RGB, thermal and depth feeds in <strong>RViz2</strong>, and drive the <strong>exact same dashboard</strong> through a new <code>Ros2Source</code> plug-in.
+        </p>
+      </div>
+      <div class="header-svg-wrap">
+  <svg width="210" height="132" viewBox="0 0 210 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minimalist blueprint line-art of an inspector robot beside a satellite with solar panels and orange status LED">
+    <rect x="1" y="1" width="208" height="130" rx="8" fill="#E4E5E7" stroke="#C8CACD"/>
+    <text x="10" y="16" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="6.8" fill="#5A5D62" letter-spacing="0.06em">ILLUSTRATION · DIGITAL TWIN</text>
+    <!-- Faint orbit arc -->
+    <path d="M18,108 Q105,22 194,96" fill="none" stroke="#C8CACD" stroke-width="1" stroke-dasharray="3 3"/>
+    <!-- Satellite left wing -->
+    <rect x="92" y="54" width="38" height="22" rx="1.5" fill="#F4F5F6" stroke="#262626" stroke-width="1.2"/>
+    <line x1="104.6" y1="54" x2="104.6" y2="76" stroke="#9EA3A8" stroke-width="0.8"/>
+    <line x1="117.3" y1="54" x2="117.3" y2="76" stroke="#9EA3A8" stroke-width="0.8"/>
+    <line x1="92" y1="65" x2="130" y2="65" stroke="#9EA3A8" stroke-width="0.8"/>
+    <!-- Satellite right wing -->
+    <rect x="158" y="54" width="38" height="22" rx="1.5" fill="#F4F5F6" stroke="#262626" stroke-width="1.2"/>
+    <line x1="170.6" y1="54" x2="170.6" y2="76" stroke="#9EA3A8" stroke-width="0.8"/>
+    <line x1="183.3" y1="54" x2="183.3" y2="76" stroke="#9EA3A8" stroke-width="0.8"/>
+    <line x1="158" y1="65" x2="196" y2="65" stroke="#9EA3A8" stroke-width="0.8"/>
+    <!-- Satellite bus -->
+    <rect x="130" y="48" width="28" height="34" rx="2.5" fill="#262626" stroke="#262626" stroke-width="1.2"/>
+    <rect x="135" y="54" width="18" height="10" rx="1" fill="#3A3D42"/>
+    <!-- Dish antenna -->
+    <line x1="144" y1="48" x2="144" y2="39" stroke="#262626" stroke-width="1.3"/>
+    <path d="M133,34 Q144,44 155,34" fill="none" stroke="#262626" stroke-width="1.4"/>
+    <circle cx="144" cy="34" r="1.8" fill="#F2541B"/>
+    <!-- Hot spot crack glow -->
+    <circle cx="111" cy="60" r="3.2" fill="#F2541B" opacity="0.9"/>
+    <circle cx="111" cy="60" r="6" fill="none" stroke="#F2541B" stroke-width="0.9" stroke-dasharray="2 2"/>
+    <!-- Inspector free-flyer robot -->
+    <g transform="translate(36,46)">
+      <!-- FOV cone -->
+      <polygon points="34,19 72,7 72,31" fill="#F2541B" opacity="0.12"/>
+      <line x1="34" y1="19" x2="72" y2="7" stroke="#F2541B" stroke-width="0.8" stroke-dasharray="2 2"/>
+      <line x1="34" y1="19" x2="72" y2="31" stroke="#F2541B" stroke-width="0.8" stroke-dasharray="2 2"/>
+      <!-- Body cube -->
+      <rect x="4" y="5" width="30" height="28" rx="5" fill="#F4F5F6" stroke="#262626" stroke-width="1.5"/>
+      <!-- Camera lens -->
+      <circle cx="29" cy="19" r="5" fill="#262626"/>
+      <circle cx="29" cy="19" r="2.2" fill="#9EA3A8"/>
+      <!-- Status LED -->
+      <circle cx="11" cy="11" r="2.6" fill="#F2541B"/>
+      <!-- Thruster nozzles -->
+      <rect x="-1" y="10" width="5" height="6" rx="1" fill="#9EA3A8" stroke="#262626" stroke-width="0.8"/>
+      <rect x="-1" y="22" width="5" height="6" rx="1" fill="#9EA3A8" stroke="#262626" stroke-width="0.8"/>
+      <line x1="-2" y1="13" x2="-9" y2="13" stroke="#F2541B" stroke-width="1.3" stroke-linecap="round"/>
+      <line x1="-2" y1="25" x2="-7" y2="25" stroke="#F2541B" stroke-width="1.1" stroke-linecap="round"/>
+      <!-- Range ray bottom -->
+      <rect x="13" y="33" width="12" height="3" fill="#262626"/>
+    </g>
+    <text x="105" y="121" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7" fill="#5A5D62">GRAVITY 0 0 0 · FORTRESS + HUMBLE + RVIZ2</text>
+  </svg></div>
+    </div>
+
+    <table class="prop-table">
+      <tbody><tr><th>Field</th><td><span class="tag-pill">ROS 2</span> <span class="tag-pill">Gazebo</span> <span class="tag-pill">RViz2</span> <span class="tag-pill">Physics</span> <span class="tag-pill">Computer Vision</span></td></tr><tr><th>Difficulty</th><td><span class="prop-priority">Advanced</span></td></tr><tr><th>Builds on</th><td>Space Inspector – Task 1</td></tr><tr><th>New skill</th><td>Digital twin</td></tr></tbody>
+    </table>
+
+    <div class="callout-info" style="margin-top:12px;">
+      <strong>What a Digital Twin Is (Plain Words):</strong> A digital twin is a video-game copy of a real spacecraft that obeys real physics. When you fire a thruster, the robot really drifts, spins, bounces off a solar panel, and drains battery. Everything downstream of <code>SensorSource</code> from Task 1 stays untouched.
+    </div>
+  </section>
+
+  <!-- 00 BIG PICTURE -->
+  <section id="sigz-big-picture" class="card mindmap-card">
+    
+    <div class="section-head">
+      <span class="sec-num">00</span>
+      <div>
+        <h2>Big Picture &amp; Same Core, New World</h2>
+        <p>Mind map, end-to-end data path &amp; Task 1 → Task 2 adapter swap</p>
+      </div>
+    </div>
+  
+    
+    <figure class="svg-figure">
+      
+  <svg viewBox="0 0 700 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Whole-project mind map for Space Inspector Task 2 Gazebo Digital Twin">
+    <rect x="1" y="1" width="698" height="223" rx="8" fill="#F4F5F6" stroke="#C8CACD"/>
+    <text x="14" y="18" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8.2" font-weight="600" fill="#5A5D62">ILLUSTRATION · 01 WHOLE-PROJECT MIND MAP (PARTS 0–10)</text>
+    <!-- Lines -->
+    <g stroke="#9EA3A8" stroke-width="1.4" fill="none">
+      <path d="M275,112 C230,112 225,58 175,58"/>
+      <path d="M275,112 C225,112 225,112 175,112"/>
+      <path d="M275,112 C230,112 225,168 175,168"/>
+      <path d="M425,112 C470,112 475,58 525,58"/>
+      <path d="M425,112 C475,112 475,112 525,112"/>
+      <path d="M425,112 C470,112 475,168 525,168"/>
+    </g>
+    <!-- Center hub -->
+    <rect x="275" y="82" width="150" height="60" rx="10" fill="#262626"/>
+    <circle cx="290" cy="96" r="3.5" fill="#F2541B"/>
+    <text x="350" y="106" text-anchor="middle" font-family="'Sora', 'Inter Tight', sans-serif" font-size="11.5" font-weight="800" fill="#EAEBEC">SPACE INSPECTOR</text>
+    <text x="350" y="122" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8" fill="#F2541B">TASK 2 · DIGITAL TWIN</text>
+    <text x="350" y="134" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7" fill="#9EA3A8">Same core · Real physics</text>
+    <!-- Left nodes -->
+    <g>
+      <rect x="24" y="34" width="152" height="46" rx="7" fill="#EAEBEC" stroke="#262626" stroke-width="1.2"/>
+      <text x="100" y="53" text-anchor="middle" font-family="'Sora', 'Inter Tight', sans-serif" font-size="9.5" font-weight="700" fill="#262626">1. World &amp; Robot SDF</text>
+      <text x="100" y="68" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.5" fill="#5A5D62">Zero-g · sun · manifest</text>
+
+      <rect x="24" y="90" width="152" height="46" rx="7" fill="#EAEBEC" stroke="#262626" stroke-width="1.2"/>
+      <text x="100" y="109" text-anchor="middle" font-family="'Sora', 'Inter Tight', sans-serif" font-size="9.5" font-weight="700" fill="#262626">2. Bridge &amp; Sensors</text>
+      <text x="100" y="124" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.5" fill="#5A5D62">ros_gz · Kelvin · Rad/Comms</text>
+
+      <rect x="24" y="146" width="152" height="46" rx="7" fill="#EAEBEC" stroke="#262626" stroke-width="1.2"/>
+      <text x="100" y="165" text-anchor="middle" font-family="'Sora', 'Inter Tight', sans-serif" font-size="9.5" font-weight="700" fill="#262626">3. Thrusters &amp; Safety</text>
+      <text x="100" y="180" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.5" fill="#5A5D62">PID · wrench · E-stop gate</text>
+    </g>
+    <!-- Right nodes -->
+    <g>
+      <rect x="524" y="34" width="152" height="46" rx="7" fill="#EAEBEC" stroke="#262626" stroke-width="1.2"/>
+      <text x="600" y="53" text-anchor="middle" font-family="'Sora', 'Inter Tight', sans-serif" font-size="9.5" font-weight="700" fill="#262626">4. Vision &amp; 3D Project</text>
+      <text x="600" y="68" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.5" fill="#5A5D62">RGB+Therm+Depth → world XYZ</text>
+
+      <rect x="524" y="90" width="152" height="46" rx="7" fill="#EAEBEC" stroke="#262626" stroke-width="1.2"/>
+      <text x="600" y="109" text-anchor="middle" font-family="'Sora', 'Inter Tight', sans-serif" font-size="9.5" font-weight="700" fill="#262626">5. RViz2 &amp; PlotJuggler</text>
+      <text x="600" y="124" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.5" fill="#5A5D62">3 Images · PC2 · Markers</text>
+
+      <rect x="524" y="146" width="152" height="46" rx="7" fill="#EAEBEC" stroke="#262626" stroke-width="1.2"/>
+      <text x="600" y="165" text-anchor="middle" font-family="'Sora', 'Inter Tight', sans-serif" font-size="9.5" font-weight="700" fill="#262626">6. Dashboard &amp; Replay</text>
+      <text x="600" y="180" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.5" fill="#5A5D62">SOURCE=gazebo · rosbag2</text>
+    </g>
+    <text x="350" y="211" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.5" fill="#5A5D62">Staircase: Part 0 Primer → Part 1–4 Twin &amp; Bridge → Part 5–7 Physics &amp; Vision → Part 8–10 RViz2, Dashboard &amp; Proof</text>
+  </svg>
+      <figcaption>Illustration — Whole-project mind map linking Gazebo Fortress physics, ros_gz_bridge, custom sensors, vision projection, RViz2, and the unchanged Task 1 dashboard.</figcaption>
+    </figure>
+  
+    
+    <figure class="svg-figure">
+      
+  <svg viewBox="0 0 700 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="End-to-end data path from Gazebo Fortress through ros_gz_bridge and ROS 2 nodes into Ros2Source, Task 1 bus, and dashboard">
+    <rect x="1" y="1" width="698" height="130" rx="8" fill="#F4F5F6" stroke="#C8CACD"/>
+    <text x="14" y="18" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8.2" font-weight="600" fill="#5A5D62">ILLUSTRATION · 02 DATA-PATH FLOWCHART (SENSOR STREAM + COMMAND LOOP)</text>
+    <g font-family="'Sora', 'Inter Tight', sans-serif" text-anchor="middle">
+      <rect x="18" y="38" width="96" height="46" rx="6" fill="#262626"/>
+      <text x="66" y="57" font-size="9.5" font-weight="700" fill="#EAEBEC">Gazebo</text>
+      <text x="66" y="72" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7" fill="#A4C639">Fortress · 0-g</text>
+
+      <rect x="136" y="38" width="96" height="46" rx="6" fill="#EAEBEC" stroke="#F2541B" stroke-width="1.5"/>
+      <text x="184" y="57" font-size="9.5" font-weight="700" fill="#262626">ros_gz_bridge</text>
+      <text x="184" y="72" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7" fill="#C93B08">YAML translator</text>
+
+      <rect x="254" y="38" width="106" height="46" rx="6" fill="#EAEBEC" stroke="#262626" stroke-width="1.2"/>
+      <text x="307" y="57" font-size="9.5" font-weight="700" fill="#262626">ROS 2 Nodes</text>
+      <text x="307" y="72" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7" fill="#5A5D62">Rad · Vision · PID</text>
+
+      <rect x="382" y="38" width="96" height="46" rx="6" fill="#EAEBEC" stroke="#F2541B" stroke-width="1.5"/>
+      <text x="430" y="57" font-size="9.5" font-weight="700" fill="#262626">Ros2Source</text>
+      <text x="430" y="72" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7" fill="#C93B08">SOURCE=gazebo</text>
+
+      <rect x="500" y="38" width="84" height="46" rx="6" fill="#262626"/>
+      <text x="542" y="57" font-size="9.5" font-weight="700" fill="#EAEBEC">Task 1 Bus</text>
+      <text x="542" y="72" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7" fill="#9EA3A8">Unchanged!</text>
+
+      <rect x="606" y="38" width="76" height="46" rx="6" fill="#EAEBEC" stroke="#262626" stroke-width="1.2"/>
+      <text x="644" y="57" font-size="9.5" font-weight="700" fill="#262626">Dashboard</text>
+      <text x="644" y="72" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7" fill="#5A5D62">SSE + Replay</text>
+    </g>
+    <!-- Forward arrows -->
+    <g stroke="#262626" stroke-width="1.5" fill="none">
+      <path d="M114,61 L134,61"/><path d="M232,61 L252,61"/><path d="M360,61 L380,61"/><path d="M478,61 L498,61"/><path d="M584,61 L604,61"/>
+    </g>
+    <g fill="#262626">
+      <polygon points="136,61 130,57 130,65"/><polygon points="254,61 248,57 248,65"/><polygon points="382,61 376,57 376,65"/><polygon points="500,61 494,57 494,65"/><polygon points="606,61 600,57 600,65"/>
+    </g>
+    <!-- Return command loop -->
+    <path d="M644,84 L644,106 L184,106 L184,86" fill="none" stroke="#F2541B" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <path d="M184,106 L66,106 L66,86" fill="none" stroke="#F2541B" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <polygon points="66,84 62,90 70,90" fill="#F2541B"/>
+    <rect x="240" y="96" width="290" height="17" rx="4" fill="#F4F5F6"/>
+    <text x="385" y="108" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.2" font-weight="600" fill="#C93B08">Admin /mission/command → safety_gate → ApplyLinkWrench</text>
+    <text x="350" y="123" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7" fill="#5A5D62">Also tapping ROS 2 topics: RViz2 · PlotJuggler · ros2 bag record</text>
+  </svg>
+      <figcaption>Illustration — End-to-end sensor stream (solid charcoal) and Admin command return loop (dashed orange).</figcaption>
+    </figure>
+  
+    
+    <figure class="svg-figure">
+      
+  <svg viewBox="0 0 700 148" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Task 1 versus Task 2 core-independence plug-in diagram showing SimSource, HardwareSource, and new Ros2Source">
+    <rect x="1" y="1" width="698" height="146" rx="8" fill="#F4F5F6" stroke="#C8CACD"/>
+    <text x="14" y="18" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8.2" font-weight="600" fill="#5A5D62">ILLUSTRATION · 03 SAME CORE, NEW WORLD (TASK 1 VS TASK 2 PLUG-IN SWAP)</text>
+    <!-- 3 sources -->
+    <g font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">
+      <rect x="24" y="34" width="146" height="28" rx="5" fill="#E4E5E7" stroke="#9EA3A8"/>
+      <text x="97" y="51" font-size="8.2" fill="#5A5D62">SOURCE=sim · SimSource</text>
+      <rect x="24" y="68" width="146" height="28" rx="5" fill="#E4E5E7" stroke="#9EA3A8"/>
+      <text x="97" y="85" font-size="8.2" fill="#5A5D62">SOURCE=hw · HardwareSource</text>
+      <rect x="24" y="102" width="146" height="32" rx="5" fill="#262626" stroke="#F2541B" stroke-width="1.8"/>
+      <text x="97" y="116" font-size="8.4" font-weight="700" fill="#F2541B">NEW · SOURCE=gazebo</text>
+      <text x="97" y="127" font-size="7.2" fill="#EAEBEC">Ros2Source (rclpy thread)</text>
+    </g>
+    <!-- Merge arrows -->
+    <g stroke="#9EA3A8" stroke-width="1.3" fill="none">
+      <path d="M170,48 L224,82"/><path d="M170,82 L224,82"/>
+    </g>
+    <path d="M170,118 L224,82" stroke="#F2541B" stroke-width="2" fill="none"/>
+    <!-- Contract wall -->
+    <rect x="224" y="34" width="14" height="100" rx="3" fill="#F2541B"/>
+    <text x="231" y="86" transform="rotate(-90 231 86)" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.2" font-weight="700" fill="#FFFFFF">LOCKED CONTRACT</text>
+    <!-- Unchanged Task 1 Core -->
+    <rect x="262" y="34" width="414" height="100" rx="8" fill="#EAEBEC" stroke="#262626" stroke-width="1.4" stroke-dasharray="5 3"/>
+    <text x="469" y="51" text-anchor="middle" font-family="'Sora', 'Inter Tight', sans-serif" font-size="9.5" font-weight="700" fill="#262626">TASK 1 CORE — ZERO REWRITES REQUIRED</text>
+    <g font-family="'Sora', 'Inter Tight', sans-serif" text-anchor="middle" font-size="8.5" font-weight="600">
+      <rect x="278" y="64" width="84" height="32" rx="5" fill="#F4F5F6" stroke="#C8CACD"/>
+      <text x="320" y="83" fill="#262626">Topic Bus</text>
+      <rect x="378" y="64" width="84" height="32" rx="5" fill="#F4F5F6" stroke="#C8CACD"/>
+      <text x="420" y="83" fill="#262626">Vision + AI</text>
+      <rect x="478" y="64" width="84" height="32" rx="5" fill="#F4F5F6" stroke="#C8CACD"/>
+      <text x="520" y="83" fill="#262626">Mission FSM</text>
+      <rect x="578" y="64" width="84" height="32" rx="5" fill="#F4F5F6" stroke="#C8CACD"/>
+      <text x="620" y="83" fill="#262626">FastAPI + UI</text>
+    </g>
+    <text x="469" y="117" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="6.9" fill="#5A5D62">One config flag (SOURCE=gazebo) swaps fake 2D arrays for live ROS 2 topics.</text>
+    <line x1="238" y1="82" x2="262" y2="82" stroke="#262626" stroke-width="1.6"/>
+  </svg>
+      <figcaption>Illustration — Core-independence rule: changing SOURCE=sim to SOURCE=gazebo swaps only the input plug-in.</figcaption>
+    </figure>
+  
+
+    <div class="concept-grid" style="margin-top:10px;">
+      <div class="concept-item">
+        <strong>What changes on the dashboard</strong>
+        <p><strong>1.</strong> Badge switches to <code>GAZEBO</code><br/><strong>2.</strong> Sim clock &amp; real-time factor (RTF)<br/><strong>3.</strong> Live rendered RGB / Thermal / Depth tabs</p>
+      </div>
+      <div class="concept-item">
+        <strong>New telemetry &amp; truth checks</strong>
+        <p><strong>4.</strong> Physics panel (velocity, thrust, Δv, L)<br/><strong>5.</strong> Findings carry true 3D world XYZ<br/><strong>6.</strong> Admin-only score vs <code>damage_manifest.yaml</code></p>
+      </div>
+      <div class="concept-item">
+        <strong>Everything else stays identical</strong>
+        <p>Topic names, mission FSM states, FastAPI SSE routes, palette switcher, Admin passcode flow, and private-window Replay mode.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 HOW WE WORK -->
+  <section id="sigz-how-we-work" class="card concept-card">
+    
+    <div class="section-head">
+      <span class="sec-num">01</span>
+      <div>
+        <h2>How We Work &amp; Ruthless Review Gate</h2>
+        <p>Engineer → Project Manager → AI Studio tickets + any AI for ROS/Gazebo code</p>
+      </div>
+    </div>
+  
+    <div class="split-two align-top">
+      <div class="concept-item">
+        <strong>Your Team Roles</strong>
+        <ul>
+          <li><strong>You (Engineer):</strong> Run Gazebo, check <code>ros2 topic hz</code>, capture RViz2 screenshots, and sign off every gate.</li>
+          <li><strong>Claude (Project Manager):</strong> Reviews contracts, writes sharp fix tickets, refuses hand-waving.</li>
+          <li><strong>AI Studio (Dashboard Tickets):</strong> Use the instructor ticket pack (<em>Task 2 Dashboard Ticket Pack</em>) only for the <code>GAZEBO</code> badge, Physics panel &amp; admin score card.</li>
+          <li><strong>Any AI (ROS 2 / Gazebo Code):</strong> Generate SDF, bridge YAML, and nodes — then <em>test before trust</em>.</li>
+        </ul>
+      </div>
+      <div class="concept-item">
+        <strong>Log Every Prompt (<code>PROMPTS.md</code>)</strong>
+        <p>Record your prompt, what AI gave back, what broke, and the exact command that proved the fix. Before moving past any Part, pass the <strong>explain-your-code gate</strong>: answer in plain English why each file works.</p>
+        <div class="callout-warn" style="margin-top:8px;margin-bottom:0;">
+          <strong>Ruthless Review Example:</strong> <em>&ldquo;REJECT — your robot pushed sideways because you sent body-frame force straight to <code>ApplyLinkWrench</code>. Add quaternion rotation <code>R(q)</code>, re-run Experiment 3, and paste the plot.&rdquo;</em>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 CHECKLIST -->
+  <section id="sigz-checklist" class="card checklist-card">
+    
+    <div class="section-head">
+      <span class="sec-num">02</span>
+      <div>
+        <h2>Finish Checklist (12 Milestones)</h2>
+        <p>Track progress from colcon build to side-by-side digital twin proof</p>
+      </div>
+    </div>
+  
+    <div class="checklist-grid">
+      <label class="chk-row">
+        <input type="checkbox" id="sigz-chk-ws" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">colcon workspace builds cleanly with all 8 packages and inspector_interfaces</span>
+        <span class="chk-ref">Part 1</span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" id="sigz-chk-world" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">World generator writes satellite SDF, cracks/dents/hotspots, and damage_manifest.yaml</span>
+        <span class="chk-ref">Part 2</span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" id="sigz-chk-robot" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Robot SDF (inertia + 5 native sensors) and matching URDF pass view_frames</span>
+        <span class="chk-ref">Part 3</span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" id="sigz-chk-bridge" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">ros_gz_bridge YAML translates all sensors, /clock, /tf, and optical frames</span>
+        <span class="chk-ref">Part 4</span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" id="sigz-chk-custom" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Radiation, comms, health, temp probes, thermal &amp; depth colorizers publish cleanly</span>
+        <span class="chk-ref">Part 5</span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" id="sigz-chk-phys" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Safety gate + thruster allocator + PID complete all 9 physics experiments</span>
+        <span class="chk-ref">Part 6</span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" id="sigz-chk-estop" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Latched transient_local E-stop halts thrusters within target drift distance</span>
+        <span class="chk-ref">Part 6</span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" id="sigz-chk-vision" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Time-synced RGB+Thermal+Depth vision projects findings to 3D world frame</span>
+        <span class="chk-ref">Part 7</span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" id="sigz-chk-rviz" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Saved .rviz config shows RGB, thermal, depth, PointCloud2, Path, Range &amp; markers</span>
+        <span class="chk-ref">Part 8</span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" id="sigz-chk-dash" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Dashboard shows GAZEBO badge, RTF, Physics panel &amp; admin ground-truth score</span>
+        <span class="chk-ref">Part 9</span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" id="sigz-chk-replay" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Recorded Gazebo run replays cleanly in a private browser window</span>
+        <span class="chk-ref">Part 9</span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" id="sigz-chk-ship" />
+        <span class="chk-box" aria-hidden="true"></span>
+        <span class="chk-text">Side-by-side demo video, rosbag2, score table, PROMPTS.md &amp; README finished</span>
+        <span class="chk-ref">Part 10</span>
+      </label>
+    </div>
+  </section>
+
+  <!-- PART 0 -->
+  <section id="sigz-part-0" class="card concept-card">
+    
+    <div class="section-head">
+      <span class="sec-num">Part 0</span>
+      <div>
+        <h2>What Changes &amp; the Physics of Space</h2>
+        <p>Task 1 vs Task 2 diff, everyday analogies &amp; zero-gravity sun/shadow primer</p>
+      </div>
+    </div>
+  
+    
+    <figure class="svg-figure">
+      
+  <svg viewBox="0 0 700 148" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Task 1 versus Task 2 core-independence plug-in diagram showing SimSource, HardwareSource, and new Ros2Source">
+    <rect x="1" y="1" width="698" height="146" rx="8" fill="#F4F5F6" stroke="#C8CACD"/>
+    <text x="14" y="18" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8.2" font-weight="600" fill="#5A5D62">ILLUSTRATION · 03 SAME CORE, NEW WORLD (TASK 1 VS TASK 2 PLUG-IN SWAP)</text>
+    <!-- 3 sources -->
+    <g font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">
+      <rect x="24" y="34" width="146" height="28" rx="5" fill="#E4E5E7" stroke="#9EA3A8"/>
+      <text x="97" y="51" font-size="8.2" fill="#5A5D62">SOURCE=sim · SimSource</text>
+      <rect x="24" y="68" width="146" height="28" rx="5" fill="#E4E5E7" stroke="#9EA3A8"/>
+      <text x="97" y="85" font-size="8.2" fill="#5A5D62">SOURCE=hw · HardwareSource</text>
+      <rect x="24" y="102" width="146" height="32" rx="5" fill="#262626" stroke="#F2541B" stroke-width="1.8"/>
+      <text x="97" y="116" font-size="8.4" font-weight="700" fill="#F2541B">NEW · SOURCE=gazebo</text>
+      <text x="97" y="127" font-size="7.2" fill="#EAEBEC">Ros2Source (rclpy thread)</text>
+    </g>
+    <!-- Merge arrows -->
+    <g stroke="#9EA3A8" stroke-width="1.3" fill="none">
+      <path d="M170,48 L224,82"/><path d="M170,82 L224,82"/>
+    </g>
+    <path d="M170,118 L224,82" stroke="#F2541B" stroke-width="2" fill="none"/>
+    <!-- Contract wall -->
+    <rect x="224" y="34" width="14" height="100" rx="3" fill="#F2541B"/>
+    <text x="231" y="86" transform="rotate(-90 231 86)" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.2" font-weight="700" fill="#FFFFFF">LOCKED CONTRACT</text>
+    <!-- Unchanged Task 1 Core -->
+    <rect x="262" y="34" width="414" height="100" rx="8" fill="#EAEBEC" stroke="#262626" stroke-width="1.4" stroke-dasharray="5 3"/>
+    <text x="469" y="51" text-anchor="middle" font-family="'Sora', 'Inter Tight', sans-serif" font-size="9.5" font-weight="700" fill="#262626">TASK 1 CORE — ZERO REWRITES REQUIRED</text>
+    <g font-family="'Sora', 'Inter Tight', sans-serif" text-anchor="middle" font-size="8.5" font-weight="600">
+      <rect x="278" y="64" width="84" height="32" rx="5" fill="#F4F5F6" stroke="#C8CACD"/>
+      <text x="320" y="83" fill="#262626">Topic Bus</text>
+      <rect x="378" y="64" width="84" height="32" rx="5" fill="#F4F5F6" stroke="#C8CACD"/>
+      <text x="420" y="83" fill="#262626">Vision + AI</text>
+      <rect x="478" y="64" width="84" height="32" rx="5" fill="#F4F5F6" stroke="#C8CACD"/>
+      <text x="520" y="83" fill="#262626">Mission FSM</text>
+      <rect x="578" y="64" width="84" height="32" rx="5" fill="#F4F5F6" stroke="#C8CACD"/>
+      <text x="620" y="83" fill="#262626">FastAPI + UI</text>
+    </g>
+    <text x="469" y="117" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="6.9" fill="#5A5D62">One config flag (SOURCE=gazebo) swaps fake 2D arrays for live ROS 2 topics.</text>
+    <line x1="238" y1="82" x2="262" y2="82" stroke="#262626" stroke-width="1.6"/>
+  </svg>
+      <figcaption>Illustration — Only the sensor adapter changes when upgrading from Task 1 (SimSource) to Task 2 (Ros2Source).</figcaption>
+    </figure>
+  
+
+    <div class="concept-grid">
+      <div class="concept-item">
+        <strong>Radio Channels (Topics)</strong>
+        <p>A topic is a radio channel. Gazebo talks on Ignition channels; ROS 2 talks on ROS channels. A <strong>bridge</strong> is a translator sitting between them.</p>
+      </div>
+      <div class="concept-item">
+        <strong>Family Tree (TF) &amp; Wrench</strong>
+        <p><strong>TF</strong> is a family tree of coordinate frames linking <code>world</code> to every lens. A <strong>wrench</strong> is a push (force N) plus a twist (torque N·m).</p>
+      </div>
+      <div class="concept-item">
+        <strong>Two Pictures of Space</strong>
+        <p><strong>Gazebo</strong> is the real world (physics + shadows). <strong>RViz2</strong> is the robot&rsquo;s own picture built strictly from what its sensors report.</p>
+      </div>
+    </div>
+
+    
+    <div class="ticket-box">
+      <span class="ticket-label">Step 0.1 · Lock the Humble + Fortress Environment</span>
+      <p><strong>What to do:</strong> Confirm Ubuntu 22.04, ROS 2 Humble, and Gazebo Fortress binaries (<code>ign gazebo</code>, never <code>gz sim</code> or classic <code>gazebo_ros_pkgs</code>). Create a Python virtualenv with <code>--system-site-packages</code> so <code>rclpy</code> and FastAPI/YOLO share one interpreter without breaking Humble&rsquo;s NumPy 1.x bindings.</p>
+      <p><strong>What to tell your AI:</strong> Give me the exact Ubuntu 22.04 commands to install ros-humble-ros-gz, create a Python 3.10 venv using --system-site-packages with numpy&lt;2, and verify ign gazebo --versions without touching classic Gazebo.</p>
+      <p><strong>What you should see:</strong> <code>ign gazebo --versions</code> reports Fortress 6.x and <code>python3 -c "import rclpy, fastapi"</code> exits cleanly with code 0.</p>
+    </div>
+  
+    
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">bash · Fortress + Humble check &amp; safe venv</span>
+      </div>
+      <pre><code>sudo apt update &amp;&amp; sudo apt install -y ros-humble-ros-gz python3-venv python3-colcon-common-extensions
+source /opt/ros/humble/setup.bash
+ign gazebo --versions   # Expect Gazebo Fortress 6.x (NOT Garden/Harmonic!)
+python3 -m venv --system-site-packages .venv
+source .venv/bin/activate
+pip install &quot;numpy&lt;2&quot; fastapi uvicorn pydantic trimesh opencv-python-headless
+python3 -c &quot;import rclpy, cv2, fastapi; print('OK:', cv2.__version__)&quot;</code></pre>
+    </div>
+  
+    
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>ign gazebo --versions &amp;&amp; ros2 pkg list | grep ros_gz</code> &rarr; Prints Fortress 6.x plus <code>ros_gz_bridge</code>, <code>ros_gz_image</code>, and <code>ros_gz_sim</code>.</p>
+    </div>
+  
+    
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> Why does running pip install numpy inside a normal venv break ROS 2 Humble cv_bridge?
+        <p class="micro-note"><em>Check yourself:</em> Humble apt binaries were compiled against NumPy 1.x C headers; NumPy 2.x triggers an ABI crash and an isolated venv hides /opt/ros/humble rclpy.</p>
+      </div>
+    </div>
+  
+    
+    <div class="callout-info">
+      <strong>Hard Mode:</strong> Document every installed apt version and check Fortress LTS EOL status (May 2027) on gazebosim.org inside your repo README.
+    </div>
+  
+  </section>
+
+  <!-- PART 1 -->
+  <section id="sigz-part-1" class="card concept-card">
+    
+    <div class="section-head">
+      <span class="sec-num">Part 1</span>
+      <div>
+        <h2>Workspace, Packages &amp; Locked Contracts</h2>
+        <p>8-package colcon tree &amp; translating Task 1 JSON schemas into .msg files</p>
+      </div>
+    </div>
+  
+    
+    <figure class="svg-figure">
+      
+  <svg viewBox="0 0 700 185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ROS 2 colcon workspace folder tree showing all 8 packages and Task 1 core directory">
+    <rect x="1" y="1" width="698" height="183" rx="8" fill="#222426" stroke="#262626"/>
+    <text x="14" y="18" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8.2" font-weight="600" fill="#A4C639">ILLUSTRATION · 04 COLCON WORKSPACE PACKAGE TREE (~/inspector_ws/src/)</text>
+    <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8.6">
+      <text x="20" y="40" fill="#F2541B" font-weight="700">~/inspector_ws/src/</text>
+      <text x="34" y="57" fill="#E6E8EB">├── inspector_interfaces/   <tspan fill="#9EA3A8"># ament_cmake: Radiation.msg, CommsLink.msg, Finding.msg, MissionCmd.msg</tspan></text>
+      <text x="34" y="73" fill="#E6E8EB">├── inspector_description/  <tspan fill="#9EA3A8"># robot SDF/URDF, meshes, textures, inspector.rviz</tspan></text>
+      <text x="34" y="89" fill="#E6E8EB">├── inspector_gazebo/       <tspan fill="#9EA3A8"># worlds/, world_gen.py, damage_manifest.yaml, bridge.yaml</tspan></text>
+      <text x="34" y="105" fill="#E6E8EB">├── inspector_sensors/      <tspan fill="#9EA3A8"># radiation_node, comms_node, health_monitor, colorizers</tspan></text>
+      <text x="34" y="121" fill="#E6E8EB">├── inspector_control/      <tspan fill="#9EA3A8"># pid_node, thruster_allocator, safety_gate, wrench_fallback</tspan></text>
+      <text x="34" y="137" fill="#E6E8EB">├── inspector_mission/      <tspan fill="#9EA3A8"># mission_manager (FSM), waypoints.yaml, manifest_scorer.py</tspan></text>
+      <text x="34" y="153" fill="#E6E8EB">├── inspector_vision/       <tspan fill="#9EA3A8"># detector_node (time-sync), projector_3d, auto_labeler.py</tspan></text>
+      <text x="34" y="169" fill="#E6E8EB">├── inspector_bringup/      <tspan fill="#9EA3A8"># launch/twin.launch.py, params/*.yaml</tspan></text>
+      <text x="480" y="40" fill="#A4C639" font-weight="700">Task 1 Reuse (same repo):</text>
+      <text x="480" y="57" fill="#E6E8EB">core/sources/ros2_source.py</text>
+    </g>
+  </svg>
+      <figcaption>Illustration — Required 8-package ROS 2 Humble colcon workspace tree alongside the reused Task 1 core.</figcaption>
+    </figure>
+  
+    
+    <figure class="svg-figure">
+      
+  <svg viewBox="0 0 700 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Contract channel grouping showing sensors, custom messages, control, and time topics">
+    <rect x="1" y="1" width="698" height="118" rx="8" fill="#F4F5F6" stroke="#C8CACD"/>
+    <text x="14" y="18" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8.2" font-weight="600" fill="#5A5D62">ILLUSTRATION · 05 LOCKED TOPIC CONTRACT FAMILIES (RADIO CHANNELS)</text>
+    <g font-family="'JetBrains Mono', ui-monospace, monospace">
+      <rect x="16" y="30" width="160" height="74" rx="6" fill="#EAEBEC" stroke="#262626" stroke-width="1.2"/>
+      <text x="26" y="46" font-family="'Sora', 'Inter Tight', sans-serif" font-size="9" font-weight="700" fill="#C93B08">Cameras (Best Effort)</text>
+      <text x="26" y="61" font-size="7.4" fill="#262626">/rgb/image_raw (rgb8)</text>
+      <text x="26" y="74" font-size="7.4" fill="#262626">/thermal/image_raw (mono16)</text>
+      <text x="26" y="87" font-size="7.4" fill="#262626">/depth/image_raw + /points</text>
+
+      <rect x="188" y="30" width="154" height="74" rx="6" fill="#EAEBEC" stroke="#262626" stroke-width="1.2"/>
+      <text x="198" y="46" font-family="'Sora', 'Inter Tight', sans-serif" font-size="9" font-weight="700" fill="#262626">State &amp; Chassis</text>
+      <text x="198" y="61" font-size="7.4" fill="#262626">/inspector/imu (50 Hz)</text>
+      <text x="198" y="74" font-size="7.4" fill="#262626">/inspector/odom (30 Hz)</text>
+      <text x="198" y="87" font-size="7.4" fill="#262626">/battery · /range (10 Hz)</text>
+
+      <rect x="354" y="30" width="162" height="74" rx="6" fill="#EAEBEC" stroke="#262626" stroke-width="1.2"/>
+      <text x="364" y="46" font-family="'Sora', 'Inter Tight', sans-serif" font-size="9" font-weight="700" fill="#262626">Custom .msg Nodes</text>
+      <text x="364" y="61" font-size="7.4" fill="#262626">/inspector/radiation</text>
+      <text x="364" y="74" font-size="7.4" fill="#262626">/inspector/comms · /health</text>
+      <text x="364" y="87" font-size="7.4" fill="#262626">/findings · /mission/command</text>
+
+      <rect x="528" y="30" width="156" height="74" rx="6" fill="#262626"/>
+      <text x="538" y="46" font-family="'Sora', 'Inter Tight', sans-serif" font-size="9" font-weight="700" fill="#F2541B">Control, Safety &amp; Time</text>
+      <text x="538" y="61" font-size="7.4" fill="#EAEBEC">/cmd_vel → /thruster_cmd</text>
+      <text x="538" y="74" font-size="7.4" fill="#A4C639">/estop (transient_local)</text>
+      <text x="538" y="87" font-size="7.4" fill="#9EA3A8">/clock · /tf · /tf_static</text>
+    </g>
+  </svg>
+      <figcaption>Illustration — Locked topic families grouped by QoS profile and sensor role.</figcaption>
+    </figure>
+  
+
+    <h3>Task 1 JSON &rarr; <code>inspector_interfaces</code> (.msg Mapping)</h3>
+    <table class="data-table contracts-table">
+      <thead><tr><th>File</th><th>Task 1 JSON Schema</th><th>ROS 2 .msg Fields</th><th>Topic</th></tr></thead>
+      <tbody>
+      <tr>
+        <td class="mono fw6">Radiation.msg</td>
+        <td class="mono">{ ts, uSv_per_hr, alert_level }</td>
+        <td class="mono">std_msgs/Header header; float32 usv_per_hr; uint8 alert_level  # 0=OK 1=WARN 2=CRIT</td>
+        <td class="mono">/inspector/radiation</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">CommsLink.msg</td>
+        <td class="mono">{ ts, rssi_dbm, packet_loss_pct, link_ok }</td>
+        <td class="mono">std_msgs/Header header; float32 rssi_dbm; float32 packet_loss_pct; bool link_ok; bool los_blocked</td>
+        <td class="mono">/inspector/comms</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">Finding.msg</td>
+        <td class="mono">{ id, panel_id, kind, severity, conf, box, note }</td>
+        <td class="mono">std_msgs/Header header; string id; string panel_id; string kind; uint8 severity; float32 confidence; float32[4] box_xyxy; geometry_msgs/Point position_world; string note</td>
+        <td class="mono">/inspector/findings</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">MissionCmd.msg</td>
+        <td class="mono">{ cmd, actor, waypoint_idx, ts }</td>
+        <td class="mono">std_msgs/Header header; string cmd; string actor; int32 waypoint_idx; string reason</td>
+        <td class="mono">/mission/command</td>
+      </tr>
+    </tbody>
+    </table>
+
+    <h3>Full Locked Topic Contract (All Task 1 Names Preserved)</h3>
+    <table class="data-table contracts-table">
+      <thead><tr><th>Topic Name</th><th>ROS 2 Type</th><th>Origin</th><th>QoS</th><th>Rate</th></tr></thead>
+      <tbody>
+      <tr>
+        <td class="mono">/inspector/rgb/image_raw</td>
+        <td class="mono">sensor_msgs/msg/Image (rgb8)</td>
+        <td>Gazebo camera</td>
+        <td>Best Effort · Sensor</td>
+        <td class="mono">15 Hz</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/rgb/camera_info</td>
+        <td class="mono">sensor_msgs/msg/CameraInfo</td>
+        <td>Gazebo camera</td>
+        <td>Best Effort · Sensor</td>
+        <td class="mono">15 Hz</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/thermal/image_raw</td>
+        <td class="mono">sensor_msgs/msg/Image (mono16)</td>
+        <td>Gazebo thermal</td>
+        <td>Best Effort · Sensor</td>
+        <td class="mono">10 Hz</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/thermal/image_color</td>
+        <td class="mono">sensor_msgs/msg/Image (rgb8)</td>
+        <td>thermal_colorizer node</td>
+        <td>Best Effort · Sensor</td>
+        <td class="mono">10 Hz</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/depth/image_raw</td>
+        <td class="mono">sensor_msgs/msg/Image (32FC1)</td>
+        <td>Gazebo depth_camera</td>
+        <td>Best Effort · Sensor</td>
+        <td class="mono">10 Hz</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/depth/points</td>
+        <td class="mono">sensor_msgs/msg/PointCloud2</td>
+        <td>Gazebo depth_camera</td>
+        <td>Best Effort · Sensor</td>
+        <td class="mono">10 Hz</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/depth/camera_info</td>
+        <td class="mono">sensor_msgs/msg/CameraInfo</td>
+        <td>Gazebo depth_camera</td>
+        <td>Best Effort · Sensor</td>
+        <td class="mono">10 Hz</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/imu</td>
+        <td class="mono">sensor_msgs/msg/Imu</td>
+        <td>Gazebo imu (with noise)</td>
+        <td>Best Effort · Sensor</td>
+        <td class="mono">50 Hz</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/battery</td>
+        <td class="mono">sensor_msgs/msg/BatteryState</td>
+        <td>LinearBatteryPlugin</td>
+        <td>Best Effort · Sensor</td>
+        <td class="mono">2 Hz</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/odom</td>
+        <td class="mono">nav_msgs/msg/Odometry</td>
+        <td>OdometryPublisher (3D)</td>
+        <td>Reliable · Depth 10</td>
+        <td class="mono">30 Hz</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/range</td>
+        <td class="mono">sensor_msgs/msg/Range</td>
+        <td>gpu_lidar → range node</td>
+        <td>Best Effort · Sensor</td>
+        <td class="mono">10 Hz</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/radiation</td>
+        <td class="mono">inspector_interfaces/msg/Radiation</td>
+        <td>radiation_node (custom)</td>
+        <td>Reliable · Depth 10</td>
+        <td class="mono">5 Hz</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/comms</td>
+        <td class="mono">inspector_interfaces/msg/CommsLink</td>
+        <td>comms_node (custom)</td>
+        <td>Reliable · Depth 10</td>
+        <td class="mono">2 Hz</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/health</td>
+        <td class="mono">diagnostic_msgs/msg/DiagnosticArray</td>
+        <td>health_monitor node</td>
+        <td>Reliable · Depth 10</td>
+        <td class="mono">1 Hz</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/findings</td>
+        <td class="mono">inspector_interfaces/msg/Finding</td>
+        <td>detector_node (custom)</td>
+        <td>Reliable · Depth 20</td>
+        <td class="mono">Event</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/mission/command</td>
+        <td class="mono">inspector_interfaces/msg/MissionCmd</td>
+        <td>FastAPI → Ros2Source</td>
+        <td>Reliable · Depth 10</td>
+        <td class="mono">Event</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/cmd_vel</td>
+        <td class="mono">geometry_msgs/msg/Twist</td>
+        <td>mission / manual</td>
+        <td>Reliable · Depth 10</td>
+        <td class="mono">20 Hz</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/thruster_cmd</td>
+        <td class="mono">geometry_msgs/msg/Wrench</td>
+        <td>safety_gate → thruster bridge</td>
+        <td>Reliable · Depth 10</td>
+        <td class="mono">50 Hz</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/estop</td>
+        <td class="mono">std_msgs/msg/Bool</td>
+        <td>Admin / safety button</td>
+        <td>Reliable · transient_local</td>
+        <td class="mono">Latched</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/clock</td>
+        <td class="mono">rosgraph_msgs/msg/Clock</td>
+        <td>Gazebo sim clock</td>
+        <td>Best Effort · Depth 1</td>
+        <td class="mono">Sim step</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/tf &amp; /tf_static</td>
+        <td class="mono">tf2_msgs/msg/TFMessage</td>
+        <td>PosePublisher + RSP</td>
+        <td>Reliable / transient_local</td>
+        <td class="mono">30 Hz / Once</td>
+      </tr>
+    </tbody>
+    </table>
+
+    
+    <div class="ticket-box">
+      <span class="ticket-label">Step 1.1 · Scaffold inspector_interfaces &amp; Build Workspace</span>
+      <p><strong>What to do:</strong> Create the <code>ament_cmake</code> package <code>inspector_interfaces</code> with the 4 custom <code>.msg</code> files above, plus the 7 remaining packages shown in Diagram 04.</p>
+      <p><strong>What to tell your AI:</strong> Generate CMakeLists.txt and package.xml for ROS 2 Humble ament_cmake package inspector_interfaces building Radiation.msg, CommsLink.msg, Finding.msg, and MissionCmd.msg with std_msgs and geometry_msgs.</p>
+      <p><strong>What you should see:</strong> All 8 packages build via <code>colcon build --symlink-install</code> with zero warnings and <code>ros2 interface list</code> shows your 4 messages.</p>
+    </div>
+  
+    
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>colcon build --symlink-install &amp;&amp; source install/setup.bash &amp;&amp; ros2 interface show inspector_interfaces/msg/Finding</code> &rarr; Prints every field including <code>geometry_msgs/Point position_world</code>.</p>
+    </div>
+  
+    
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> Why must /inspector/estop use transient_local durability while camera topics use best_effort?
+        <p class="micro-note"><em>Check yourself:</em> If a thruster node restarts after E-stop was pressed, transient_local immediately delivers the latched stop message; cameras prefer fresh frames over retransmitting stale images.</p>
+      </div>
+    </div>
+  
+    
+    <div class="callout-info">
+      <strong>Hard Mode:</strong> Add a unit test in inspector_interfaces that round-trips every Task 1 JSON payload through the ROS 2 message type with zero lost fields.
+    </div>
+  
+  </section>
+
+  <!-- PART 2 -->
+  <section id="sigz-part-2" class="card concept-card">
+    
+    <div class="section-head">
+      <span class="sec-num">Part 2</span>
+      <div>
+        <h2>Build the Spacecraft World</h2>
+        <p>Zero-gravity SDF generator, hard directional sun, planted damage &amp; ground-truth manifest</p>
+      </div>
+    </div>
+  
+    
+    <figure class="svg-figure">
+      
+  <svg viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3D-style overview diagram of the zero-g satellite world with sun direction, shadow side, planted cracks, dents, hot spots, radiation sources, and comms relay">
+    <rect x="1" y="1" width="698" height="218" rx="8" fill="#1C2026" stroke="#262626"/>
+    <text x="14" y="18" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8.2" font-weight="600" fill="#9EA3A8">ILLUSTRATION · 06 SATELLITE DIGITAL TWIN WORLD (GRAVITY 0 0 0 · HARD SUN + DEEP SHADOW)</text>
+    <!-- Sun rays -->
+    <g transform="translate(52,60)">
+      <circle cx="0" cy="0" r="16" fill="#FBBF24"/>
+      <text x="0" y="30" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.2" fill="#FBBF24">HARD SUN</text>
+      <line x1="22" y1="-4" x2="105" y2="10" stroke="#FBBF24" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <line x1="22" y1="8" x2="112" y2="26" stroke="#FBBF24" stroke-width="1.2" stroke-dasharray="4 3"/>
+    </g>
+    <!-- Shadow cone behind satellite -->
+    <polygon points="392,76 588,52 588,168 392,144" fill="#0B0D10" opacity="0.72"/>
+    <text x="515" y="158" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.2" fill="#6B7280">DEEP SHADOW (RGB blind · Thermal sees 255–410 K)</text>
+    <!-- Satellite solar wings -->
+    <polygon points="150,92 288,76 288,128 150,144" fill="#1F3A52" stroke="#60A5FA" stroke-width="1.2"/>
+    <polygon points="412,76 544,92 544,144 412,128" fill="#16222E" stroke="#475569" stroke-width="1.2"/>
+    <!-- Truss -->
+    <line x1="288" y1="102" x2="412" y2="102" stroke="#9EA3A8" stroke-width="3"/>
+    <!-- Satellite Bus -->
+    <rect x="304" y="68" width="92" height="78" rx="4" fill="#3A3F47" stroke="#E5E7EB" stroke-width="1.3"/>
+    <rect x="312" y="76" width="38" height="62" fill="#6B7280" opacity="0.5"/>
+    <text x="350" y="110" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.6" fill="#E5E7EB">SAT BUS</text>
+    <!-- Dish antenna -->
+    <path d="M332,58 Q350,70 368,58" fill="none" stroke="#E5E7EB" stroke-width="2"/>
+    <circle cx="350" cy="52" r="3" fill="#F2541B"/>
+    <!-- Planted damages -->
+    <circle cx="215" cy="108" r="7" fill="#F2541B" opacity="0.85"/>
+    <text x="215" y="196" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7" fill="#F2541B">DMG-01 HOT SPOT (395 K)</text>
+    <line x1="215" y1="115" x2="215" y2="185" stroke="#F2541B" stroke-width="0.9" stroke-dasharray="2 2"/>
+
+    <path d="M250,90 L262,102 L256,112" fill="none" stroke="#FBBF24" stroke-width="2"/>
+    <text x="242" y="45" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7" fill="#FBBF24">DMG-02 CRACK (texture)</text>
+    <line x1="248" y1="50" x2="253" y2="87" stroke="#FBBF24" stroke-width="0.9" stroke-dasharray="2 2"/>
+
+    <circle cx="372" cy="96" r="6" fill="none" stroke="#38BDF8" stroke-width="2"/>
+    <text x="415" y="54" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7" fill="#38BDF8">DMG-03 DENT (mesh · Depth)</text>
+    <line x1="376" y1="92" x2="400" y2="58" stroke="#38BDF8" stroke-width="0.9"/>
+
+    <!-- Radiation marker -->
+    <circle cx="468" cy="116" r="14" fill="none" stroke="#A4C639" stroke-width="1" stroke-dasharray="3 2"/>
+    <circle cx="468" cy="116" r="3.5" fill="#A4C639"/>
+    <text x="468" y="182" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7" fill="#A4C639">RAD SOURCE MARKER</text>
+    <!-- Comms relay -->
+    <g transform="translate(625,70)">
+      <rect x="-12" y="-12" width="24" height="24" rx="4" fill="#262626" stroke="#38BDF8"/>
+      <text x="0" y="25" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7" fill="#38BDF8">COMMS RELAY</text>
+    </g>
+    <!-- Inspector waypoint ring -->
+    <ellipse cx="350" cy="118" rx="225" ry="64" fill="none" stroke="#F2541B" stroke-width="1" stroke-dasharray="5 4" opacity="0.7"/>
+    <rect x="135" y="166" width="26" height="20" rx="4" fill="#EAEBEC" stroke="#F2541B" stroke-width="1.4"/>
+    <circle cx="155" cy="176" r="2.8" fill="#262626"/>
+    <text x="148" y="202" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7" fill="#EAEBEC">INSPECTOR (orbit)</text>
+  </svg>
+      <figcaption>Illustration — Zero-g satellite digital twin showing sunlit side, deep shadow, planted crack/dent/hotspot damage, radiation marker, and comms relay.</figcaption>
+    </figure>
+  
+
+    <h3>Kelvin Temperature Plan (Thermal System Plugin)</h3>
+    <table class="data-table">
+      <thead><tr><th>Surface</th><th>Kelvin</th><th>Celsius</th><th>Gazebo Fortress Setup</th><th>Thermal Color</th></tr></thead>
+      <tbody>
+      <tr>
+        <td class="fw6">Deep-space background</td>
+        <td class="mono">240 K (floor)</td>
+        <td class="mono">-33 °C</td>
+        <td>World &lt;atmosphere&gt;&lt;temperature&gt;240&lt;/temperature&gt; (camera clamp floor)</td>
+        <td>Dark indigo / black</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Shadowed hull &amp; truss</td>
+        <td class="mono">255 K</td>
+        <td class="mono">-18 °C</td>
+        <td>Thermal plugin &lt;temperature&gt;255.0&lt;/temperature&gt;</td>
+        <td>Deep blue / purple</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Solar panel (shadow side)</td>
+        <td class="mono">268 K</td>
+        <td class="mono">-5 °C</td>
+        <td>Thermal plugin &lt;temperature&gt;268.0&lt;/temperature&gt;</td>
+        <td>Cool slate blue</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Dish antenna &amp; bus wall</td>
+        <td class="mono">295 K</td>
+        <td class="mono">+22 °C</td>
+        <td>Thermal plugin &lt;temperature&gt;295.0&lt;/temperature&gt;</td>
+        <td>Teal / muted green</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Sun-lit solar wing</td>
+        <td class="mono">330 K</td>
+        <td class="mono">+57 °C</td>
+        <td>Thermal plugin &lt;temperature&gt;330.0&lt;/temperature&gt;</td>
+        <td>Warm amber / gold</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Planted hot spot (crack/short)</td>
+        <td class="mono">368–410 K</td>
+        <td class="mono">+95 to +137 °C</td>
+        <td>heat_signature PNG (&lt;min_temp&gt;255&lt;/min_temp&gt; &lt;max_temp&gt;410&lt;/max_temp&gt;)</td>
+        <td>Bright orange → white</td>
+      </tr>
+    </tbody>
+    </table>
+
+    
+    <div class="ticket-box">
+      <span class="ticket-label">Step 2.1 · Write world_gen.py + damage_manifest.yaml</span>
+      <p><strong>What to do:</strong> Write a deterministic Python generator using <code>numpy</code> + <code>trimesh</code> + Task 1 OpenCV crack textures. It outputs <code>space_world.sdf</code> (gravity <code>0 0 0</code>, one directional sun, minimal ambient light), dent meshes, heat-signature PNGs, and <code>damage_manifest.yaml</code> storing exact ground-truth poses.</p>
+      <p><strong>What to tell your AI:</strong> Write a Python script world_gen.py for Gazebo Fortress SDF 1.8 that creates a zero-gravity satellite world with Sensors (ogre2), ApplyLinkWrench, one bright directional sun, near-zero ambient light, a crack texture, a trimesh dent panel, a thermal heat_signature hotspot (255–410 K), and writes damage_manifest.yaml.</p>
+      <p><strong>What you should see:</strong> Opening the world in <code>ign gazebo -r space_world.sdf</code> shows stark lit/shadow contrast on the satellite and a clean YAML manifest with ≥5 planted defects.</p>
+    </div>
+  
+    
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">xml · Key Fortress world plugins &amp; thermal visual</span>
+      </div>
+      <pre><code>&lt;gravity&gt;0 0 0&lt;/gravity&gt;
+&lt;plugin filename=&quot;libignition-gazebo-sensors-system.so&quot; name=&quot;ignition::gazebo::systems::Sensors&quot;&gt;
+  &lt;render_engine&gt;ogre2&lt;/render_engine&gt;
+&lt;/plugin&gt;
+&lt;plugin filename=&quot;ignition-gazebo-apply-link-wrench-system&quot; name=&quot;ignition::gazebo::systems::ApplyLinkWrench&quot;/&gt;
+&lt;!-- On a solar panel visual with variable hotspot PNG: --&gt;
+&lt;plugin filename=&quot;ignition-gazebo-thermal-system&quot; name=&quot;ignition::gazebo::systems::Thermal&quot;&gt;
+  &lt;heat_signature&gt;materials/textures/panel_hotspot.png&lt;/heat_signature&gt;
+  &lt;min_temp&gt;255.0&lt;/min_temp&gt;
+  &lt;max_temp&gt;410.0&lt;/max_temp&gt;
+&lt;/plugin&gt;</code></pre>
+    </div>
+  
+    
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>python3 src/inspector_gazebo/scripts/world_gen.py --seed 42 &amp;&amp; ign gazebo -r src/inspector_gazebo/worlds/space_world.sdf</code> &rarr; Satellite floats stationary with crisp shadows and zero drift.</p>
+    </div>
+  
+    
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> Why does the RGB camera go blind behind the satellite while the thermal camera still spots the hotspot?
+        <p class="micro-note"><em>Check yourself:</em> RGB depends on reflected sun photons; thermal renders emitted infrared temperature from each object (255–410 K) independently of sunlight.</p>
+      </div>
+    </div>
+  
+    
+    <div class="callout-info">
+      <strong>Hard Mode:</strong> Parameterize world_gen.py with --num-defects and --sun-angle to produce 3 unseen test worlds for evaluating vision generalization.
+    </div>
+  
+    
+    <div class="capture-slot">
+      <span class="cam-glyph" aria-hidden="true">&#128247;</span>
+      <strong>Put your own screenshot here</strong>
+      <span>Gazebo Fortress viewport showing the sunlit side vs deep shadow side of your generated satellite.</span>
+    </div>
+  
+  </section>
+
+  <!-- PART 3 -->
+  <section id="sigz-part-3" class="card concept-card">
+    
+    <div class="section-head">
+      <span class="sec-num">Part 3</span>
+      <div>
+        <h2>Build the Inspector Robot</h2>
+        <p>Mass, inertia, 5 native Gazebo sensors, matching URDF &amp; TF family tree</p>
+      </div>
+    </div>
+  
+    
+    <figure class="svg-figure">
+      
+  <svg viewBox="0 0 700 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Inspector free-flyer robot sensor layout diagram with mass, cameras, IMU, range lidar, and thrusters">
+    <rect x="1" y="1" width="698" height="168" rx="8" fill="#F4F5F6" stroke="#C8CACD"/>
+    <text x="14" y="18" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8.2" font-weight="600" fill="#5A5D62">ILLUSTRATION · 08 FREE-FLYER INSPECTOR LAYOUT (MASS 12.0 kg · 0.45 × 0.45 × 0.40 m)</text>
+    <!-- Body cube -->
+    <rect x="275" y="42" width="150" height="96" rx="12" fill="#EAEBEC" stroke="#262626" stroke-width="2"/>
+    <circle cx="350" cy="90" r="14" fill="#262626"/>
+    <text x="350" y="93" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7" fill="#A4C639">IMU</text>
+    <!-- Front camera bank (right side = +X forward) -->
+    <rect x="425" y="52" width="12" height="18" rx="2" fill="#262626"/><text x="530" y="64" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.6" fill="#262626">RGB 640×480 @ 15 Hz</text><line x1="437" y1="61" x2="522" y2="61" stroke="#9EA3A8"/>
+    <rect x="425" y="76" width="12" height="18" rx="2" fill="#F2541B"/><text x="530" y="88" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.6" fill="#C93B08">Thermal 320×240 @ 10 Hz</text><line x1="437" y1="85" x2="522" y2="85" stroke="#F2541B"/>
+    <rect x="425" y="100" width="12" height="18" rx="2" fill="#38BDF8"/><text x="530" y="112" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.6" fill="#262626">Depth 320×240 @ 10 Hz</text><line x1="437" y1="109" x2="522" y2="109" stroke="#9EA3A8"/>
+    <rect x="425" y="124" width="10" height="8" rx="1" fill="#A4C639"/><text x="530" y="132" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.6" fill="#4D6310">Range (1×1 gpu_lidar)</text><line x1="435" y1="128" x2="522" y2="128" stroke="#9EA3A8"/>
+    <!-- Left labels -->
+    <text x="195" y="60" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.6" fill="#262626">LinearBatteryPlugin (24 V)</text><line x1="202" y1="57" x2="275" y2="66" stroke="#9EA3A8"/>
+    <text x="195" y="88" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.6" fill="#262626">8× Thruster nozzles (±10 N)</text><line x1="202" y1="85" x2="269" y2="85" stroke="#F2541B"/>
+    <text x="195" y="116" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.6" fill="#5A5D62">Custom ROS nodes: Rad, Comms</text><line x1="202" y1="113" x2="275" y2="113" stroke="#9EA3A8" stroke-dasharray="3 2"/>
+    <rect x="265" y="54" width="10" height="12" rx="1" fill="#9EA3A8" stroke="#262626"/><rect x="265" y="114" width="10" height="12" rx="1" fill="#9EA3A8" stroke="#262626"/>
+    <text x="350" y="155" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.2" fill="#5A5D62">+X Forward · +Y Left · +Z Up (REP-103) · Ixx=0.36 · Iyy=0.36 · Izz=0.41 kg·m²</text>
+  </svg>
+      <figcaption>Illustration — Free-flyer inspector chassis showing sensor placement, thruster nozzles, and REP-103 axes.</figcaption>
+    </figure>
+  
+    
+    <figure class="svg-figure">
+      
+  <svg viewBox="0 0 700 185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TF2 coordinate frame tree from world through odom and base_link to sensor links and Z-forward optical frames">
+    <rect x="1" y="1" width="698" height="183" rx="8" fill="#F4F5F6" stroke="#C8CACD"/>
+    <text x="14" y="18" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8.2" font-weight="600" fill="#5A5D62">ILLUSTRATION · 07 TF2 FAMILY TREE (WORLD → ODOM → BASE_LINK → OPTICAL FRAMES)</text>
+    <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.6" text-anchor="middle">
+      <rect x="305" y="28" width="90" height="22" rx="4" fill="#262626"/><text x="350" y="42" fill="#EAEBEC">world</text>
+      <line x1="350" y1="50" x2="350" y2="62" stroke="#262626" stroke-width="1.3"/>
+      <rect x="295" y="62" width="110" height="22" rx="4" fill="#EAEBEC" stroke="#262626"/><text x="350" y="76" fill="#262626">odom (3D)</text>
+      <line x1="350" y1="84" x2="350" y2="96" stroke="#262626" stroke-width="1.3"/>
+      <rect x="285" y="96" width="130" height="22" rx="4" fill="#EAEBEC" stroke="#F2541B" stroke-width="1.5"/><text x="350" y="110" fill="#262626" font-weight="700">base_link</text>
+      <!-- branches -->
+      <path d="M350,118 L350,126 M72,126 L628,126 M72,126 L72,134 M206,126 L206,134 M340,126 L340,134 M478,126 L478,134 M628,126 L628,134" fill="none" stroke="#9EA3A8" stroke-width="1.2"/>
+
+      <rect x="18" y="134" width="108" height="20" rx="3" fill="#EAEBEC" stroke="#9EA3A8"/><text x="72" y="147" fill="#262626">rgb_link</text>
+      <rect x="152" y="134" width="108" height="20" rx="3" fill="#EAEBEC" stroke="#9EA3A8"/><text x="206" y="147" fill="#262626">thermal_link</text>
+      <rect x="286" y="134" width="108" height="20" rx="3" fill="#EAEBEC" stroke="#9EA3A8"/><text x="340" y="147" fill="#262626">depth_link</text>
+      <rect x="430" y="134" width="96" height="20" rx="3" fill="#EAEBEC" stroke="#9EA3A8"/><text x="478" y="147" fill="#262626">imu_link</text>
+      <rect x="576" y="134" width="104" height="20" rx="3" fill="#EAEBEC" stroke="#9EA3A8"/><text x="628" y="147" fill="#262626">range_link</text>
+
+      <!-- optical frames -->
+      <line x1="72" y1="154" x2="72" y2="160" stroke="#F2541B" stroke-width="1.1"/>
+      <line x1="206" y1="154" x2="206" y2="160" stroke="#F2541B" stroke-width="1.1"/>
+      <line x1="340" y1="154" x2="340" y2="160" stroke="#F2541B" stroke-width="1.1"/>
+      <rect x="14" y="160" width="116" height="17" rx="3" fill="#262626"/><text x="72" y="171.5" font-size="6.9" fill="#F2541B">rgb_optical_frame</text>
+      <rect x="148" y="160" width="116" height="17" rx="3" fill="#262626"/><text x="206" y="171.5" font-size="6.9" fill="#F2541B">thermal_optical_frame</text>
+      <rect x="282" y="160" width="116" height="17" rx="3" fill="#262626"/><text x="340" y="171.5" font-size="6.9" fill="#F2541B">depth_optical_frame</text>
+      <text x="554" y="171" font-size="7" fill="#5A5D62">rpy = (−π/2, 0, −π/2) → Z-forward</text>
+    </g>
+  </svg>
+      <figcaption>Illustration — Complete TF2 frame tree uniting world, odom, base_link, sensor links, and Z-forward optical frames.</figcaption>
+    </figure>
+  
+
+    <h3>Robot Inertia &amp; Sensor Budget (Tuned for Near Real-Time)</h3>
+    <table class="data-table">
+      <thead><tr><th>Sensor / Link</th><th>Gazebo Type / Plugin</th><th>FOV / Spec</th><th>Resolution</th><th>Rate</th><th>ROS 2 Topic</th></tr></thead>
+      <tbody>
+      <tr>
+        <td class="fw6">RGB Camera</td>
+        <td class="mono">camera</td>
+        <td>HFOV 1.047 rad (60°) · rgb8</td>
+        <td class="mono">640 × 480</td>
+        <td class="mono">15 Hz</td>
+        <td class="mono">/inspector/rgb/image_raw</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Thermal Camera</td>
+        <td class="mono">thermal (L16)</td>
+        <td>240–450 K · res 0.01 K/lsb</td>
+        <td class="mono">320 × 240</td>
+        <td class="mono">10 Hz</td>
+        <td class="mono">/inspector/thermal/image_raw</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Depth Camera</td>
+        <td class="mono">depth_camera</td>
+        <td>Clip 0.2–12.0 m · 32FC1 + PC2</td>
+        <td class="mono">320 × 240</td>
+        <td class="mono">10 Hz</td>
+        <td class="mono">/inspector/depth/image_raw</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">IMU</td>
+        <td class="mono">imu</td>
+        <td>Gyro σ 0.002 rad/s · Acc σ 0.02 m/s²</td>
+        <td class="mono">3-axis + quat</td>
+        <td class="mono">50 Hz</td>
+        <td class="mono">/inspector/imu</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Range Sensor</td>
+        <td class="mono">gpu_lidar (1×1 beam)</td>
+        <td>0.15–10.0 m · single front ray</td>
+        <td class="mono">1 sample → Range</td>
+        <td class="mono">10 Hz</td>
+        <td class="mono">/inspector/range</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Battery Monitor</td>
+        <td class="mono">LinearBatteryPlugin</td>
+        <td>24 V · 4.0 Ah · load 18 W + thrusters</td>
+        <td class="mono">Voltage + SoC</td>
+        <td class="mono">2 Hz</td>
+        <td class="mono">/inspector/battery</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">3D Odometry</td>
+        <td class="mono">OdometryPublisher</td>
+        <td>dimensions=3 · odom → base_link</td>
+        <td class="mono">Pose + twist</td>
+        <td class="mono">30 Hz</td>
+        <td class="mono">/inspector/odom</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Robot Chassis</td>
+        <td class="mono">Rigid body</td>
+        <td>Mass 12.0 kg · Box 0.45×0.45×0.40 m</td>
+        <td class="mono">Ixx=0.36 Iyy=0.36 Izz=0.41</td>
+        <td class="mono">500 Hz physics</td>
+        <td class="mono">base_link</td>
+      </tr>
+    </tbody>
+    </table>
+
+    
+    <div class="ticket-box">
+      <span class="ticket-label">Step 3.1 · Author inspector.sdf &amp; Mirror inspector.urdf</span>
+      <p><strong>What to do:</strong> Build <code>inspector.sdf</code> with box inertia (12.0 kg), <code>camera</code>, <code>thermal</code> (L16 + <code>ThermalSensor</code> plugin), <code>depth_camera</code>, <code>imu</code> (with Gaussian noise), 1×1 <code>gpu_lidar</code> for range, <code>LinearBatteryPlugin</code>, <code>OdometryPublisher</code> (<code>dimensions=3</code>), and <code>PosePublisher</code>. Write a clean matching URDF with identical link names for RViz2.</p>
+      <p><strong>What to tell your AI:</strong> Write a Gazebo Fortress SDF model for a 12 kg free-flyer space inspector with RGB, thermal (mono16, min 240 K max 450 K, res 0.01), depth_camera, noisy IMU, 1x1 gpu_lidar range ray, LinearBatteryPlugin, and 3D OdometryPublisher. Include exact matching link names for a separate RViz2 URDF.</p>
+      <p><strong>What you should see:</strong> Spawned robot floats calmly in zero-g, publishes Ignition topics verified by <code>ign topic -l</code>, and passes <code>check_urdf</code>.</p>
+    </div>
+  
+    
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>ign topic -l | grep inspector &amp;&amp; check_urdf src/inspector_description/urdf/inspector.urdf</code> &rarr; Lists all camera/IMU/odom/battery topics and prints <code>Successfully Parsed XML</code>.</p>
+    </div>
+  
+    
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> Why do we keep both an SDF for Gazebo and a hand-written URDF for RViz2 RobotModel?
+        <p class="micro-note"><em>Check yourself:</em> Gazebo Fortress uses native SDF tags for thermal/depth/battery plugins, while robot_state_publisher and RViz2 read standard URDF links with identical names to draw the TF tree cleanly.</p>
+      </div>
+    </div>
+  
+    
+    <div class="callout-info">
+      <strong>Hard Mode:</strong> Add realistic solar-wing reflection noise and off-center mass offset (0.04 m) so pure translational pushes induce subtle spin torque.
+    </div>
+  
+  </section>
+
+  <!-- PART 4 -->
+  <section id="sigz-part-4" class="card concept-card">
+    
+    <div class="section-head">
+      <span class="sec-num">Part 4</span>
+      <div>
+        <h2>Bridge Gazebo to ROS 2 &amp; First RViz2 Look</h2>
+        <p>YAML bridge config, [ ] @ direction rules, /clock, use_sim_time &amp; optical frames</p>
+      </div>
+    </div>
+  
+    
+    <figure class="svg-figure">
+      
+  <svg viewBox="0 0 700 116" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bridge direction symbols explanation showing left bracket, right bracket, and at symbol">
+    <rect x="1" y="1" width="698" height="114" rx="8" fill="#F4F5F6" stroke="#C8CACD"/>
+    <text x="14" y="18" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8.2" font-weight="600" fill="#5A5D62">ILLUSTRATION · 09 ROS_GZ_BRIDGE DIRECTION SYMBOLS ([ · ] · @)</text>
+    <g font-family="'Sora', 'Inter Tight', sans-serif" text-anchor="middle">
+      <rect x="24" y="34" width="204" height="66" rx="7" fill="#EAEBEC" stroke="#262626"/>
+      <text x="126" y="57" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="14" font-weight="800" fill="#F2541B">ROS [ IGN</text>
+      <text x="126" y="74" font-size="9" font-weight="700" fill="#262626">Gazebo → ROS 2 (GZ_TO_ROS)</text>
+      <text x="126" y="88" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.1" fill="#5A5D62">Cameras, IMU, Depth, /clock, /tf</text>
+
+      <rect x="248" y="34" width="204" height="66" rx="7" fill="#EAEBEC" stroke="#262626"/>
+      <text x="350" y="57" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="14" font-weight="800" fill="#C93B08">ROS ] IGN</text>
+      <text x="350" y="74" font-size="9" font-weight="700" fill="#262626">ROS 2 → Gazebo (ROS_TO_GZ)</text>
+      <text x="350" y="88" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.1" fill="#5A5D62">Thruster wrench / commands</text>
+
+      <rect x="472" y="34" width="204" height="66" rx="7" fill="#262626"/>
+      <text x="574" y="57" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="14" font-weight="800" fill="#A4C639">ROS @ IGN</text>
+      <text x="574" y="74" font-size="9" font-weight="700" fill="#EAEBEC">Two-Way (BIDIRECTIONAL)</text>
+      <text x="574" y="88" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.1" fill="#9EA3A8">Use sparingly (echo loop risk)</text>
+    </g>
+  </svg>
+      <figcaption>Illustration — Direction symbols for ros_gz_bridge: [ Gazebo→ROS, ] ROS→Gazebo, @ two-way.</figcaption>
+    </figure>
+  
+
+    <h3>Verified Bridge Mapping Table (<code>bridge.yaml</code>)</h3>
+    <table class="data-table contracts-table">
+      <thead><tr><th>ROS 2 Topic</th><th>ROS Type</th><th>Dir</th><th>Gazebo Topic / Type</th><th>Notes</th></tr></thead>
+      <tbody>
+      <tr>
+        <td class="mono">/clock</td>
+        <td class="mono">rosgraph_msgs/msg/Clock</td>
+        <td class="mono" style="text-align:center;color:#C93B08;font-weight:700;">[</td>
+        <td class="mono">/clock<br/><span style="color:#5A5D62;font-size:8.6px;">ignition.msgs.Clock</span></td>
+        <td>Sim time source</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/rgb/image_raw</td>
+        <td class="mono">sensor_msgs/msg/Image</td>
+        <td class="mono" style="text-align:center;color:#C93B08;font-weight:700;">[</td>
+        <td class="mono">/inspector/rgb/image_raw<br/><span style="color:#5A5D62;font-size:8.6px;">ignition.msgs.Image</span></td>
+        <td>Use override_frame_id for optical frame</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/rgb/camera_info</td>
+        <td class="mono">sensor_msgs/msg/CameraInfo</td>
+        <td class="mono" style="text-align:center;color:#C93B08;font-weight:700;">[</td>
+        <td class="mono">/inspector/rgb/camera_info<br/><span style="color:#5A5D62;font-size:8.6px;">ignition.msgs.CameraInfo</span></td>
+        <td>Intrinsics K matrix</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/thermal/image_raw</td>
+        <td class="mono">sensor_msgs/msg/Image</td>
+        <td class="mono" style="text-align:center;color:#C93B08;font-weight:700;">[</td>
+        <td class="mono">/inspector/thermal/image_raw<br/><span style="color:#5A5D62;font-size:8.6px;">ignition.msgs.Image</span></td>
+        <td>16-bit mono16 Kelvin</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/depth/image_raw</td>
+        <td class="mono">sensor_msgs/msg/Image</td>
+        <td class="mono" style="text-align:center;color:#C93B08;font-weight:700;">[</td>
+        <td class="mono">/inspector/depth/image_raw<br/><span style="color:#5A5D62;font-size:8.6px;">ignition.msgs.Image</span></td>
+        <td>32FC1 metres</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/depth/points</td>
+        <td class="mono">sensor_msgs/msg/PointCloud2</td>
+        <td class="mono" style="text-align:center;color:#C93B08;font-weight:700;">[</td>
+        <td class="mono">/inspector/depth/points<br/><span style="color:#5A5D62;font-size:8.6px;">ignition.msgs.PointCloud2</span></td>
+        <td>Set Best Effort in RViz2</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/depth/camera_info</td>
+        <td class="mono">sensor_msgs/msg/CameraInfo</td>
+        <td class="mono" style="text-align:center;color:#C93B08;font-weight:700;">[</td>
+        <td class="mono">/inspector/depth/camera_info<br/><span style="color:#5A5D62;font-size:8.6px;">ignition.msgs.CameraInfo</span></td>
+        <td>Matches depth optical frame</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/imu</td>
+        <td class="mono">sensor_msgs/msg/Imu</td>
+        <td class="mono" style="text-align:center;color:#C93B08;font-weight:700;">[</td>
+        <td class="mono">/inspector/imu<br/><span style="color:#5A5D62;font-size:8.6px;">ignition.msgs.IMU</span></td>
+        <td>With Gaussian noise</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/battery</td>
+        <td class="mono">sensor_msgs/msg/BatteryState</td>
+        <td class="mono" style="text-align:center;color:#C93B08;font-weight:700;">[</td>
+        <td class="mono">/model/inspector/battery/linear_battery/state<br/><span style="color:#5A5D62;font-size:8.6px;">ignition.msgs.BatteryState</span></td>
+        <td>LinearBatteryPlugin</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/odom</td>
+        <td class="mono">nav_msgs/msg/Odometry</td>
+        <td class="mono" style="text-align:center;color:#C93B08;font-weight:700;">[</td>
+        <td class="mono">/model/inspector/odometry<br/><span style="color:#5A5D62;font-size:8.6px;">ignition.msgs.Odometry</span></td>
+        <td>dimensions=3</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/tf</td>
+        <td class="mono">tf2_msgs/msg/TFMessage</td>
+        <td class="mono" style="text-align:center;color:#C93B08;font-weight:700;">[</td>
+        <td class="mono">/model/inspector/tf<br/><span style="color:#5A5D62;font-size:8.6px;">ignition.msgs.Pose_V</span></td>
+        <td>Pose_V → TFMessage</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/inspector/range_scan</td>
+        <td class="mono">sensor_msgs/msg/LaserScan</td>
+        <td class="mono" style="text-align:center;color:#C93B08;font-weight:700;">[</td>
+        <td class="mono">/inspector/range_scan<br/><span style="color:#5A5D62;font-size:8.6px;">ignition.msgs.LaserScan</span></td>
+        <td>Converted to /inspector/range</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">/world/space_world/wrench</td>
+        <td class="mono">ros_gz_interfaces/msg/EntityWrench</td>
+        <td class="mono" style="text-align:center;color:#C93B08;font-weight:700;">]</td>
+        <td class="mono">/world/space_world/wrench<br/><span style="color:#5A5D62;font-size:8.6px;">ignition.msgs.EntityWrench</span></td>
+        <td>Check apt version ≥0.244.16; else fallback helper<span class="pill-tag" style="border-color:#F2541B;color:#C93B08;background:#F6ECE8;font-size:8.5px;padding:1px 5px;margin-left:4px;">verify</span></td>
+      </tr>
+    </tbody>
+    </table>
+
+    <div class="callout-warn">
+      <strong>Honest Humble Wrench Note:</strong> <code>EntityWrench</code> support landed in <code>ros_gz</code> Humble via backport #573 (<code>&ge; 0.244.16</code>). If your locked apt install lacks it, launch our tiny <code>wrench_fallback.py</code> helper node that listens to <code>/inspector/thruster_cmd</code> and forwards forces via Gazebo Transport Python bindings (<code>ignition.transport11</code>) or <code>ign topic -t /world/space_world/wrench</code>.
+    </div>
+
+    
+    <div class="ticket-box">
+      <span class="ticket-label">Step 4.1 · Configure bridge.yaml, Static Optical TFs &amp; /clock</span>
+      <p><strong>What to do:</strong> Create <code>bridge.yaml</code> translating all sensor topics using <code>GZ_TO_ROS</code>, plus <code>/clock</code>. Launch <code>static_transform_publisher</code> nodes with <code>rpy=(-1.5708, 0, -1.5708)</code> for all 3 optical frames and pass <code>override_frame_id</code> to <code>ros_gz_bridge</code> (or use <code>ros_gz_image</code> with <code>qos:=sensor_data</code> for compressed previews).</p>
+      <p><strong>What to tell your AI:</strong> Create a ROS 2 Humble ros_gz_bridge YAML config mapping /clock, RGB, thermal, depth, PointCloud2, CameraInfo, IMU, LinearBatteryPlugin state, 3D Odometry, Pose_V-&gt;TF, and LaserScan. Provide a Python launch file with use_sim_time=True and 3 optical static transforms.</p>
+      <p><strong>What you should see:</strong> <code>ros2 topic hz /inspector/rgb/image_raw</code> tracks ~15 Hz and RViz2 renders upright camera feeds with Fixed Frame set to <code>world</code>.</p>
+    </div>
+  
+    
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">yaml · bridge.yaml excerpt (Gazebo Fortress + Humble)</span>
+      </div>
+      <pre><code>- ros_topic_name: &quot;/clock&quot;
+  gz_topic_name: &quot;/clock&quot;
+  ros_type_name: &quot;rosgraph_msgs/msg/Clock&quot;
+  gz_type_name: &quot;ignition.msgs.Clock&quot;
+  direction: &quot;GZ_TO_ROS&quot;
+- ros_topic_name: &quot;/inspector/thermal/image_raw&quot;
+  gz_topic_name: &quot;/inspector/thermal/image_raw&quot;
+  ros_type_name: &quot;sensor_msgs/msg/Image&quot;
+  gz_type_name: &quot;ignition.msgs.Image&quot;
+  direction: &quot;GZ_TO_ROS&quot;
+- ros_topic_name: &quot;/world/space_world/wrench&quot;
+  gz_topic_name: &quot;/world/space_world/wrench&quot;
+  ros_type_name: &quot;ros_gz_interfaces/msg/EntityWrench&quot;
+  gz_type_name: &quot;ignition.msgs.EntityWrench&quot;
+  direction: &quot;ROS_TO_GZ&quot;   # Verify apt version &gt;= 0.244.16; else use wrench_fallback.py</code></pre>
+    </div>
+  
+    
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>ros2 run tf2_tools view_frames &amp;&amp; ros2 topic hz /inspector/imu</code> &rarr; Produces complete PDF frame tree (world → odom → base_link → optical) and ~50 Hz IMU.</p>
+    </div>
+  
+    
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> Why does setting use_sim_time:=true matter when launching nodes alongside Gazebo?
+        <p class="micro-note"><em>Check yourself:</em> Without /clock sync, ros2 nodes mix real wall-clock timestamps with sim-time sensor headers, breaking tf2 lookups and message_filters synchronization.</p>
+      </div>
+    </div>
+  
+    
+    <div class="callout-info">
+      <strong>Hard Mode:</strong> Compare CPU usage and latency between parameter_bridge and ros_gz_image (lazy:=true, qos:=sensor_data) with all 3 cameras active.
+    </div>
+  
+  </section>
+
+  <!-- PART 5 -->
+  <section id="sigz-part-5" class="card concept-card">
+    
+    <div class="section-head">
+      <span class="sec-num">Part 5</span>
+      <div>
+        <h2>Sensors Gazebo Does Not Have &amp; Colorizers</h2>
+        <p>Radiation, comms-link, temperature probes, health monitor &amp; Kelvin/depth colormap nodes</p>
+      </div>
+    </div>
+  
+    
+    <figure class="svg-figure">
+      
+  <svg viewBox="0 0 700 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Thermal image pipeline converting mono16 raw values to Kelvin, Celsius, and Inferno colormap">
+    <rect x="1" y="1" width="698" height="110" rx="8" fill="#F4F5F6" stroke="#C8CACD"/>
+    <text x="14" y="18" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8.2" font-weight="600" fill="#5A5D62">ILLUSTRATION · 10 THERMAL &amp; DEPTH COLORIZER PIPELINE (MONO16 → KELVIN → RGB8)</text>
+    <defs>
+      <linearGradient id="infernoBar" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0%" stop-color="#1E1036"/><stop offset="40%" stop-color="#9A2B5B"/><stop offset="75%" stop-color="#F2541B"/><stop offset="100%" stop-color="#FEF3C7"/>
+      </linearGradient>
+    </defs>
+    <g font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">
+      <rect x="20" y="34" width="138" height="44" rx="6" fill="#262626"/><text x="89" y="53" font-size="8.4" fill="#EAEBEC">mono16 raw</text><text x="89" y="67" font-size="7" fill="#9EA3A8">e.g. 39500 (L16)</text>
+      <path d="M158,56 L186,56" stroke="#262626" stroke-width="1.5"/><polygon points="188,56 182,52 182,60" fill="#262626"/>
+      <rect x="188" y="34" width="144" height="44" rx="6" fill="#EAEBEC" stroke="#F2541B" stroke-width="1.4"/><text x="260" y="53" font-size="8.4" fill="#262626">× resolution (0.01)</text><text x="260" y="67" font-size="7" fill="#C93B08">395.0 K (121.85 °C)</text>
+      <path d="M332,56 L360,56" stroke="#262626" stroke-width="1.5"/><polygon points="362,56 356,52 356,60" fill="#262626"/>
+      <rect x="362" y="34" width="146" height="44" rx="6" fill="#EAEBEC" stroke="#262626"/><text x="435" y="53" font-size="8.4" fill="#262626">Normalize [240..420]</text><text x="435" y="67" font-size="7" fill="#5A5D62">cv2.COLORMAP_INFERNO</text>
+      <path d="M508,56 L536,56" stroke="#262626" stroke-width="1.5"/><polygon points="538,56 532,52 532,60" fill="#262626"/>
+      <rect x="538" y="34" width="142" height="44" rx="6" fill="url(#infernoBar)" stroke="#262626"/><text x="609" y="59" font-size="8.2" font-weight="700" fill="#FFFFFF">image_color (rgb8)</text>
+    </g>
+    <text x="350" y="98" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.1" fill="#5A5D62">Depth pipeline: 32FC1 (metres) → mask np.isfinite(d) &amp; [0.2..12.0 m] → COLORMAP_TURBO → /inspector/depth/image_color</text>
+  </svg>
+      <figcaption>Illustration — Exact thermal (mono16 → Kelvin → INFERNO rgb8) and depth (32FC1 → mask finite → TURBO rgb8) colorizer pipelines.</figcaption>
+    </figure>
+  
+
+    <div class="callout-info">
+      <strong>Honest Limits to State in Your Repo:</strong> Gazebo Fortress has <em>no native</em> radiation, comms-link, or contact temperature-probe sensors. You build them honestly as ROS 2 nodes reading TF poses and thermal imagery. Also note: thermal cameras cannot see through blocking objects and quantize to <code>resolution</code>.
+    </div>
+
+    
+    <div class="ticket-box">
+      <span class="ticket-label">Step 5.1 · Build Custom Nodes in inspector_sensors</span>
+      <p><strong>What to do:</strong> Implement 5 clean nodes: <code>radiation_node</code> (inverse-square dose from source poses + noise), <code>comms_node</code> (free-space loss + satellite line-of-sight dropout), <code>temp_probe_node</code> (samples hot-spot center temperature from thermal raw), <code>health_monitor</code> (rate watchdog marking online/degraded/offline), and the two colorizers (<code>thermal_colorizer</code>, <code>depth_colorizer</code>).</p>
+      <p><strong>What to tell your AI:</strong> Write ROS 2 Humble rclpy nodes thermal_colorizer (mono16 * 0.01 -&gt; Kelvin -&gt; Inferno rgb8 on /inspector/thermal/image_color), depth_colorizer (mask inf/NaN -&gt; Turbo), radiation_node, comms_node (ray-box occlusion check), and health_monitor.</p>
+      <p><strong>What you should see:</strong> Thermal image glows orange/white on DMG-01 hot spot, radiation spikes near the green marker, and comms drops cleanly behind the satellite bus.</p>
+    </div>
+  
+    
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>ros2 topic echo /inspector/radiation --once &amp;&amp; ros2 topic echo /inspector/health --once</code> &rarr; Shows numeric <code>usv_per_hr</code> + alert level and every sensor marked <code>online</code>.</p>
+    </div>
+  
+    
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> Why must depth_colorizer mask out inf and NaN before normalizing?
+        <p class="micro-note"><em>Check yourself:</em> Empty deep space returns inf/NaN; computing min/max over non-finite values turns the entire depth image blank or solid black.</p>
+      </div>
+    </div>
+  
+    
+    <div class="callout-info">
+      <strong>Hard Mode:</strong> Inject a simulated 5-second camera freeze in health_monitor test mode and confirm the dashboard flips that sensor badge to degraded → offline automatically.
+    </div>
+  
+    
+    <div class="capture-slot">
+      <span class="cam-glyph" aria-hidden="true">&#128247;</span>
+      <strong>Put your own screenshot here</strong>
+      <span>Colorized thermal (Inferno) showing a bright hot spot next to the depth (Turbo) image masking deep space cleanly.</span>
+    </div>
+  
+  </section>
+
+  <!-- PART 6 -->
+  <section id="sigz-part-6" class="card concept-card">
+    
+    <div class="section-head">
+      <span class="sec-num">Part 6</span>
+      <div>
+        <h2>Move with Real Physics &amp; Safety Gate</h2>
+        <p>Two control levels, world-frame wrench rotation, latched E-stop &amp; 9-lab experiment table</p>
+      </div>
+    </div>
+  
+    
+    <figure class="svg-figure">
+      
+  <svg viewBox="0 0 700 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Body frame thrust force rotated by quaternion q into world frame for Gazebo ApplyLinkWrench">
+    <rect x="1" y="1" width="698" height="130" rx="8" fill="#F4F5F6" stroke="#C8CACD"/>
+    <text x="14" y="18" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8.2" font-weight="600" fill="#5A5D62">ILLUSTRATION · 11 THRUSTER ALLOCATION &amp; BODY → WORLD FRAME ROTATION</text>
+    <g font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">
+      <rect x="20" y="42" width="128" height="48" rx="6" fill="#EAEBEC" stroke="#262626"/><text x="84" y="62" font-size="8.5" font-weight="700" fill="#262626">PID Controller</text><text x="84" y="76" font-size="7" fill="#5A5D62">F_body, τ_body</text>
+      <path d="M148,66 L176,66" stroke="#262626" stroke-width="1.5"/><polygon points="178,66 172,62 172,70" fill="#262626"/>
+      <rect x="178" y="42" width="136" height="48" rx="6" fill="#EAEBEC" stroke="#262626"/><text x="246" y="62" font-size="8.5" font-weight="700" fill="#262626">Allocator + Clamp</text><text x="246" y="76" font-size="7" fill="#5A5D62">±10 N · min 0.05 N·s</text>
+      <path d="M314,66 L342,66" stroke="#262626" stroke-width="1.5"/><polygon points="344,66 338,62 338,70" fill="#262626"/>
+      <rect x="344" y="42" width="144" height="48" rx="6" fill="#262626" stroke="#F2541B" stroke-width="1.6"/><text x="416" y="62" font-size="8.4" font-weight="700" fill="#F2541B">Rotate by q (IMU)</text><text x="416" y="76" font-size="7" fill="#EAEBEC">F_world = R(q) · F_body</text>
+      <path d="M488,66 L516,66" stroke="#F2541B" stroke-width="1.6"/><polygon points="518,66 512,62 512,70" fill="#F2541B"/>
+      <rect x="518" y="42" width="162" height="48" rx="6" fill="#EAEBEC" stroke="#F2541B" stroke-width="1.5"/><text x="599" y="62" font-size="8.5" font-weight="700" fill="#262626">ApplyLinkWrench</text><text x="599" y="76" font-size="7" fill="#C93B08">World-frame force!</text>
+    </g>
+    <text x="350" y="114" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.2" fill="#C93B08">Trap: forgetting R(q) pushes sideways (+X world) whenever the robot yaws 90° — Experiment 3 proves it live!</text>
+  </svg>
+      <figcaption>Illustration — PID → Allocator/Clamp → Quaternion Rotation R(q) → Gazebo ApplyLinkWrench.</figcaption>
+    </figure>
+  
+    
+    <figure class="svg-figure">
+      
+  <svg viewBox="0 0 700 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Safety gate priority mux showing latched E-stop always overriding manual, PID, and mission commands">
+    <rect x="1" y="1" width="698" height="118" rx="8" fill="#F4F5F6" stroke="#C8CACD"/>
+    <text x="14" y="18" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8.2" font-weight="600" fill="#5A5D62">ILLUSTRATION · 15 SAFETY GATE PRIORITY MUX (E-STOP ALWAYS WINS)</text>
+    <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.6" text-anchor="middle">
+      <rect x="20" y="28" width="166" height="19" rx="4" fill="#262626" stroke="#F2541B" stroke-width="1.5"/><text x="103" y="40" fill="#F2541B" font-weight="700">P0 · /inspector/estop (latched)</text>
+      <rect x="20" y="51" width="166" height="19" rx="4" fill="#EAEBEC" stroke="#262626"/><text x="103" y="63" fill="#262626">P1 · Manual Override</text>
+      <rect x="20" y="74" width="166" height="19" rx="4" fill="#EAEBEC" stroke="#9EA3A8"/><text x="103" y="86" fill="#262626">P2 · PID Station-Keep</text>
+      <rect x="20" y="96" width="166" height="17" rx="4" fill="#EAEBEC" stroke="#C8CACD"/><text x="103" y="107" fill="#5A5D62">P3 · Mission FSM</text>
+    </g>
+    <path d="M186,37 L292,68 M186,60 L292,68 M186,83 L292,68 M186,104 L292,68" fill="none" stroke="#9EA3A8" stroke-width="1.3"/>
+    <rect x="292" y="40" width="174" height="56" rx="8" fill="#262626"/>
+    <text x="379" y="63" text-anchor="middle" font-family="'Sora', 'Inter Tight', sans-serif" font-size="10" font-weight="700" fill="#EAEBEC">safety_gate node</text>
+    <text x="379" y="79" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.1" fill="#A4C639">transient_local QoS latch</text>
+    <path d="M466,68 L510,68" stroke="#F2541B" stroke-width="2"/><polygon points="512,68 506,64 506,72" fill="#F2541B"/>
+    <rect x="512" y="44" width="168" height="48" rx="7" fill="#EAEBEC" stroke="#F2541B" stroke-width="1.4"/>
+    <text x="596" y="64" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8" font-weight="700" fill="#262626">/inspector/thruster_cmd</text>
+    <text x="596" y="79" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7" fill="#C93B08">0 N on E-stop · clamped ±10 N</text>
+  </svg>
+      <figcaption>Illustration — Safety gate priority mux ensuring latched transient_local E-stop always wins.</figcaption>
+    </figure>
+  
+
+    
+    <div class="ticket-box">
+      <span class="ticket-label">Step 6.1 · Two-Stage Control + safety_gate Priority Mux</span>
+      <p><strong>What to do:</strong> First verify movement with a simple kinematic velocity controller (<code>/inspector/cmd_vel</code>). Then switch to real thrusters: PID computes desired body force &amp; torque, clamps to ±10 N, passes through <code>safety_gate</code> (P0 latched E-stop &gt; P1 Manual &gt; P2 PID &gt; P3 Mission), rotates by quaternion <code>R(q)</code> into world frame, and sends <code>EntityWrench</code>.</p>
+      <p><strong>What to tell your AI:</strong> Write ROS 2 Humble nodes pid_controller, safety_gate (priority mux with transient_local Bool /inspector/estop), and wrench_bridge_node rotating body-frame force by IMU quaternion q before publishing ApplyLinkWrench to /world/space_world/wrench.</p>
+      <p><strong>What you should see:</strong> Commanding yaw 90° and +X drives straight along the nose (not sideways), and publishing <code>/inspector/estop true</code> immediately drops thrust to 0 N and fires retro-brake.</p>
+    </div>
+  
+
+    <h3>9-Experiment Physics Log (Fill In Your Measured Values)</h3>
+    <table class="data-table">
+      <thead><tr><th>#</th><th>Experiment</th><th>Setup</th><th>Physics Prediction</th><th>Measured</th><th>Key Lesson</th></tr></thead>
+      <tbody>
+      <tr>
+        <td class="mono fw6">1</td>
+        <td class="fw6">Newton's First Law</td>
+        <td>Apply 2 N for 1 s, then 0 N</td>
+        <td>Coasts forever at constant v ≈ 0.167 m/s</td>
+        <td class="mono">v_10s = ____ m/s</td>
+        <td>No air, no friction → zero drag</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">2</td>
+        <td class="fw6">F = ma (Two Masses)</td>
+        <td>Run F = 6 N at m = 12 kg &amp; 24 kg</td>
+        <td>a = 0.50 m/s² vs 0.25 m/s²</td>
+        <td class="mono">a₁=____ a₂=____</td>
+        <td>Doubling mass halves acceleration</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">3</td>
+        <td class="fw6">Body vs World Frame</td>
+        <td>Yaw robot 90°, command +X force</td>
+        <td>World-frame bug pushes sideways (+X world)</td>
+        <td class="mono">err_angle = ____°</td>
+        <td>Rotate body force by q before wrench</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">4</td>
+        <td class="fw6">Thruster Limits</td>
+        <td>Clamp max 10 N, min impulse 0.05 N·s</td>
+        <td>Step slew rises slower; tiny errors pulse</td>
+        <td class="mono">sat_time = ____ s</td>
+        <td>Real thrusters saturate &amp; chatter</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">5</td>
+        <td class="fw6">No Free Damping</td>
+        <td>Run air-tuned P-only controller</td>
+        <td>Endless oscillation around waypoint</td>
+        <td class="mono">overshoot = ____%</td>
+        <td>Add D term (Kd) for brake thrust</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">6</td>
+        <td class="fw6">Physics Step Size</td>
+        <td>Compare max_step_size 0.002 vs 0.01 s</td>
+        <td>Larger step speeds RTF, drifts energy</td>
+        <td class="mono">RTF=____ drift=____</td>
+        <td>Balance accuracy against real time</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">7</td>
+        <td class="fw6">Panel Contact Bump</td>
+        <td>Drift into solar panel at 0.3 m/s</td>
+        <td>Bounces off with restitution e &amp; spin</td>
+        <td class="mono">v_after = ____ m/s</td>
+        <td>Restitution + friction cause tumble</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">8</td>
+        <td class="fw6">Hard Sun &amp; Shadow</td>
+        <td>Orbit to dark side behind satellite</td>
+        <td>RGB blinds; thermal still sees 255–410 K</td>
+        <td class="mono">RGB_mean=___ T=___K</td>
+        <td>Multi-modal sensing saves missions</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">9</td>
+        <td class="fw6">Delta-v Budget</td>
+        <td>Integrate Σ(|F|·Δt / m) over full lap</td>
+        <td>Aggressive PID burns far more Δv</td>
+        <td class="mono">Δv_total = ____ m/s</td>
+        <td>Smooth trajectories save propellant</td>
+      </tr>
+    </tbody>
+    </table>
+
+    
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>ros2 topic pub --once /inspector/estop std_msgs/msg/Bool &quot;{data: true}&quot;</code> &rarr; Robot zeros forward thrust immediately and halts within ≤ 0.25 m target (tune for mass &amp; thrust limit).</p>
+    </div>
+  
+    
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> Why does a PID controller tuned in air oscillate endlessly in zero-gravity space?
+        <p class="micro-note"><em>Check yourself:</em> Space has zero air drag (no free damping); without a strong derivative (Kd) term firing opposite brake thrust, momentum carries you past the target forever.</p>
+      </div>
+    </div>
+  
+    
+    <div class="callout-info">
+      <strong>Hard Mode:</strong> Add 3 orthogonal reaction wheels conserving angular momentum L = I·ω; spin around the intermediate inertia axis (Dzhanibekov flip!) and test Clohessy–Wiltshire orbital drift as a disturbance force.
+    </div>
+  
+  </section>
+
+  <!-- PART 7 -->
+  <section id="sigz-part-7" class="card concept-card">
+    
+    <div class="section-head">
+      <span class="sec-num">Part 7</span>
+      <div>
+        <h2>Mission Brain &amp; Time-Synced Vision</h2>
+        <p>FSM route, message_filters sync, pinhole 3D projection, domain gap &amp; manifest scoring</p>
+      </div>
+    </div>
+  
+    
+    <figure class="svg-figure">
+      
+  <svg viewBox="0 0 700 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pinhole camera projection diagram converting pixel u,v and depth Z into 3D world point via CameraInfo and tf2">
+    <rect x="1" y="1" width="698" height="130" rx="8" fill="#F4F5F6" stroke="#C8CACD"/>
+    <text x="14" y="18" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8.2" font-weight="600" fill="#5A5D62">ILLUSTRATION · 12 PINHOLE PROJECTION (PIXEL u,v + DEPTH Z → 3D WORLD COORDINATE)</text>
+    <!-- Optical center -->
+    <circle cx="96" cy="70" r="4.5" fill="#262626"/>
+    <text x="96" y="92" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.2" fill="#262626">Optical Origin</text>
+    <!-- Image plane -->
+    <line x1="184" y1="34" x2="184" y2="106" stroke="#F2541B" stroke-width="2.2"/>
+    <text x="184" y="119" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7" fill="#C93B08">Image (u, v)</text>
+    <!-- Ray to 3D point -->
+    <line x1="96" y1="70" x2="365" y2="46" stroke="#262626" stroke-width="1.3" stroke-dasharray="4 2"/>
+    <circle cx="184" cy="62" r="3.5" fill="#F2541B"/>
+    <circle cx="365" cy="46" r="6" fill="#F2541B"/>
+    <text x="365" y="36" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.4" font-weight="700" fill="#262626">Hot Spot (X, Y, Z)</text>
+    <!-- Formula box -->
+    <rect x="430" y="30" width="250" height="84" rx="7" fill="#262626"/>
+    <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8" fill="#EAEBEC">
+      <text x="444" y="50" fill="#A4C639">Step 1 · Back-project (CameraInfo K):</text>
+      <text x="444" y="65">X_cam = (u - cx) · Z / fx</text>
+      <text x="444" y="79">Y_cam = (v - cy) · Z / fy,  Z_cam = Z</text>
+      <text x="444" y="98" fill="#F2541B">Step 2 · tf2 → P_world = T_w_opt · P_cam</text>
+    </g>
+    <line x1="96" y1="70" x2="395" y2="70" stroke="#9EA3A8" stroke-width="1"/>
+    <text x="275" y="83" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7" fill="#5A5D62">depth Z (32FC1 metres)</text>
+  </svg>
+      <figcaption>Illustration — Back-projecting a 2D pixel detection (u,v) + depth Z through CameraInfo K and tf2 into 3D world coordinates.</figcaption>
+    </figure>
+  
+
+    
+    <div class="ticket-box">
+      <span class="ticket-label">Step 7.1 · Sync 3 Cameras, Reuse Task 1 Vision &amp; Score vs Manifest</span>
+      <p><strong>What to do:</strong> Reuse your Task 1 OpenCV, Colab YOLO, Gemini second-opinion, and AI Router detectors inside <code>detector_node</code>. Synchronize RGB, thermal, and depth with <code>message_filters.ApproximateTimeSynchronizer</code>. Project detections into world XYZ using <code>CameraInfo</code> + <code>tf2</code>, publish <code>/inspector/findings</code> + RViz2 <code>MarkerArray</code>, and score against <code>damage_manifest.yaml</code>.</p>
+      <p><strong>What to tell your AI:</strong> Write a ROS 2 Humble detector_node using ApproximateTimeSynchronizer on rgb, thermal, depth, and depth camera_info, calling my Task 1 detector, projecting box centers to world frame via tf2, publishing Finding + MarkerArray, and a manifest_scorer.py script computing recall, false-alarm rate, and mean 3D error.</p>
+      <p><strong>What you should see:</strong> <code>manifest_scorer.py</code> prints matched IDs, misses, false alarms, and mean 3D error in metres.</p>
+    </div>
+  
+
+    <div class="callout-warn">
+      <strong>Mind the Domain Gap:</strong> A YOLO model trained on Task 1 synthetic 2D panels will score worse on Gazebo Ogre2 renders due to harsh directional sun shadows, lens perspective, and crisp specular highlights. Measure the drop honestly before fine-tuning!
+    </div>
+
+    
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>python3 src/inspector_mission/scripts/manifest_scorer.py --findings run.json --manifest damage_manifest.yaml</code> &rarr; Outputs recall, false-alarm rate, and mean 3D error table.</p>
+    </div>
+  
+    
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> Why can a finding have a perfect 2D bounding box yet still land 1.5 m off in 3D world space?
+        <p class="micro-note"><em>Check yourself:</em> A single background pixel hitting the panel edge leaks depth from behind the satellite, or an outdated optical TF frame flips X/Y/Z axes.</p>
+      </div>
+    </div>
+  
+    
+    <div class="callout-info">
+      <strong>Hard Mode:</strong> Build auto_labeler.py projecting damage_manifest.yaml 3D boxes into camera frames to create Gazebo YOLO labels automatically, fine-tune in Colab, and plot before/after mAP.
+    </div>
+  
+  </section>
+
+  <!-- PART 8 -->
+  <section id="sigz-part-8" class="card concept-card">
+    
+    <div class="section-head">
+      <span class="sec-num">Part 8</span>
+      <div>
+        <h2>RViz2 Mission-Control Layout &amp; PlotJuggler</h2>
+        <p>Dark charcoal saved .rviz layout, Best Effort sensor QoS &amp; live physics plotting</p>
+      </div>
+    </div>
+  
+    
+    <figure class="svg-figure">
+      
+  <svg viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mock RViz2 dark mission-control layout showing Displays panel, 3D satellite point cloud with markers, and RGB, thermal, and depth camera thumbnails">
+    <rect x="1" y="1" width="698" height="218" rx="8" fill="#1E2024" stroke="#262626"/>
+    <text x="14" y="17" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8" font-weight="600" fill="#9EA3A8">ILLUSTRATION · 13 MOCK RVIZ2 LAYOUT (FIXED FRAME: world · BEST EFFORT SENSOR QOS)</text>
+    <!-- Left Displays panel -->
+    <rect x="14" y="26" width="150" height="178" rx="5" fill="#2A2D33" stroke="#3F444C"/>
+    <text x="24" y="42" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.6" font-weight="700" fill="#F2541B">Displays (inspector.rviz)</text>
+    <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.1" fill="#E6E8EB">
+      <text x="24" y="59">☑ Fixed Frame: world</text>
+      <text x="24" y="73">☑ TF (axes 0.3m)</text>
+      <text x="24" y="87">☑ RobotModel (URDF)</text>
+      <text x="24" y="101">☑ PointCloud2 (Best Eff.)</text>
+      <text x="24" y="115">☑ Path (trajectory)</text>
+      <text x="24" y="129">☑ Odometry (covar.)</text>
+      <text x="24" y="143">☑ Range (cone)</text>
+      <text x="24" y="157" fill="#A4C639">☑ MarkerArray (Findings)</text>
+      <text x="24" y="171" fill="#38BDF8">☑ MarkerArray (Rad)</text>
+      <text x="24" y="185">☑ 3× Image displays</text>
+    </g>
+    <!-- Center 3D viewport -->
+    <rect x="174" y="26" width="332" height="178" rx="5" fill="#15171A" stroke="#3F444C"/>
+    <!-- Grid lines -->
+    <path d="M190,175 L490,175 M220,150 L460,150 M260,126 L420,126 M210,192 L290,126 M340,192 L340,126 M470,192 L390,126" stroke="#2D3138" stroke-width="0.9"/>
+    <!-- Trajectory arc -->
+    <path d="M230,152 Q335,54 452,130" fill="none" stroke="#A4C639" stroke-width="1.8" stroke-dasharray="4 3"/>
+    <!-- PointCloud satellite -->
+    <rect x="308" y="84" width="66" height="44" rx="2" fill="#38BDF8" opacity="0.22" stroke="#38BDF8" stroke-dasharray="2 2"/>
+    <circle cx="320" cy="96" r="4" fill="#F2541B"/><circle cx="362" cy="108" r="3.5" fill="#FBBF24"/>
+    <circle cx="404" cy="116" r="14" fill="#A4C639" opacity="0.16" stroke="#A4C639" stroke-dasharray="2 2"/>
+    <rect x="240" y="128" width="18" height="14" rx="2" fill="#EAEBEC" stroke="#F2541B"/>
+    <text x="340" y="42" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.2" fill="#9EA3A8">3D Viewport · TF + PC2 + Findings + Rad Spheres</text>
+    <!-- Right 3 Image panels -->
+    <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="6.9">
+      <rect x="516" y="26" width="170" height="54" rx="4" fill="#2A2D33" stroke="#3F444C"/>
+      <text x="524" y="38" fill="#E6E8EB">RGB (rgb8 · 15 Hz)</text>
+      <rect x="526" y="44" width="150" height="28" rx="2" fill="#0F1114"/>
+      <rect x="556" y="51" width="90" height="14" fill="#4B5563"/>
+
+      <rect x="516" y="88" width="170" height="54" rx="4" fill="#2A2D33" stroke="#F2541B"/>
+      <text x="524" y="100" fill="#F2541B">Thermal (INFERNO · 10 Hz)</text>
+      <rect x="526" y="106" width="150" height="28" rx="2" fill="#1E1036"/>
+      <circle cx="585" cy="120" r="8" fill="#F2541B"/><circle cx="585" cy="120" r="3.5" fill="#FEF3C7"/>
+
+      <rect x="516" y="150" width="170" height="54" rx="4" fill="#2A2D33" stroke="#38BDF8"/>
+      <text x="524" y="162" fill="#38BDF8">Depth (TURBO · 10 Hz)</text>
+      <rect x="526" y="168" width="150" height="28" rx="2" fill="#1D2B44"/>
+      <rect x="554" y="175" width="92" height="14" fill="#22D3EE" opacity="0.7"/>
+    </g>
+  </svg>
+      <figcaption>Illustration — Mock dark-panel RViz2 layout with orange highlights showing all required displays and 3 camera thumbnails.</figcaption>
+    </figure>
+  
+
+    <div class="split-two align-top">
+      <div class="concept-item">
+        <strong>Required RViz2 Displays (<code>inspector.rviz</code>)</strong>
+        <ul>
+          <li>Fixed Frame: <code>world</code></li>
+          <li><code>TF</code> + <code>RobotModel</code> (URDF matching SDF links)</li>
+          <li>3× <code>Image</code>: RGB, thermal colormap, depth colormap</li>
+          <li><code>PointCloud2</code> (Reliability: <strong>Best Effort</strong>!)</li>
+          <li><code>Path</code>, <code>Odometry</code>, <code>Range</code> cone</li>
+          <li><code>MarkerArray</code>: waypoints, findings (by severity), radiation spheres</li>
+        </ul>
+      </div>
+      <div class="concept-item">
+        <strong>PlotJuggler Telemetry Layout</strong>
+        <ul>
+          <li>IMU angular velocity &amp; linear acceleration</li>
+          <li>Thruster commanded wrench (Fx, Fy, Fz) &amp; clamp hits</li>
+          <li>Battery voltage sag &amp; state of charge (%)</li>
+          <li>Cumulative Δv integral (<code>∫|F|/m dt</code>)</li>
+          <li>Compare gentle vs aggressive PID side by side</li>
+        </ul>
+      </div>
+    </div>
+
+    
+    <div class="ticket-box">
+      <span class="ticket-label">Step 8.1 · Save inspector.rviz &amp; Launch PlotJuggler</span>
+      <p><strong>What to do:</strong> Configure every display above in RViz2, verify every Image &amp; PointCloud2 uses <code>Best Effort</code> reliability to match Gazebo sensor QoS, and save to <code>inspector_description/rviz/inspector.rviz</code>. Open PlotJuggler on the same topics.</p>
+      <p><strong>What to tell your AI:</strong> Give me a ROS 2 Humble Python launch snippet that starts rviz2 -d inspector.rviz and plotjuggler with use_sim_time=True alongside my robot_state_publisher.</p>
+      <p><strong>What you should see:</strong> Launching the display file restores every panel automatically with zero red QoS warnings.</p>
+    </div>
+  
+    
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>ros2 launch inspector_bringup viz.launch.py</code> &rarr; Opens RViz2 with live satellite point cloud, 3 camera panes, findings markers, and PlotJuggler.</p>
+    </div>
+  
+    
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> Why does PointCloud2 stay silently blank in RViz2 even when ros2 topic hz shows 10 Hz?
+        <p class="micro-note"><em>Check yourself:</em> RViz2 defaults to Reliable QoS while Gazebo sensor bridges publish Best Effort; mismatched reliability drops every single message silently.</p>
+      </div>
+    </div>
+  
+    
+    <div class="callout-info">
+      <strong>Hard Mode:</strong> Add an interactive RViz2 marker button to publish a manual waypoint override straight into /mission/command.
+    </div>
+  
+    
+    <div class="capture-slot">
+      <span class="cam-glyph" aria-hidden="true">&#128247;</span>
+      <strong>Put your own screenshot here</strong>
+      <span>Full RViz2 mission-control screenshot showing RGB, Thermal, Depth, PointCloud2, Path, and Findings MarkerArray.</span>
+    </div>
+  
+    
+    <div class="capture-slot">
+      <span class="cam-glyph" aria-hidden="true">&#128247;</span>
+      <strong>Put your own screenshot here</strong>
+      <span>PlotJuggler screenshot comparing IMU, thrust forces, battery voltage, and cumulative delta-v.</span>
+    </div>
+  
+  </section>
+
+  <!-- PART 9 -->
+  <section id="sigz-part-9" class="card concept-card">
+    
+    <div class="section-head">
+      <span class="sec-num">Part 9</span>
+      <div>
+        <h2>Feed the Same Dashboard (SOURCE=gazebo)</h2>
+        <p>Ros2Source background thread, new panels, admin round-trip &amp; public replay recording</p>
+      </div>
+    </div>
+  
+    
+    <figure class="svg-figure">
+      
+  <svg viewBox="0 0 700 185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mock Space Inspector dashboard fed from Gazebo showing GAZEBO source badge, RTF, Physics panel, and admin ground-truth score">
+    <rect x="1" y="1" width="698" height="183" rx="8" fill="#14181F" stroke="#262626"/>
+    <!-- Top bar -->
+    <rect x="12" y="12" width="676" height="28" rx="5" fill="#1E242E" stroke="#334155"/>
+    <text x="24" y="29" font-family="'Sora', 'Inter Tight', sans-serif" font-size="9.5" font-weight="700" fill="#F8FAFC">Space Inspector Dashboard</text>
+    <rect x="182" y="18" width="66" height="16" rx="4" fill="#F2541B"/>
+    <text x="215" y="29" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.5" font-weight="700" fill="#FFFFFF">GAZEBO</text>
+    <text x="415" y="29" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.4" fill="#A4C639">SIM TIME 00:48.2 · RTF 0.84</text>
+    <rect x="614" y="18" width="64" height="16" rx="4" fill="#991B1B"/><text x="646" y="29" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.2" font-weight="700" fill="#FFFFFF">E-STOP</text>
+    <!-- Camera feed card -->
+    <rect x="12" y="50" width="320" height="106" rx="6" fill="#1E242E" stroke="#334155"/>
+    <text x="22" y="65" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.4" fill="#94A3B8">Camera Tabs: [RGB]  [<tspan fill="#F2541B">Thermal</tspan>]  [Depth]</text>
+    <rect x="22" y="72" width="300" height="74" rx="4" fill="#1E1036"/>
+    <circle cx="155" cy="108" r="18" fill="#F2541B" opacity="0.85"/><circle cx="155" cy="108" r="7" fill="#FEF3C7"/>
+    <rect x="132" y="85" width="46" height="46" fill="none" stroke="#A4C639" stroke-width="1.3"/>
+    <text x="155" y="81" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="6.8" fill="#A4C639">DMG-01 · 395 K · conf 0.91</text>
+    <!-- Physics panel -->
+    <rect x="344" y="50" width="170" height="106" rx="6" fill="#1E242E" stroke="#334155"/>
+    <text x="356" y="65" font-family="'Sora', 'Inter Tight', sans-serif" font-size="8.6" font-weight="700" fill="#F2541B">Physics Panel</text>
+    <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.4" fill="#E2E8F0">
+      <text x="356" y="84">Velocity:  0.18 m/s</text>
+      <text x="356" y="100">Thrusters: 3.4 N active</text>
+      <text x="356" y="116">Delta-v:   1.42 m/s</text>
+      <text x="356" y="132">Ang. Mom:  0.04 N·m·s</text>
+      <text x="356" y="147" fill="#A4C639">Battery:   86% (23.4 V)</text>
+    </g>
+    <!-- Admin Ground-Truth Score card -->
+    <rect x="526" y="50" width="162" height="106" rx="6" fill="#1E242E" stroke="#F2541B"/>
+    <text x="538" y="65" font-family="'Sora', 'Inter Tight', sans-serif" font-size="8.6" font-weight="700" fill="#F8FAFC">Manifest Score (Admin)</text>
+    <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.4" fill="#E2E8F0">
+      <text x="538" y="84">Recall:     <tspan fill="#A4C639">4 / 5 (80%)</tspan></text>
+      <text x="538" y="100">False Alrm: 1 (20% → tune)</text>
+      <text x="538" y="116">Mean 3D Er: 0.10 m</text>
+      <text x="538" y="136" fill="#94A3B8">World XYZ verified vs</text>
+      <text x="538" y="147" fill="#94A3B8">damage_manifest.yaml</text>
+    </g>
+    <text x="350" y="172" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.2" fill="#9EA3A8">ILLUSTRATION · 14 MOCK DASHBOARD WITH SOURCE=GAZEBO BADGE, PHYSICS PANEL &amp; ADMIN SCORE</text>
+  </svg>
+      <figcaption>Illustration — Same Task 1 dashboard fed live by Gazebo via Ros2Source, showing GAZEBO badge, RTF, Physics panel, and admin score.</figcaption>
+    </figure>
+  
+    
+    <figure class="svg-figure">
+      
+  <svg viewBox="0 0 700 108" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Replay recording flow from live Gazebo run to rosbag2 and public web replay bundle">
+    <rect x="1" y="1" width="698" height="106" rx="8" fill="#F4F5F6" stroke="#C8CACD"/>
+    <text x="14" y="18" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8.2" font-weight="600" fill="#5A5D62">ILLUSTRATION · 16 RECORD &amp; PUBLIC REPLAY FLOW (NO EXPOSED LAPTOP NEEDED)</text>
+    <g font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle" font-size="7.6">
+      <rect x="20" y="34" width="136" height="44" rx="6" fill="#262626"/><text x="88" y="53" fill="#EAEBEC">Live Gazebo Run</text><text x="88" y="67" font-size="6.9" fill="#A4C639">Laptop · Ubuntu 22.04</text>
+      <path d="M156,56 L186,56" stroke="#262626" stroke-width="1.5"/><polygon points="188,56 182,52 182,60" fill="#262626"/>
+      <rect x="188" y="34" width="136" height="44" rx="6" fill="#EAEBEC" stroke="#262626"/><text x="256" y="53" fill="#262626">ros2 bag record</text><text x="256" y="67" font-size="6.9" fill="#5A5D62">SQLite3 .db3 + meta</text>
+      <path d="M324,56 L354,56" stroke="#262626" stroke-width="1.5"/><polygon points="356,56 350,52 350,60" fill="#262626"/>
+      <rect x="356" y="34" width="144" height="44" rx="6" fill="#EAEBEC" stroke="#F2541B" stroke-width="1.4"/><text x="428" y="53" fill="#262626">bag_to_replay.py</text><text x="428" y="67" font-size="6.9" fill="#C93B08">JSON + JPEG frames</text>
+      <path d="M500,56 L530,56" stroke="#F2541B" stroke-width="1.5"/><polygon points="532,56 526,52 526,60" fill="#F2541B"/>
+      <rect x="532" y="34" width="148" height="44" rx="6" fill="#262626"/><text x="606" y="53" fill="#F2541B" font-weight="700">Public Web Link</text><text x="606" y="67" font-size="6.9" fill="#EAEBEC">REPLAY OF GAZEBO RUN</text>
+    </g>
+    <text x="350" y="96" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7" fill="#5A5D62">Honest limit: public cloud cannot reach localhost Gazebo — replay guarantees anyone can verify your run privately.</text>
+  </svg>
+      <figcaption>Illustration — Honest public deployment: record ros2 bag → convert to Task 1 JSON+JPEG replay bundle.</figcaption>
+    </figure>
+  
+
+    
+    <div class="ticket-box">
+      <span class="ticket-label">Step 9.1 · Add core/sources/ros2_source.py &amp; Flip One Flag</span>
+      <p><strong>What to do:</strong> Build <code>Ros2Source</code> spawning a daemon <code>rclpy</code> executor thread that subscribes to all ROS 2 sensor topics, JPEG-encodes camera feeds for SSE, relays Admin REST commands back onto <code>/mission/command</code>, and publishes straight into the unchanged Task 1 bus. Flip <code>SOURCE=gazebo</code> in <code>.env</code>.</p>
+      <p><strong>What to tell your AI:</strong> Implement core/sources/ros2_source.py matching my Task 1 SensorSource abstract interface using a background rclpy MultiThreadedExecutor thread, JPEG-encoding RGB/thermal/depth frames, and exposing Physics stats (velocity, active thrust, delta-v, angular momentum).</p>
+      <p><strong>What you should see:</strong> Opening the Task 1 dashboard displays the orange <code>GAZEBO</code> badge, live RTF, real rendered feeds, and Admin Pause/E-stop commands hit Gazebo instantly.</p>
+    </div>
+  
+    
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">env · One config line swaps the entire world</span>
+      </div>
+      <pre><code># Task 1 fake 2D world:    SOURCE=sim
+# Task 2 Gazebo twin:      SOURCE=gazebo
+# Future ESP32/Pi hardware: SOURCE=hardware
+SOURCE=gazebo
+ADMIN_PASSCODE=&lt;set-in-env-never-commit&gt;</code></pre>
+    </div>
+  
+    <div class="callout-warn">
+      <strong>Public Link Honesty &amp; Security:</strong> Your cloud link cannot reach a laptop&rsquo;s Gazebo. Record a full run with <code>ros2 bag record</code>, convert it into the Task 1 replay format, and label it clearly <strong>REPLAY OF GAZEBO RUN</strong>. If you test an optional temporary tunnel for live demos, keep <code>ADMIN_PASSCODE</code> strictly server-side and never expose the Gazebo machine without auth.
+    </div>
+    
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>ros2 bag record -o gazebo_run /inspector/rgb/image_raw /inspector/thermal/image_color /inspector/depth/image_raw /inspector/odom /inspector/imu /inspector/battery /inspector/findings /inspector/thruster_cmd /clock</code> &rarr; Writes clean SQLite3 <code>.db3</code> bag plus replay bundle verified in an Incognito browser window.</p>
+    </div>
+  
+    
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> Why must Ros2Source never block the FastAPI asyncio event loop directly?
+        <p class="micro-note"><em>Check yourself:</em> Calling rclpy.spin() on the main web thread freezes HTTP/SSE responses; running rclpy in a dedicated daemon thread with thread-safe queues keeps streams smooth.</p>
+      </div>
+    </div>
+  
+    
+    <div class="callout-info">
+      <strong>Hard Mode:</strong> Apply the optional live tunnel stretch safely behind a reverse proxy with rate limiting, server-side session cookies, and instant kill-switch.
+    </div>
+  
+  </section>
+
+  <!-- PART 10 -->
+  <section id="sigz-part-10" class="card concept-card">
+    
+    <div class="section-head">
+      <span class="sec-num">Part 10</span>
+      <div>
+        <h2>Prove It, Record &amp; Look Ahead</h2>
+        <p>Side-by-side demo video, validation narrative, LinkedIn post &amp; next steps</p>
+      </div>
+    </div>
+  
+    
+    <div class="ticket-box">
+      <span class="ticket-label">Step 10.1 · Capture Side-by-Side Proof &amp; Interview Pitch</span>
+      <p><strong>What to do:</strong> Record one clean side-by-side video showing <strong>Gazebo Fortress</strong> (real 3D world), <strong>RViz2</strong> (robot&rsquo;s view), and the <strong>Dashboard</strong> (<code>GAZEBO</code> badge + Physics panel) during a full lap including a shadow pass and an E-stop stop test. Write your README, LinkedIn post, and one-page interview story: <em>&ldquo;How I Validated a Digital Twin.&rdquo;</em></p>
+      <p><strong>What to tell your AI:</strong> Help me structure a concise README section and 1-page interview note explaining how I checked contract parity, physics experiments, manifest 3D error, and domain gap between Task 1 and Task 2 Gazebo.</p>
+      <p><strong>What you should see:</strong> Complete repo with demo video, ros2 bag, filled physics table, score table, <code>PROMPTS.md</code>, and verified private-window replay link.</p>
+    </div>
+  
+    
+    <div class="success-box">
+      <p class="done-copy"><strong>Checkpoint &middot; Run &amp; Verify:</strong> <code>ros2 bag info gazebo_run</code> &rarr; Confirms message counts across cameras, IMU, odom, findings, thrusters, and <code>/clock</code>.</p>
+    </div>
+  
+    
+    <div class="callout-question">
+      <span class="q-icon" aria-hidden="true">&#129300;</span>
+      <div>
+        <strong>Think Before Coding:</strong> What is the single strongest proof that your digital twin is not just a pretty animation?
+        <p class="micro-note"><em>Check yourself:</em> Matching numerical physics predictions (F=ma, Newton 1, E-stop distance, Δv) alongside ground-truth 3D defect scoring against damage_manifest.yaml.</p>
+      </div>
+    </div>
+  
+    
+    <div class="callout-info">
+      <strong>Hard Mode:</strong> Plan the two next-step upgrades: (a) swap in a real ESP32/Pi &lt;code&gt;HardwareSource&lt;/code&gt; via micro-ROS, and (b) port the SDF satellite &amp;amp; robot USD into NVIDIA Isaac Sim.
+    </div>
+  
+    
+    <div class="capture-slot">
+      <span class="cam-glyph" aria-hidden="true">&#128247;</span>
+      <strong>Put your own screenshot here</strong>
+      <span>Side-by-side frame from your demo video showing Gazebo Fortress + RViz2 + Dashboard running together.</span>
+    </div>
+  
+  </section>
+
+  <!-- 14 EXPECTED OUTPUTS -->
+  <section id="sigz-outputs" class="card expected-card">
+    
+    <div class="section-head">
+      <span class="sec-num">14</span>
+      <div>
+        <h2>Expected Outputs &amp; Pass Targets</h2>
+        <p>Numeric targets labelled &quot;tune for your machine&quot; + example terminal output &amp; score table</p>
+      </div>
+    </div>
+  
+    <table class="data-table">
+      <thead><tr><th>Metric</th><th>Target (<em>tune for your machine</em>)</th><th>How to Verify</th></tr></thead>
+      <tbody>
+      <tr>
+        <td class="fw6">Sensor topic rates</td>
+        <td class="mono">Within ±10% of contract (RGB 15 Hz, Therm/Depth 10 Hz, IMU 50 Hz)</td>
+        <td class="mono">ros2 topic hz &lt;topic&gt;</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Complete TF tree</td>
+        <td class="mono">world → odom → base_link → 5 sensor links + 3 optical frames</td>
+        <td class="mono">ros2 run tf2_tools view_frames</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Station-keeping drift</td>
+        <td class="mono">≤ 0.08 m position error over 30 sim seconds (zero-g)</td>
+        <td class="mono">odom Euclidean delta</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Waypoint arrival error</td>
+        <td class="mono">≤ 0.15 m &amp; ≤ 5° yaw within settling window</td>
+        <td class="mono">mission_manager log</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Real-time factor (RTF)</td>
+        <td class="mono">≥ 0.65 with RGB + Thermal + Depth active (tune for GPU/CPU)</td>
+        <td class="mono">Gazebo bottom status bar</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Damage recall vs manifest</td>
+        <td class="mono">≥ 80% planted cracks, dents &amp; hotspots found (tune after YOLO fine-tune)</td>
+        <td class="mono">manifest_scorer.py</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">False-alarm rate</td>
+        <td class="mono">≤ 15% of total published findings</td>
+        <td class="mono">manifest_scorer.py</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">3D finding position error</td>
+        <td class="mono">≤ 0.20 m mean distance vs damage_manifest.yaml</td>
+        <td class="mono">manifest_scorer.py</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">E-stop stopping distance</td>
+        <td class="mono">≤ 0.25 m from 0.4 m/s cruise via retro-brake + latch</td>
+        <td class="mono">publish /inspector/estop true</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Dashboard parity</td>
+        <td class="mono">Shows GAZEBO badge &amp; values match ros2 topic echo within 1%</td>
+        <td class="mono">side-by-side capture</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Private-window replay</td>
+        <td class="mono">Public link plays recorded Gazebo run labelled REPLAY OF GAZEBO RUN</td>
+        <td class="mono">Incognito browser check</td>
+      </tr>
+    </tbody>
+    </table>
+
+    
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="code-lang">terminal · Example ros2 topic hz &amp; scorer output</span>
+      </div>
+      <pre><code>$ ros2 topic hz /inspector/rgb/image_raw
+average rate: 14.92 (min: 0.062s max: 0.071s)
+$ ros2 topic hz /inspector/thermal/image_raw
+average rate: 9.98  (min: 0.097s max: 0.104s)
+$ python3 manifest_scorer.py --strict
+Planted: 5 | Matched: 4 (80.0%) | False Alarms: 1
+Mean 3D Error: 0.10 m | Status: PASS (shadow miss noted)</code></pre>
+    </div>
+  
+    <h3>Example Score Table (vs <code>damage_manifest.yaml</code>)</h3>
+    <table class="data-table">
+      <thead><tr><th>ID</th><th>Type</th><th>True XYZ</th><th>Found XYZ</th><th>Err (m)</th><th>Result</th></tr></thead>
+      <tbody>
+      <tr>
+        <td class="mono fw6">DMG-01</td>
+        <td>hotspot</td>
+        <td class="mono">(2.10, -0.85, 0.40)</td>
+        <td class="mono">(2.16, -0.82, 0.37)</td>
+        <td class="mono">0.07</td>
+        <td class="fw6" style="color:#4D6310;">MATCH</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">DMG-02</td>
+        <td>crack</td>
+        <td class="mono">(1.40, 1.80, 0.12)</td>
+        <td class="mono">(1.48, 1.74, 0.18)</td>
+        <td class="mono">0.12</td>
+        <td class="fw6" style="color:#4D6310;">MATCH</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">DMG-03</td>
+        <td>dent</td>
+        <td class="mono">(-0.65, 0.92, 0.55)</td>
+        <td class="mono">(-0.58, 0.97, 0.61)</td>
+        <td class="mono">0.10</td>
+        <td class="fw6" style="color:#4D6310;">MATCH</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">DMG-04</td>
+        <td>hotspot</td>
+        <td class="mono">(-1.85, -1.60, -0.10)</td>
+        <td class="mono">(-1.79, -1.53, -0.05)</td>
+        <td class="mono">0.10</td>
+        <td class="fw6" style="color:#4D6310;">MATCH</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">DMG-05</td>
+        <td>crack</td>
+        <td class="mono">(0.10, -0.95, 0.80)</td>
+        <td class="mono">— (in deep shadow)</td>
+        <td class="mono">—</td>
+        <td class="fw6" style="color:#C93B08;">MISS</td>
+      </tr>
+    
+      <tr>
+        <td class="mono fw6">FP-01</td>
+        <td>dent?</td>
+        <td class="mono">—</td>
+        <td class="mono">(2.45, 0.12, 0.04)</td>
+        <td class="mono">—</td>
+        <td class="fw6" style="color:#7C2D12;">FALSE ALARM</td>
+      </tr>
+    </tbody>
+    </table>
+  </section>
+
+  <!-- 15 TROUBLESHOOTING -->
+  <section id="sigz-troubleshoot" class="card concept-card">
+    
+    <div class="section-head">
+      <span class="sec-num">15</span>
+      <div>
+        <h2>Troubleshooting (12 Verified Fixes)</h2>
+        <p>Quick remedies for thermal, depth, TF, bridge, wrench, RTF &amp; Python env clashes</p>
+      </div>
+    </div>
+  
+    <table class="data-table">
+      <thead><tr><th>Symptom</th><th>Likely Cause</th><th>Fix</th></tr></thead>
+      <tbody>
+      <tr>
+        <td class="fw6">Thermal image is completely black (all 0s)</td>
+        <td>Missing ignition-gazebo-thermal-sensor-system plugin, missing &lt;render_engine&gt;ogre2&lt;/render_engine&gt;, or ambient/object temps below min_temp.</td>
+        <td>Add Sensors system with ogre2 to the world SDF, add ThermalSensor to the camera, and set object &lt;temperature&gt; (e.g., 255–410 K) inside [min_temp, max_temp].</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Depth image is full of inf or NaN values</td>
+        <td>Pixels hit empty deep-space void beyond clip.far (12 m) or are closer than clip.near (0.2 m).</td>
+        <td>Expected for space sky! Filter np.isfinite(d) &amp; (d &gt;= clip_near) &amp; (d &lt;= clip_far) before projecting 3D points or normalising the colormap.</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Camera image is rotated or sideways in RViz2</td>
+        <td>Gazebo cameras use X-forward/Z-up link axes, whereas RViz2 camera projection expects optical frame Z-forward/X-right/Y-down.</td>
+        <td>Add a static transform rpy=(-π/2, 0, -π/2) from *_link to *_optical_frame and pass override_frame_id in ros_gz_bridge.</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">PointCloud2 is invisible in RViz2</td>
+        <td>Fixed Frame mismatch, optical frame missing from TF tree, or QoS reliability mismatch (Reliable subscriber vs Best Effort publisher).</td>
+        <td>Set Fixed Frame to world, verify optical frame in view_frames, and switch RViz2 PointCloud2 Reliability policy to Best Effort.</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">ROS 2 nodes ignore simulation time or pause</td>
+        <td>/clock is not bridged or nodes were launched without use_sim_time:=true.</td>
+        <td>Bridge /clock [ ignition.msgs.Clock and pass {&quot;use_sim_time&quot;: True} to every node in your launch file.</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Bridge runs cleanly but no messages arrive on one side</td>
+        <td>Wrong direction bracket ([ vs ] vs @) or mismatched ignition.msgs vs ros_gz type name.</td>
+        <td>Check ign topic -i -t &lt;topic&gt; and swap bracket so [ sends Gazebo→ROS and ] sends ROS→Gazebo.</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Cameras stay black or frozen until you click Play</td>
+        <td>Gazebo Fortress starts paused by default unless -r is passed to ign gazebo.</td>
+        <td>Launch with ign gazebo -r space_world.sdf (or click the orange Play button inside Gazebo).</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Inspector robot spins wildly when commanded forward</td>
+        <td>Thrust vector computed in body frame was sent raw to ApplyLinkWrench, which expects world-frame forces.</td>
+        <td>Rotate body force and torque by the current IMU/odom quaternion q before publishing to /world/space_world/wrench.</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">ApplyLinkWrench has no effect on the robot</td>
+        <td>Wrong entity name/type (must match scoped link e.g. inspector::base_link), missing world plugin, or older Humble ros_gz lacking EntityWrench.</td>
+        <td>Verify ignition-gazebo-apply-link-wrench-system is inside &lt;world&gt;, check entity.name, and test with ign topic -t /world/space_world/wrench.</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Low real-time factor (RTF &lt; 0.3) makes sim sluggish</td>
+        <td>Three high-res ogre2 cameras rendering simultaneously on software CPU graphics.</td>
+        <td>Drop thermal/depth to 320×240 @ 10 Hz, RGB to 640×480 @ 15 Hz, and increase max_step_size cautiously (verify stability).</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Python virtualenv cannot find rclpy</td>
+        <td>venv was created isolated without --system-site-packages, hiding /opt/ros/humble Python bindings.</td>
+        <td>Recreate the venv using python3 -m venv --system-site-packages .venv and source /opt/ros/humble/setup.bash before activating.</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">YOLO/NumPy crashes rclpy (ABI / NumPy 2.x clash)</td>
+        <td>pip upgraded numpy to 2.x or opencv inside the venv, breaking Humble cv_bridge compiled against NumPy 1.x.</td>
+        <td>Pin &quot;numpy&lt;2&quot; and opencv-python-headless compatible with Humble, or run YOLO/FastAPI in a separate worker process via Ros2Source.</td>
+      </tr>
+    </tbody>
+    </table>
+  </section>
+
+  <!-- 16 DELIVERABLES & RUBRIC -->
+  <section id="sigz-rubric" class="card rubric-card">
+    
+    <div class="section-head">
+      <span class="sec-num">16</span>
+      <div>
+        <h2>Deliverables &amp; 100-Point Grading Rubric</h2>
+        <p>Exact evidence required for full Task 2 sign-off</p>
+      </div>
+    </div>
+  
+    <div class="concept-item" style="margin-bottom:12px;">
+      <strong>Required Deliverables</strong>
+      <ul>
+        <li>Complete Git repo with 8 ROS 2 packages + <code>core/sources/ros2_source.py</code> + clean <code>README.md</code></li>
+        <li>Side-by-side screen recording: Gazebo Fortress + RViz2 + Dashboard (with shadow pass &amp; E-stop test)</li>
+        <li>Three RViz2 screenshots (3D overview + PointCloud2, Thermal/Depth closeup, Markers + TF tree)</li>
+        <li><code>ros2 bag</code> archive + working private-window web replay labelled <code>REPLAY OF GAZEBO RUN</code></li>
+        <li>Filled 9-experiment physics table + <code>damage_manifest.yaml</code> score table + <code>PROMPTS.md</code> log + LinkedIn post</li>
+      </ul>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Criterion</th><th>Evidence Required</th><th class="num">Pts</th></tr></thead>
+      <tbody>
+        
+      <tr>
+        <td class="fw6">Part 0–1 · Contracts, Workspace &amp; Custom Messages</td>
+        <td>All 8 packages build cleanly; inspector_interfaces maps every Task 1 JSON schema; zero Task 1 topic renames.</td>
+        <td class="num mono fw6">10</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Part 2–3 · Spacecraft World &amp; Robot SDF/URDF</td>
+        <td>Zero-g SDF, hard sun, damage_manifest.yaml (cracks/dents/hotspots), inertia, 5 sensors, complete TF tree.</td>
+        <td class="num mono fw6">15</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Part 4–5 · Bridge, Optical Frames &amp; Custom Sensors</td>
+        <td>YAML bridge + /clock + optical frames; radiation, comms, health, temp probes &amp; Kelvin/depth colorizers live.</td>
+        <td class="num mono fw6">15</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Part 6 · Physics, Thrusters, Safety Gate &amp; 9 Labs</td>
+        <td>World-frame wrench rotation, PID damping, transient_local E-stop victory &amp; filled 9-experiment physics table.</td>
+        <td class="num mono fw6">15</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Part 7 · Mission Brain, Time-Synced Vision &amp; 3D Score</td>
+        <td>FSM flies route, projects RGB/thermal/depth detections to 3D world coords, meets recall/false-alarm/error targets.</td>
+        <td class="num mono fw6">15</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Part 8 · RViz2 Layout &amp; PlotJuggler</td>
+        <td>Saved .rviz config with dark panels, all 3 Images, PointCloud2, Path, Range, Markers &amp; PlotJuggler telemetry.</td>
+        <td class="num mono fw6">10</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Part 9 · Dashboard Swap (SOURCE=gazebo) &amp; Replay</td>
+        <td>Ros2Source feeds unchanged core; GAZEBO badge, RTF, Physics panel, admin score &amp; private-window replay work.</td>
+        <td class="num mono fw6">10</td>
+      </tr>
+    
+      <tr>
+        <td class="fw6">Part 10 · Proof, Video, rosbag2 &amp; PROMPTS.md</td>
+        <td>Side-by-side demo video, ros2 bag, README, LinkedIn post, interview pitch &amp; honest review log.</td>
+        <td class="num mono fw6">10</td>
+      </tr>
+    
+        <tr><td colspan="2" class="fw6" style="text-align:right;">Total Score</td><td class="num mono fw6">100</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 17 RESOURCES, HARD MODE & INSTRUCTOR NOTES -->
+  <section id="sigz-resources" class="card resources-card">
+    
+    <div class="section-head">
+      <span class="sec-num">17</span>
+      <div>
+        <h2>Verified Resources, Hard Mode &amp; Instructor Notes</h2>
+        <p>Official Humble/Fortress links, stretch challenges, assumptions &amp; support notice</p>
+      </div>
+    </div>
+  
+    <ul class="res-list">
+      <li>
+        <a href="https://gazebosim.org/docs/latest/releases.html" target="_blank" rel="noreferrer">Gazebo Releases &amp; Fortress LTS Lifecycle</a>
+        — Official release schedule confirming Fortress LTS support window (Sep 2021 – May 2027 EOL).
+      </li>
+    
+      <li>
+        <a href="https://gazebosim.org/docs/fortress/sensors/" target="_blank" rel="noreferrer">Gazebo Fortress Sensors (RGB, Thermal, Depth, IMU)</a>
+        — Official SDF sensor docs covering thermal &lt;min_temp&gt;/&lt;max_temp&gt;/&lt;resolution&gt; and ogre2 rendering.
+      </li>
+    
+      <li>
+        <a href="https://github.com/gazebosim/ros_gz/tree/humble" target="_blank" rel="noreferrer">gazebosim/ros_gz (humble branch)</a>
+        — Official ros_gz_bridge YAML config, override_frame_id, ros_gz_image &amp; EntityWrench backport history.
+      </li>
+    
+      <li>
+        <a href="https://docs.ros.org/en/humble/index.html" target="_blank" rel="noreferrer">ROS 2 Humble Documentation</a>
+        — Official Humble guides for colcon, QoS (Best Effort / transient_local), tf2, message_filters &amp; ros2 bag.
+      </li>
+    
+      <li>
+        <a href="https://docs.ros.org/en/humble/Tutorials/Intermediate/RViz/RViz-User-Guide/RViz-User-Guide.html" target="_blank" rel="noreferrer">ROS 2 Humble RViz2 User Guide</a>
+        — Configuring Fixed Frame, Image/PointCloud2 QoS reliability, MarkerArray &amp; saving .rviz layouts.
+      </li>
+    
+      <li>
+        <a href="https://plotjuggler.io/" target="_blank" rel="noreferrer">PlotJuggler Official Documentation</a>
+        — Real-time plotting of ROS 2 IMU, thruster forces, battery voltage and cumulative delta-v.
+      </li>
+    
+      <li>
+        <a href="http://sdformat.org/spec" target="_blank" rel="noreferrer">SDFormat Specification</a>
+        — Exact XML schema for &lt;world&gt;, &lt;gravity&gt;, &lt;light&gt;, &lt;inertial&gt;, &lt;visual&gt; and &lt;plugin&gt; tags.
+      </li>
+    </ul>
+
+    <h3>Hard-Mode Stretch Challenges</h3>
+    <ul>
+      <li><strong>Reaction Wheels &amp; Dzhanibekov Flip:</strong> conserve angular momentum across 3 wheels and watch an intermediate-axis spin flip live.</li>
+      <li><strong>Orbital Relative Motion:</strong> add Clohessy–Wiltshire Hill&rsquo;s equations drift as a continuous gentle disturbance force.</li>
+      <li><strong>Multi-Robot Inspection:</strong> namespace two free-flyers (<code>/inspector_1</code>, <code>/inspector_2</code>) sharing one satellite world and avoiding collisions.</li>
+      <li><strong>Auto-Labelling Pipeline:</strong> project <code>damage_manifest.yaml</code> into Gazebo cameras to fine-tune YOLO in Colab and show before/after accuracy.</li>
+      <li><strong>Isaac Sim Port &amp; micro-ROS ESP32:</strong> port the satellite USD into Isaac Sim or plug in a physical ESP32 <code>HardwareSource</code>.</li>
+    </ul>
+
+    <div class="callout-info" style="margin-top:12px;">
+      <strong>Notes for the Instructor &middot; Assumptions, Fixes &amp; Support Status:</strong>
+      <ul style="margin:6px 0 0;padding-left:18px;">
+        <li><strong>Check Support Status:</strong> Official Gazebo Releases page lists <strong>Gazebo Fortress (LTS)</strong> as supported from September 2021 until <strong>May 2027 EOL</strong> (<code>gazebosim.org/docs/latest/releases.html</code>). Always check that page before starting a new cohort.</li>
+        <li><strong>Exact Fortress Naming Verified:</strong> Commands strictly use <code>ign gazebo</code> / <code>ign topic</code>, packages use <code>ros-humble-ros-gz</code>, and plugins use <code>ignition-gazebo-*</code> / <code>ignition::gazebo::systems::*</code>. Classic <code>gazebo_ros_pkgs</code> and Garden/Harmonic <code>gz</code> names are excluded.</li>
+        <li><strong>Flaw Fixed (<code>EntityWrench</code> in Humble):</strong> Older locked apt installs of <code>ros_gz</code> Humble predate backport #573 (<code>&ge; 0.244.16</code>). Both the YAML bridge entry (flagged <em>verify</em>) and a safe <code>wrench_fallback.py</code> helper are documented so students are never blocked.</li>
+        <li><strong>Assumptions:</strong> Task 1 contracts (<code>/inspector/*</code>, <code>/mission/command</code>, SSE format, <code>ADMIN_PASSCODE</code>) remain unchanged; students bring an Ubuntu 22.04 machine (native or GPU VM) with ROS 2 Humble. Note that <code>override_frame_id</code> in Humble acts globally on header-bearing sensor messages — test per-bridge behavior if upgrading.</li>
+      </ul>
+    </div>
+  </section>
+  
+    <footer style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:10px;color:#5A5D62;padding-top:8px;border-top:1px solid #C8CACD;">
+      Space Inspector Task 2 · A4 Print-Ready Student Sheet
+    </footer>
+  </main>
+</body>
+</html>

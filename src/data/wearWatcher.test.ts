@@ -24,11 +24,11 @@ import {
   buildWearWatcherStandaloneHtml,
 } from '../utils/buildWearWatcherHtml';
 
-test('registry puts industrial-arm-wear-watcher #07 (Wear Watcher) as default and preserves all 7 sheets', () => {
-  assert.equal(DEFAULT_TASK_ID, 'industrial-arm-wear-watcher');
-  assert.equal(TASKS_REGISTRY.length, 7);
-  assert.equal(TASKS_REGISTRY[0].id, 'industrial-arm-wear-watcher');
-  assert.ok(TASKS_REGISTRY[0].title.includes('Wear Watcher'));
+test('registry preserves industrial-arm-wear-watcher #07 (Wear Watcher) across all 9 sheets', () => {
+  assert.equal(DEFAULT_TASK_ID, 'space-inspector-gazebo');
+  assert.equal(TASKS_REGISTRY.length, 9);
+  assert.equal(TASKS_REGISTRY[2].id, 'industrial-arm-wear-watcher');
+  assert.ok(TASKS_REGISTRY[2].title.includes('Wear Watcher'));
 });
 
 test('wear watcher rubric totals exactly 100 points and domain tables are populated', () => {

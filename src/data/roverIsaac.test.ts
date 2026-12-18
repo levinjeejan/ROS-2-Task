@@ -24,12 +24,14 @@ import {
   buildRoverIsaacStandaloneHtml,
 } from '../utils/buildRoverIsaacHtml';
 
-test('registry preserves mobile-rover-isaac #05 (Slip Hunter) alongside #06 & #07 across all 7 sheets', () => {
-  assert.equal(DEFAULT_TASK_ID, 'industrial-arm-wear-watcher');
-  assert.equal(TASKS_REGISTRY.length, 7);
+test('registry preserves mobile-rover-isaac #05 (Slip Hunter) across all 9 sheets', () => {
+  assert.equal(DEFAULT_TASK_ID, 'space-inspector-gazebo');
+  assert.equal(TASKS_REGISTRY.length, 9);
   assert.deepEqual(
     TASKS_REGISTRY.map((t) => t.id),
     [
+      'space-inspector-gazebo',
+      'humanoid-never-fall',
       'industrial-arm-wear-watcher',
       'drone-gust-rider',
       'mobile-rover-isaac',
@@ -39,7 +41,7 @@ test('registry preserves mobile-rover-isaac #05 (Slip Hunter) alongside #06 & #0
       'drone-qr-code',
     ]
   );
-  assert.ok(TASKS_REGISTRY[2].title.includes('Slip Hunter'));
+  assert.ok(TASKS_REGISTRY[4].title.includes('Slip Hunter'));
 });
 
 test('rover rubric totals exactly 100 points and terrain/experiment/failure tables are populated', () => {

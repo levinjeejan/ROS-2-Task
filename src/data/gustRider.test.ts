@@ -26,11 +26,11 @@ import {
   buildGustRiderStandaloneHtml,
 } from '../utils/buildGustRiderHtml';
 
-test('registry preserves drone-gust-rider #06 (Gust Rider) alongside #07 (Wear Watcher) across all 7 sheets', () => {
-  assert.equal(DEFAULT_TASK_ID, 'industrial-arm-wear-watcher');
-  assert.equal(TASKS_REGISTRY.length, 7);
-  assert.equal(TASKS_REGISTRY[1].id, 'drone-gust-rider');
-  assert.ok(TASKS_REGISTRY[1].title.includes('Gust Rider'));
+test('registry preserves drone-gust-rider #06 (Gust Rider) across all 9 sheets', () => {
+  assert.equal(DEFAULT_TASK_ID, 'space-inspector-gazebo');
+  assert.equal(TASKS_REGISTRY.length, 9);
+  assert.equal(TASKS_REGISTRY[3].id, 'drone-gust-rider');
+  assert.ok(TASKS_REGISTRY[3].title.includes('Gust Rider'));
 });
 
 test('gust rider rubric totals exactly 100 points and key tables are populated', () => {

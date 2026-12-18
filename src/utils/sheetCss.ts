@@ -161,11 +161,14 @@ export function buildTaskSheetCss(opts: SheetCssOptions = {}): string {
     overflow-wrap: anywhere;
     word-break: break-word;
   }
-  .contracts-table th:nth-child(1) { width: 19%; }
-  .contracts-table th:nth-child(2) { width: 18%; }
-  .contracts-table th:nth-child(3) { width: 23%; }
-  .contracts-table th:nth-child(4) { width: 24%; }
-  .contracts-table th:nth-child(5) { width: 16%; }
+  .contracts-table th:nth-child(1) { width: 20%; }
+  .contracts-table th:nth-child(2) { width: 19%; }
+  .contracts-table th:nth-child(3) { width: 21%; }
+  .contracts-table th:nth-child(4) { width: 26%; }
+  .contracts-table th:nth-child(5) { width: 14%; }
+  .contracts-table td:nth-child(1),
+  .contracts-table td:nth-child(2),
+  .contracts-table td:nth-child(4) { font-size: 9.6px; word-break: normal; overflow-wrap: break-word; }
   .rl-space-table th:nth-child(3),
   .rl-space-table td:nth-child(3) {
     white-space: nowrap;
