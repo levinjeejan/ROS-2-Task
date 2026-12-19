@@ -79,3 +79,6 @@ export interface TaskDefinition {
   buildBodyHtml: (opts?: { interactiveReactCheckboxes?: boolean }) => string;
   buildStandaloneHtml: () => string;
 }
+
+export type TaskMeta = Omit<TaskDefinition, 'buildBodyHtml' | 'buildStandaloneHtml'>;
+

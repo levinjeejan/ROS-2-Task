@@ -1,16 +1,16 @@
 import { ChevronDown, ChevronUp, FileCode2, FolderClock } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { TASK_TOPIC_GROUPS, groupTasksByTopic } from '../data/taskRegistry';
-import type { TaskDefinition, TaskId, TaskTopicId } from '../data/taskTypes';
+import { TASK_TOPIC_GROUPS, groupTasksByTopic } from '../data/taskCatalog';
+import type { TaskId, TaskMeta, TaskTopicId } from '../data/taskTypes';
 
 type TopicFilter = 'all' | TaskTopicId;
 
 interface TaskLibrarySidebarProps {
-  tasks: TaskDefinition[];
+  tasks: TaskMeta[];
   activeTaskId: TaskId;
   checkedByTask: Record<TaskId, Record<string, boolean>>;
   onSelectTask: (taskId: TaskId) => void;
-  onDownloadTaskHtml: (task: TaskDefinition) => void;
+  onDownloadTaskHtml: (task: TaskMeta) => void;
 }
 
 export function TaskLibrarySidebar({

@@ -19,8 +19,8 @@ import {
 import { DEFAULT_TASK_ID, TASKS_REGISTRY } from './taskRegistry';
 import { buildSpaceInspectorGazeboStandaloneHtml } from '../utils/buildSpaceInspectorGazeboHtml';
 
-test('registry puts space-inspector-gazebo #09 as default while preserving all 9 sheets', () => {
-  assert.equal(DEFAULT_TASK_ID, 'space-inspector-gazebo');
+test('registry keeps beginner obstacle-avoidance as default while preserving space-inspector-gazebo #09 across all 9 sheets', () => {
+  assert.equal(DEFAULT_TASK_ID, 'obstacle-avoidance');
   assert.equal(TASKS_REGISTRY.length, 9);
   assert.equal(TASKS_REGISTRY[0].id, 'space-inspector-gazebo');
   assert.equal(TASKS_REGISTRY[0].orderNumber, '09');

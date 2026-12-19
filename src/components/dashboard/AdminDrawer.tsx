@@ -1,11 +1,19 @@
 import { Lock, LogOut, RefreshCw, ShieldCheck, X } from 'lucide-react';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import type {
   AdminScoreReport,
   AdminSessionStatus,
   ScoreRowStatus,
 } from '../../data/dashboardTypes';
 import { formatCoord3, formatPercent } from '../../utils/dashboardLogic';
+
+async function safeReadJson<T>(res: Response): Promise<T | null> {
+  try {
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
 
 interface AdminDrawerProps {
   isOpen: boolean;
@@ -48,6 +56,7 @@ export function AdminDrawer({
   const [scoreError, setScoreError] = useState<string | null>(null);
   const [scoreLoading, setScoreLoading] = useState(false);
   const [showAllRows, setShowAllRows] = useState(false);
+  const lastAutoFetchedTokenRef = useRef<string | null>(null);
 
   const fetchSession = useCallback(async () => {
     try {
@@ -55,7 +64,8 @@ export function AdminDrawer({
         headers: adminToken ? { Authorization: `Bearer ${adminToken}` } : {},
       });
       if (!res.ok) return;
-      const data = (await res.json()) as AdminSessionStatus;
+      const data = await safeReadJson<AdminSessionStatus>(res);
+      if (!data) return;
       setSession(data);
       if (adminToken && !data.authenticated) {
         onTokenChange(null);
@@ -86,7 +96,11 @@ export function AdminDrawer({
         setScoreError('Could not load ground-truth score.');
         return;
       }
-      const data = (await res.json()) as AdminScoreReport;
+      const data = await safeReadJson<AdminScoreReport>(res);
+      if (!data) {
+        setScoreError('Invalid score response from server.');
+        return;
+      }
       setScore(data);
     } catch {
       setScoreError('Network error while requesting score.');
@@ -96,9 +110,13 @@ export function AdminDrawer({
   }, [onTokenChange]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      lastAutoFetchedTokenRef.current = null;
+      return;
+    }
     void fetchSession();
-    if (adminToken) {
+    if (adminToken && lastAutoFetchedTokenRef.current !== adminToken) {
+      lastAutoFetchedTokenRef.current = adminToken;
       void fetchScore(adminToken);
     }
   }, [isOpen, adminToken, fetchSession, fetchScore]);
@@ -132,13 +150,14 @@ export function AdminDrawer({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ passcode: passcodeInput }),
       });
-      const data = (await res.json()) as { token?: string; error?: string };
-      if (!res.ok || !data.token) {
-        setAuthError(data.error ?? 'Could not configure admin passcode.');
+      const data = await safeReadJson<{ token?: string; error?: string }>(res);
+      if (!res.ok || !data?.token) {
+        setAuthError(data?.error ?? 'Could not configure admin passcode.');
         return;
       }
       setPasscodeInput('');
       setConfirmPasscode('');
+      lastAutoFetchedTokenRef.current = data.token;
       onTokenChange(data.token);
       setSession({ configured: false, claimed: true, authenticated: true });
       await fetchScore(data.token);
@@ -163,12 +182,13 @@ export function AdminDrawer({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ passcode: passcodeInput }),
       });
-      const data = (await res.json()) as { token?: string; error?: string };
-      if (!res.ok || !data.token) {
-        setAuthError(data.error ?? 'Invalid passcode.');
+      const data = await safeReadJson<{ token?: string; error?: string }>(res);
+      if (!res.ok || !data?.token) {
+        setAuthError(data?.error ?? 'Invalid passcode.');
         return;
       }
       setPasscodeInput('');
+      lastAutoFetchedTokenRef.current = data.token;
       onTokenChange(data.token);
       setSession((prev) =>
         prev
@@ -192,9 +212,14 @@ export function AdminDrawer({
         });
       }
     } finally {
+      lastAutoFetchedTokenRef.current = null;
       onTokenChange(null);
       setScore(null);
       setScoreError(null);
+      setAuthError(null);
+      setPasscodeInput('');
+      setConfirmPasscode('');
+      setShowAllRows(false);
       void fetchSession();
     }
   };

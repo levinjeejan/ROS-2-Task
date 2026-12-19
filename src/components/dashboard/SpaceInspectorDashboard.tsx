@@ -20,6 +20,7 @@ import {
   shouldShowSimTime,
   toSafeJpegDataUrl,
 } from '../../utils/dashboardLogic';
+import { loadDashboardPrefs, saveDashboardPrefs } from '../../utils/appState';
 import { AdminDrawer } from './AdminDrawer';
 import { PhysicsPanel } from './PhysicsPanel';
 
@@ -51,7 +52,12 @@ export function SpaceInspectorDashboard({ onBackToSheets }: SpaceInspectorDashbo
   const [connectionState, setConnectionState] = useState<'connecting' | 'live' | 'error'>(
     'connecting'
   );
-  const [activeFeed, setActiveFeed] = useState<CameraFeedKey>('rgb');
+  const [activeFeed, setActiveFeed] = useState<CameraFeedKey>(
+    () => loadDashboardPrefs().activeFeed
+  );
+  const [physicsExpanded, setPhysicsExpanded] = useState<boolean>(
+    () => loadDashboardPrefs().physicsExpanded
+  );
   const [frames, setFrames] = useState<Partial<Record<CameraFeedKey, FrameEvent>>>({});
   const [physics, setPhysics] = useState<PhysicsEvent | null>(null);
   const [findingsMap, setFindingsMap] = useState<Record<string, FindingEvent>>({});
@@ -61,6 +67,16 @@ export function SpaceInspectorDashboard({ onBackToSheets }: SpaceInspectorDashbo
   const [adminOpen, setAdminOpen] = useState(false);
   // Bearer token lives exclusively in React state (never localStorage/sessionStorage).
   const [adminToken, setAdminToken] = useState<string | null>(null);
+
+  const handleSelectFeed = useCallback((feed: CameraFeedKey) => {
+    setActiveFeed(feed);
+    saveDashboardPrefs({ activeFeed: feed });
+  }, []);
+
+  const handleTogglePhysicsExpanded = useCallback((nextExpanded: boolean) => {
+    setPhysicsExpanded(nextExpanded);
+    saveDashboardPrefs({ physicsExpanded: nextExpanded });
+  }, []);
 
   useEffect(() => {
     const source = new EventSource('/api/stream');
@@ -86,9 +102,26 @@ export function SpaceInspectorDashboard({ onBackToSheets }: SpaceInspectorDashbo
       if (!payload) return;
       setStatus(payload);
       setConnectionState('live');
-      const camOffline =
-        payload.sensors.rgb === 'NO_FRAME' || payload.sensors.rgb === 'OFFLINE';
-      setSignalEnabled(!camOffline);
+      if (payload.source !== 'gazebo') {
+        setPhysics(null);
+      }
+      const isDown = (s: SensorChipState) => s === 'NO_FRAME' || s === 'OFFLINE';
+      setFrames((prev) => {
+        const next = { ...prev };
+        let changed = false;
+        (['rgb', 'thermal', 'depth'] as const).forEach((ch) => {
+          if (isDown(payload.sensors[ch]) && next[ch] !== undefined) {
+            delete next[ch];
+            changed = true;
+          }
+        });
+        return changed ? next : prev;
+      });
+      const anyCamOnline =
+        !isDown(payload.sensors.rgb) ||
+        !isDown(payload.sensors.thermal) ||
+        !isDown(payload.sensors.depth);
+      setSignalEnabled(anyCamOnline);
     });
 
     source.addEventListener('frame_rgb', (evt) => {
@@ -270,12 +303,12 @@ export function SpaceInspectorDashboard({ onBackToSheets }: SpaceInspectorDashbo
               </span>
             )}
             {status?.mission_state && (
-              <>
+              <span className="inline-flex items-center gap-2 whitespace-nowrap">
                 <span aria-hidden="true">·</span>
                 <span className="font-mono text-[11px] text-slate-300">
                   {status.mission_state}
                 </span>
-              </>
+              </span>
             )}
           </div>
 
@@ -341,7 +374,7 @@ export function SpaceInspectorDashboard({ onBackToSheets }: SpaceInspectorDashbo
                       type="button"
                       role="tab"
                       aria-selected={selected}
-                      onClick={() => setActiveFeed(tab.key)}
+                      onClick={() => handleSelectFeed(tab.key)}
                       className={`rounded px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         selected
                           ? 'bg-cyan-500 text-slate-950'
@@ -436,7 +469,13 @@ export function SpaceInspectorDashboard({ onBackToSheets }: SpaceInspectorDashbo
           </section>
 
           {/* Ticket 9.2: Physics Panel — hidden whenever source is NOT gazebo */}
-          {showPhysics && <PhysicsPanel physics={physics} />}
+          {showPhysics && (
+            <PhysicsPanel
+              physics={physics}
+              expanded={physicsExpanded}
+              onToggleExpanded={handleTogglePhysicsExpanded}
+            />
+          )}
         </div>
 
         {/* Right Column: Findings with 3D world position (Ticket 9.3) */}

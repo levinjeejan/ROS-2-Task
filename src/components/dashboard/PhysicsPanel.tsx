@@ -5,12 +5,28 @@ import { clampUnit, formatSigned } from '../../utils/dashboardLogic';
 
 interface PhysicsPanelProps {
   physics: PhysicsEvent | null;
+  expanded?: boolean;
+  onToggleExpanded?: (nextExpanded: boolean) => void;
 }
 
 const THRUSTER_LABELS = ['T1 +X', 'T2 -X', 'T3 +Y', 'T4 -Y', 'T5 +Z', 'T6 -Z'] as const;
 
-export function PhysicsPanel({ physics }: PhysicsPanelProps) {
-  const [expanded, setExpanded] = useState(true);
+export function PhysicsPanel({
+  physics,
+  expanded: controlledExpanded,
+  onToggleExpanded,
+}: PhysicsPanelProps) {
+  const [internalExpanded, setInternalExpanded] = useState(true);
+  const expanded = controlledExpanded ?? internalExpanded;
+
+  const handleToggle = () => {
+    const next = !expanded;
+    if (onToggleExpanded) {
+      onToggleExpanded(next);
+    } else {
+      setInternalExpanded(next);
+    }
+  };
 
   const linear = physics?.linear_velocity ?? { x: 0, y: 0, z: 0 };
   const angular = physics?.angular_velocity ?? { x: 0, y: 0, z: 0 };
@@ -26,7 +42,7 @@ export function PhysicsPanel({ physics }: PhysicsPanelProps) {
     >
       <button
         type="button"
-        onClick={() => setExpanded((prev) => !prev)}
+        onClick={handleToggle}
         aria-expanded={expanded}
         aria-controls="physics-panel-body"
         className="flex w-full items-center justify-between px-4 py-3 text-left transition-colors hover:bg-slate-800/40 cursor-pointer"

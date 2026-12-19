@@ -184,17 +184,19 @@ export class MockTelemetryHub {
   }
 
   public buildStatusEvent(): StatusEventPayload {
-    const camState: SensorChipState = this.framesEnabled ? 'ONLINE' : 'NO_FRAME';
-    const hasFrames = this.framesEnabled;
+    const camState = (cached: string | null): SensorChipState => {
+      if (!cached) return 'OFFLINE';
+      return this.framesEnabled ? 'ONLINE' : 'NO_FRAME';
+    };
     return {
       source: this.source,
       sim_time: this.simTime,
       rtf: this.source === 'gazebo' ? this.computeRtf() : 1.0,
       mission_state: this.framesEnabled ? 'SCANNING' : 'SENSOR_HOLD',
       sensors: {
-        rgb: hasFrames && this.frameCache.rgb ? camState : 'OFFLINE',
-        thermal: hasFrames && this.frameCache.thermal ? camState : 'OFFLINE',
-        depth: hasFrames && this.frameCache.depth ? camState : 'OFFLINE',
+        rgb: camState(this.frameCache.rgb),
+        thermal: camState(this.frameCache.thermal),
+        depth: camState(this.frameCache.depth),
         imu: 'ONLINE',
         range: 'ONLINE',
         comms: this.source === 'hardware' ? 'DEGRADED' : 'ONLINE',

@@ -25,7 +25,7 @@ import {
 } from '../utils/buildRoverIsaacHtml';
 
 test('registry preserves mobile-rover-isaac #05 (Slip Hunter) across all 9 sheets', () => {
-  assert.equal(DEFAULT_TASK_ID, 'space-inspector-gazebo');
+  assert.equal(DEFAULT_TASK_ID, 'obstacle-avoidance');
   assert.equal(TASKS_REGISTRY.length, 9);
   assert.deepEqual(
     TASKS_REGISTRY.map((t) => t.id),

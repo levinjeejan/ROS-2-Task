@@ -6,6 +6,7 @@ import {
   formatPercent,
   formatRtf,
   formatSensorStateLabel,
+  formatSigned,
   formatSimTime,
   getSourceBadgeInfo,
   shouldShowPhysicsPanel,
@@ -36,10 +37,13 @@ describe('dashboardLogic (Tickets 9.1–9.3)', () => {
     assert.equal(shouldShowPhysicsPanel('replay-gazebo'), false);
   });
 
-  it('formats sim time, RTF, 3D coordinates, percentages, and thruster bounds', () => {
+  it('formats sim time, RTF, signed numbers without -0.000, 3D coordinates, percentages, and thruster bounds', () => {
     assert.equal(formatSimTime(65.4), '01:05.4');
+    assert.equal(formatSimTime(59.96), '01:00.0');
     assert.equal(formatSimTime(-5), '00:00.0');
     assert.equal(formatRtf(0.962), '0.96×');
+    assert.equal(formatSigned(-0.0001, 3), '+0.000');
+    assert.equal(formatSigned(-0.002, 3), '-0.002');
     assert.equal(formatCoord3({ x: 1.84, y: -0.42, z: 0.91 }), '(+1.84, -0.42, +0.91) m');
     assert.equal(formatPercent(0.8), '80.0%');
     assert.equal(clampUnit(-0.4), 0);
@@ -48,12 +52,16 @@ describe('dashboardLogic (Tickets 9.1–9.3)', () => {
     assert.equal(formatSensorStateLabel('NO_FRAME'), 'NO FRAME');
   });
 
-  it('sanitizes base64 JPEG strings and blocks unsafe schemes', () => {
+  it('sanitizes base64 JPEG strings including multiline payloads and blocks unsafe schemes', () => {
     assert.equal(toSafeJpegDataUrl('javascript:alert(1)'), null);
     assert.equal(toSafeJpegDataUrl('data:image/svg+xml;base64,PHN2Zz4='), null);
     assert.equal(toSafeJpegDataUrl('short'), null);
     const valid = '/9j/4AAQSkZJRgABAQEASABIAAD/';
     assert.equal(toSafeJpegDataUrl(valid), `data:image/jpeg;base64,${valid}`);
+    assert.equal(
+      toSafeJpegDataUrl(`/9j/4AAQSkZJRg\nABAQEASABIAAD/`),
+      `data:image/jpeg;base64,${valid}`
+    );
     assert.equal(
       toSafeJpegDataUrl(`data:image/jpeg;base64,${valid}`),
       `data:image/jpeg;base64,${valid}`

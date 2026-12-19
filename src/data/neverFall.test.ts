@@ -27,7 +27,7 @@ import {
 } from '../utils/buildNeverFallHtml';
 
 test('registry preserves humanoid-never-fall #08 (Never Fall) across all 9 sheets', () => {
-  assert.equal(DEFAULT_TASK_ID, 'space-inspector-gazebo');
+  assert.equal(DEFAULT_TASK_ID, 'obstacle-avoidance');
   assert.equal(TASKS_REGISTRY.length, 9);
   assert.equal(TASKS_REGISTRY[1].id, 'humanoid-never-fall');
   assert.ok(TASKS_REGISTRY[1].title.includes('Never Fall'));

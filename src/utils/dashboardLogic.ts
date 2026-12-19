@@ -43,9 +43,11 @@ export function shouldShowPhysicsPanel(source: DataSourceMode): boolean {
 
 export function formatSimTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return '00:00.0';
-  const mins = Math.floor(seconds / 60);
-  const rem = seconds - mins * 60;
-  return `${String(mins).padStart(2, '0')}:${rem.toFixed(1).padStart(4, '0')}`;
+  const totalTenths = Math.round(seconds * 10);
+  const mins = Math.floor(totalTenths / 600);
+  const remTenths = totalTenths % 600;
+  const remSec = (remTenths / 10).toFixed(1);
+  return `${String(mins).padStart(2, '0')}:${remSec.padStart(4, '0')}`;
 }
 
 export function formatRtf(rtf: number): string {
@@ -54,9 +56,11 @@ export function formatRtf(rtf: number): string {
 }
 
 export function formatSigned(value: number, digits = 3): string {
-  if (!Number.isFinite(value)) return '0.000';
-  const fixed = value.toFixed(digits);
-  return value >= 0 ? `+${fixed}` : fixed;
+  if (!Number.isFinite(value)) return `+${(0).toFixed(digits)}`;
+  const threshold = Math.pow(10, -digits) / 2;
+  const normalized = Math.abs(value) < threshold ? 0 : value;
+  const fixed = normalized.toFixed(digits);
+  return normalized >= 0 ? `+${fixed}` : fixed;
 }
 
 export function formatCoord3(pos: Vec3, digits = 2): string {
@@ -80,11 +84,12 @@ export function toSafeJpegDataUrl(rawBase64: string | null | undefined): string 
   if (typeof rawBase64 !== 'string') return null;
   const trimmed = rawBase64.trim();
   if (trimmed.length < 16) return null;
-  // Allow optional valid JPEG data-uri prefix stripping or raw base64.
-  const payload = trimmed.startsWith('data:image/jpeg;base64,')
+  // Allow optional valid JPEG data-uri prefix stripping or raw base64 (including multiline encodebytes).
+  const withoutPrefix = trimmed.startsWith('data:image/jpeg;base64,')
     ? trimmed.slice('data:image/jpeg;base64,'.length)
     : trimmed;
-  if (!/^[A-Za-z0-9+/=]+$/.test(payload)) return null;
+  const payload = withoutPrefix.replace(/\s+/g, '');
+  if (payload.length < 16 || !/^[A-Za-z0-9+/=]+$/.test(payload)) return null;
   return `data:image/jpeg;base64,${payload}`;
 }
 

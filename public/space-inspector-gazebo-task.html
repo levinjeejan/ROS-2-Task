@@ -1236,7 +1236,7 @@
         <strong>Your Team Roles</strong>
         <ul>
           <li><strong>You (Engineer):</strong> Run Gazebo, check <code>ros2 topic hz</code>, capture RViz2 screenshots, and sign off every gate.</li>
-          <li><strong>Claude (Project Manager):</strong> Reviews contracts, writes sharp fix tickets, refuses hand-waving.</li>
+          <li><strong>PM Reviewer (Any AI):</strong> Reviews contracts, writes sharp fix tickets, refuses hand-waving.</li>
           <li><strong>AI Studio (Dashboard Tickets):</strong> Use the instructor ticket pack (<em>Task 2 Dashboard Ticket Pack</em>) only for the <code>GAZEBO</code> badge, Physics panel &amp; admin score card.</li>
           <li><strong>Any AI (ROS 2 / Gazebo Code):</strong> Generate SDF, bridge YAML, and nodes — then <em>test before trust</em>.</li>
         </ul>
@@ -2067,7 +2067,7 @@ python3 -c &quot;import rclpy, cv2, fastapi; print('OK:', cv2.__version__)&quot;
         <td>0.15–10.0 m · single front ray</td>
         <td class="mono">1 sample → Range</td>
         <td class="mono">10 Hz</td>
-        <td class="mono">/inspector/range</td>
+        <td class="mono">/inspector/range_scan → /inspector/range</td>
       </tr>
     
       <tr>
@@ -2183,7 +2183,7 @@ python3 -c &quot;import rclpy, cv2, fastapi; print('OK:', cv2.__version__)&quot;
         <td class="mono">sensor_msgs/msg/Image</td>
         <td class="mono" style="text-align:center;color:#C93B08;font-weight:700;">[</td>
         <td class="mono">/inspector/rgb/image_raw<br/><span style="color:#5A5D62;font-size:8.6px;">ignition.msgs.Image</span></td>
-        <td>Use override_frame_id for optical frame</td>
+        <td>Dedicated bridge if using override_frame_id (global in Humble)</td>
       </tr>
     
       <tr>
@@ -2271,7 +2271,7 @@ python3 -c &quot;import rclpy, cv2, fastapi; print('OK:', cv2.__version__)&quot;
         <td class="mono">ros_gz_interfaces/msg/EntityWrench</td>
         <td class="mono" style="text-align:center;color:#C93B08;font-weight:700;">]</td>
         <td class="mono">/world/space_world/wrench<br/><span style="color:#5A5D62;font-size:8.6px;">ignition.msgs.EntityWrench</span></td>
-        <td>Check apt version ≥0.244.16; else fallback helper<span class="pill-tag" style="border-color:#F2541B;color:#C93B08;background:#F6ECE8;font-size:8.5px;padding:1px 5px;margin-left:4px;">verify</span></td>
+        <td>Check apt version ≥0.244.16; else fallback helper<span class="tag-pill" style="border-color:#F2541B;color:#C93B08;background:#F6ECE8;font-size:8.5px;padding:1px 5px;margin-left:4px;">verify</span></td>
       </tr>
     </tbody>
     </table>
@@ -2283,9 +2283,9 @@ python3 -c &quot;import rclpy, cv2, fastapi; print('OK:', cv2.__version__)&quot;
     
     <div class="ticket-box">
       <span class="ticket-label">Step 4.1 · Configure bridge.yaml, Static Optical TFs &amp; /clock</span>
-      <p><strong>What to do:</strong> Create <code>bridge.yaml</code> translating all sensor topics using <code>GZ_TO_ROS</code>, plus <code>/clock</code>. Launch <code>static_transform_publisher</code> nodes with <code>rpy=(-1.5708, 0, -1.5708)</code> for all 3 optical frames and pass <code>override_frame_id</code> to <code>ros_gz_bridge</code> (or use <code>ros_gz_image</code> with <code>qos:=sensor_data</code> for compressed previews).</p>
-      <p><strong>What to tell your AI:</strong> Create a ROS 2 Humble ros_gz_bridge YAML config mapping /clock, RGB, thermal, depth, PointCloud2, CameraInfo, IMU, LinearBatteryPlugin state, 3D Odometry, Pose_V-&gt;TF, and LaserScan. Provide a Python launch file with use_sim_time=True and 3 optical static transforms.</p>
-      <p><strong>What you should see:</strong> <code>ros2 topic hz /inspector/rgb/image_raw</code> tracks ~15 Hz and RViz2 renders upright camera feeds with Fixed Frame set to <code>world</code>.</p>
+      <p><strong>What to do:</strong> Create <code>bridge.yaml</code> translating all sensor topics using <code>GZ_TO_ROS</code>, plus <code>/clock</code>. Launch <code>static_transform_publisher</code> nodes with <code>rpy=(-1.5708, 0, -1.5708)</code> for all 3 optical frames. <strong>Important:</strong> in Humble, <code>override_frame_id</code> applies <em>globally</em> to every header-bearing message on one <code>parameter_bridge</code> node — run a dedicated per-camera bridge node when overriding optical frames (never put a single global <code>override_frame_id</code> on your shared multi-sensor bridge!).</p>
+      <p><strong>What to tell your AI:</strong> Create a ROS 2 Humble ros_gz_bridge YAML config mapping /clock, RGB, thermal, depth, PointCloud2, CameraInfo, IMU, LinearBatteryPlugin state, 3D Odometry, Pose_V-&gt;TF, and LaserScan. Launch separate parameter_bridge instances when setting override_frame_id per camera optical frame, with use_sim_time=True and 3 optical static transforms.</p>
+      <p><strong>What you should see:</strong> <code>ros2 topic hz /inspector/rgb/image_raw</code> tracks ~15 Hz, IMU/odom keep their own frames, and RViz2 renders upright camera feeds with Fixed Frame set to <code>world</code>.</p>
     </div>
   
     
@@ -3147,7 +3147,7 @@ Mean 3D Error: 0.10 m | Status: PASS (shadow miss noted)</code></pre>
       <tr>
         <td class="fw6">Camera image is rotated or sideways in RViz2</td>
         <td>Gazebo cameras use X-forward/Z-up link axes, whereas RViz2 camera projection expects optical frame Z-forward/X-right/Y-down.</td>
-        <td>Add a static transform rpy=(-π/2, 0, -π/2) from *_link to *_optical_frame and pass override_frame_id in ros_gz_bridge.</td>
+        <td>Add a static transform rpy=(-π/2, 0, -π/2) from *_link to *_optical_frame; if overriding with override_frame_id in Humble, run a separate parameter_bridge per camera so IMU/odom frames are not overwritten.</td>
       </tr>
     
       <tr>

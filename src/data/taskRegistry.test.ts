@@ -68,8 +68,8 @@ describe('TASK_TOPIC_GROUPS & groupTasksByTopic', () => {
     assert.equal(emptyBuckets.length, 0);
   });
 
-  it('keeps DEFAULT_TASK_ID pointing to Space Inspector – Task 2 (Gazebo Digital Twin)', () => {
-    assert.equal(DEFAULT_TASK_ID, 'space-inspector-gazebo');
-    assert.equal(TASKS_REGISTRY[0].id, DEFAULT_TASK_ID);
+  it('keeps DEFAULT_TASK_ID pointing to the beginner Obstacle Avoidance task', () => {
+    assert.equal(DEFAULT_TASK_ID, 'obstacle-avoidance');
+    assert.equal(getTaskById(DEFAULT_TASK_ID).id, 'obstacle-avoidance');
   });
 });

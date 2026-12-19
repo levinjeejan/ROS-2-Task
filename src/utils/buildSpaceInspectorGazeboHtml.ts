@@ -43,7 +43,7 @@ function esc(value: string): string {
 }
 
 function verifyBadge(): string {
-  return '<span class="pill-tag" style="border-color:#F2541B;color:#C93B08;background:#F6ECE8;font-size:8.5px;padding:1px 5px;margin-left:4px;">verify</span>';
+  return '<span class="tag-pill" style="border-color:#F2541B;color:#C93B08;background:#F6ECE8;font-size:8.5px;padding:1px 5px;margin-left:4px;">verify</span>';
 }
 
 function renderFigure(svg: string, caption: string): string {
@@ -342,7 +342,7 @@ export function buildSpaceInspectorGazeboBodyHtml(opts?: {
         <strong>Your Team Roles</strong>
         <ul>
           <li><strong>You (Engineer):</strong> Run Gazebo, check <code>ros2 topic hz</code>, capture RViz2 screenshots, and sign off every gate.</li>
-          <li><strong>Claude (Project Manager):</strong> Reviews contracts, writes sharp fix tickets, refuses hand-waving.</li>
+          <li><strong>PM Reviewer (Any AI):</strong> Reviews contracts, writes sharp fix tickets, refuses hand-waving.</li>
           <li><strong>AI Studio (Dashboard Tickets):</strong> Use the instructor ticket pack (<em>Task 2 Dashboard Ticket Pack</em>) only for the <code>GAZEBO</code> badge, Physics panel &amp; admin score card.</li>
           <li><strong>Any AI (ROS 2 / Gazebo Code):</strong> Generate SDF, bridge YAML, and nodes — then <em>test before trust</em>.</li>
         </ul>
@@ -508,9 +508,9 @@ python3 -c "import rclpy, cv2, fastapi; print('OK:', cv2.__version__)"
 
     ${renderStep(
       'Step 4.1 · Configure bridge.yaml, Static Optical TFs & /clock',
-      'Create <code>bridge.yaml</code> translating all sensor topics using <code>GZ_TO_ROS</code>, plus <code>/clock</code>. Launch <code>static_transform_publisher</code> nodes with <code>rpy=(-1.5708, 0, -1.5708)</code> for all 3 optical frames and pass <code>override_frame_id</code> to <code>ros_gz_bridge</code> (or use <code>ros_gz_image</code> with <code>qos:=sensor_data</code> for compressed previews).',
-      'Create a ROS 2 Humble ros_gz_bridge YAML config mapping /clock, RGB, thermal, depth, PointCloud2, CameraInfo, IMU, LinearBatteryPlugin state, 3D Odometry, Pose_V->TF, and LaserScan. Provide a Python launch file with use_sim_time=True and 3 optical static transforms.',
-      '<code>ros2 topic hz /inspector/rgb/image_raw</code> tracks ~15 Hz and RViz2 renders upright camera feeds with Fixed Frame set to <code>world</code>.'
+      'Create <code>bridge.yaml</code> translating all sensor topics using <code>GZ_TO_ROS</code>, plus <code>/clock</code>. Launch <code>static_transform_publisher</code> nodes with <code>rpy=(-1.5708, 0, -1.5708)</code> for all 3 optical frames. <strong>Important:</strong> in Humble, <code>override_frame_id</code> applies <em>globally</em> to every header-bearing message on one <code>parameter_bridge</code> node — run a dedicated per-camera bridge node when overriding optical frames (never put a single global <code>override_frame_id</code> on your shared multi-sensor bridge!).',
+      'Create a ROS 2 Humble ros_gz_bridge YAML config mapping /clock, RGB, thermal, depth, PointCloud2, CameraInfo, IMU, LinearBatteryPlugin state, 3D Odometry, Pose_V->TF, and LaserScan. Launch separate parameter_bridge instances when setting override_frame_id per camera optical frame, with use_sim_time=True and 3 optical static transforms.',
+      '<code>ros2 topic hz /inspector/rgb/image_raw</code> tracks ~15 Hz, IMU/odom keep their own frames, and RViz2 renders upright camera feeds with Fixed Frame set to <code>world</code>.'
     )}
     ${renderCode('yaml · bridge.yaml excerpt (Gazebo Fortress + Humble)', `
 - ros_topic_name: "/clock"

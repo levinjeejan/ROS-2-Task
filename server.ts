@@ -1,6 +1,8 @@
 import 'dotenv/config';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { createServer as createViteServer } from 'vite';
 import { computeGroundTruthScore } from './server/groundTruth';
@@ -8,7 +10,11 @@ import { MockTelemetryHub, isValidSourceMode } from './server/mockStream';
 
 const PORT = Number(process.env.PORT) || 3000;
 const SESSION_TTL_MS = 1000 * 60 * 60 * 4; // 4 hours
+const MAX_SESSIONS = 100;
+const MAX_SSE_CLIENTS = 50;
 const MIN_SETUP_PASSCODE_LENGTH = 6;
+const AUTH_WINDOW_MS = 60_000;
+const AUTH_MAX_ATTEMPTS = 10;
 
 interface AdminSession {
   createdAt: number;
@@ -19,8 +25,14 @@ interface StoredHash {
   hashHex: string;
 }
 
-// In-memory auth state: zero plaintext secrets persisted to disk.
+interface RateBucket {
+  count: number;
+  resetAt: number;
+}
+
+// In-memory auth & rate-limit state: zero plaintext secrets persisted to disk.
 const activeSessions = new Map<string, AdminSession>();
+const authRateBuckets = new Map<string, RateBucket>();
 let claimedPasscodeHash: StoredHash | null = null;
 
 function getEnvPasscode(): string {
@@ -61,7 +73,21 @@ function verifyAdminPasscode(input: string): boolean {
   return false;
 }
 
+function pruneExpiredSessions(now = Date.now()): void {
+  for (const [token, session] of activeSessions.entries()) {
+    if (now - session.createdAt > SESSION_TTL_MS) {
+      activeSessions.delete(token);
+    }
+  }
+  // Enforce bounded memory by evicting oldest entries if cap is exceeded.
+  if (activeSessions.size >= MAX_SESSIONS) {
+    const oldestKey = activeSessions.keys().next().value;
+    if (oldestKey) activeSessions.delete(oldestKey);
+  }
+}
+
 function issueSessionToken(): string {
+  pruneExpiredSessions();
   const token = crypto.randomBytes(32).toString('hex');
   activeSessions.set(token, { createdAt: Date.now() });
   return token;
@@ -94,18 +120,79 @@ function requireAdmin(req: Request, res: Response, next: NextFunction): void {
   next();
 }
 
-function writeSseEvent(res: Response, eventName: string, payload: unknown): void {
-  res.write(`event: ${eventName}\n`);
-  res.write(`data: ${JSON.stringify(payload)}\n\n`);
+function authRateLimit(req: Request, res: Response, next: NextFunction): void {
+  const now = Date.now();
+  const key = req.ip || req.socket.remoteAddress || 'unknown';
+  const existing = authRateBuckets.get(key);
+  if (!existing || now >= existing.resetAt) {
+    authRateBuckets.set(key, { count: 1, resetAt: now + AUTH_WINDOW_MS });
+    if (authRateBuckets.size > 500) {
+      for (const [k, v] of authRateBuckets.entries()) {
+        if (now >= v.resetAt) authRateBuckets.delete(k);
+      }
+    }
+    next();
+    return;
+  }
+  if (existing.count >= AUTH_MAX_ATTEMPTS) {
+    const retryAfterSec = Math.max(1, Math.ceil((existing.resetAt - now) / 1000));
+    res.setHeader('Retry-After', String(retryAfterSec));
+    res.status(429).json({ error: 'Too many attempts. Try again shortly.' });
+    return;
+  }
+  existing.count += 1;
+  next();
+}
+
+function writeSseEvent(res: Response, eventName: string, payload: unknown): boolean {
+  try {
+    res.write(`event: ${eventName}\n`);
+    res.write(`data: ${JSON.stringify(payload)}\n\n`);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 async function startServer(): Promise<void> {
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', 1);
+
+  // Security headers (omit X-Frame-Options so iframe preview continues working).
+  app.use((_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    next();
+  });
+
+  // Never cache admin auth or ground-truth score responses.
+  app.use('/api/admin', (_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
+
   app.use(express.json({ limit: '64kb' }));
+
+  // Clean JSON error response instead of default Express HTML stack trace.
+  app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
+    if (err && typeof err === 'object' && 'type' in err && (err as { type?: string }).type === 'entity.parse.failed') {
+      res.status(400).json({ error: 'Invalid JSON request body.' });
+      return;
+    }
+    next(err);
+  });
 
   const hub = new MockTelemetryHub();
   const clients = new Set<Response>();
+
+  const broadcastEventToAll = (eventName: string, payload: unknown) => {
+    for (const client of Array.from(clients)) {
+      if (!writeSseEvent(client, eventName, payload)) {
+        clients.delete(client);
+      }
+    }
+  };
 
   const broadcastTick = () => {
     if (clients.size === 0) return;
@@ -116,13 +203,11 @@ async function startServer(): Promise<void> {
     const thermal = hub.buildFrameEvent('thermal');
     const depth = hub.buildFrameEvent('depth');
 
-    for (const res of clients) {
-      writeSseEvent(res, 'status', status);
-      if (physics) writeSseEvent(res, 'physics', physics);
-      if (rgb) writeSseEvent(res, 'frame_rgb', rgb);
-      if (thermal) writeSseEvent(res, 'frame_thermal', thermal);
-      if (depth) writeSseEvent(res, 'frame_depth', depth);
-    }
+    broadcastEventToAll('status', status);
+    if (physics) broadcastEventToAll('physics', physics);
+    if (rgb) broadcastEventToAll('frame_rgb', rgb);
+    if (thermal) broadcastEventToAll('frame_thermal', thermal);
+    if (depth) broadcastEventToAll('frame_depth', depth);
   };
 
   setInterval(broadcastTick, 1000).unref();
@@ -145,6 +230,10 @@ async function startServer(): Promise<void> {
 
   // --- SSE Telemetry Stream ---
   app.get('/api/stream', (req: Request, res: Response) => {
+    if (clients.size >= MAX_SSE_CLIENTS) {
+      res.status(503).json({ error: 'Too many active stream subscribers.' });
+      return;
+    }
     res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
     res.setHeader('Cache-Control', 'no-cache, no-transform');
     res.setHeader('Connection', 'keep-alive');
@@ -162,7 +251,7 @@ async function startServer(): Promise<void> {
   // --- Mock stream control (switches demo source & signal state for acceptance checks) ---
   app.post('/api/mock/control', (req: Request, res: Response) => {
     const body = req.body as { source?: unknown; framesEnabled?: unknown } | undefined;
-    if (!body || typeof body !== 'object') {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
       res.status(400).json({ error: 'Invalid request body.' });
       return;
     }
@@ -193,13 +282,11 @@ async function startServer(): Promise<void> {
     const thermal = hub.buildFrameEvent('thermal');
     const depth = hub.buildFrameEvent('depth');
 
-    for (const client of clients) {
-      writeSseEvent(client, 'status', status);
-      if (physics) writeSseEvent(client, 'physics', physics);
-      if (rgb) writeSseEvent(client, 'frame_rgb', rgb);
-      if (thermal) writeSseEvent(client, 'frame_thermal', thermal);
-      if (depth) writeSseEvent(client, 'frame_depth', depth);
-    }
+    broadcastEventToAll('status', status);
+    if (physics) broadcastEventToAll('physics', physics);
+    if (rgb) broadcastEventToAll('frame_rgb', rgb);
+    if (thermal) broadcastEventToAll('frame_thermal', thermal);
+    if (depth) broadcastEventToAll('frame_depth', depth);
 
     res.json({
       source: hub.getSource(),
@@ -217,7 +304,7 @@ async function startServer(): Promise<void> {
     });
   });
 
-  app.post('/api/admin/setup', (req: Request, res: Response) => {
+  app.post('/api/admin/setup', authRateLimit, (req: Request, res: Response) => {
     if (getEnvPasscode().length > 0) {
       res.status(409).json({ error: 'Admin passcode is already configured on the server.' });
       return;
@@ -238,7 +325,7 @@ async function startServer(): Promise<void> {
     res.status(201).json({ token, authenticated: true });
   });
 
-  app.post('/api/admin/login', (req: Request, res: Response) => {
+  app.post('/api/admin/login', authRateLimit, (req: Request, res: Response) => {
     const envConfigured = getEnvPasscode().length > 0;
     if (!envConfigured && claimedPasscodeHash === null) {
       res.status(409).json({ error: 'Admin passcode is not configured yet. Complete setup first.' });
@@ -278,7 +365,87 @@ async function startServer(): Promise<void> {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
+    const gzipCache = new Map<string, { mtimeMs: number; buffer: Buffer }>();
+    const mimeByExt: Record<string, string> = {
+      '.js': 'application/javascript; charset=utf-8',
+      '.mjs': 'application/javascript; charset=utf-8',
+      '.css': 'text/css; charset=utf-8',
+      '.html': 'text/html; charset=utf-8',
+      '.svg': 'image/svg+xml; charset=utf-8',
+      '.json': 'application/json; charset=utf-8',
+    };
+
+    app.use((req: Request, res: Response, next: NextFunction) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        next();
+        return;
+      }
+      if (req.path.startsWith('/api/')) {
+        next();
+        return;
+      }
+      const acceptEncoding = req.headers['accept-encoding'] ?? '';
+      if (!acceptEncoding.includes('gzip')) {
+        next();
+        return;
+      }
+      const relPath = req.path === '/' ? '/index.html' : req.path;
+      const ext = path.extname(relPath).toLowerCase();
+      const contentType = mimeByExt[ext];
+      if (!contentType) {
+        next();
+        return;
+      }
+      const safePath = path.resolve(distDir, `.${relPath}`);
+      if (!safePath.startsWith(distDir + path.sep)) {
+        next();
+        return;
+      }
+      fs.stat(safePath, (statErr, stat) => {
+        if (statErr || !stat.isFile()) {
+          next();
+          return;
+        }
+        const sendBuffer = (buf: Buffer) => {
+          res.setHeader('Content-Type', contentType);
+          res.setHeader('Content-Encoding', 'gzip');
+          res.setHeader('Vary', 'Accept-Encoding');
+          if (relPath.startsWith('/assets/')) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else {
+            res.setHeader('Cache-Control', 'public, max-age=300');
+          }
+          res.setHeader('Content-Length', String(buf.length));
+          if (req.method === 'HEAD') {
+            res.end();
+          } else {
+            res.end(buf);
+          }
+        };
+        const cached = gzipCache.get(safePath);
+        if (cached && cached.mtimeMs === stat.mtimeMs) {
+          sendBuffer(cached.buffer);
+          return;
+        }
+        fs.readFile(safePath, (readErr, raw) => {
+          if (readErr) {
+            next();
+            return;
+          }
+          zlib.gzip(raw, { level: 6 }, (gzErr, gzBuf) => {
+            if (gzErr) {
+              next();
+              return;
+            }
+            if (gzipCache.size > 128) gzipCache.clear();
+            gzipCache.set(safePath, { mtimeMs: stat.mtimeMs, buffer: gzBuf });
+            sendBuffer(gzBuf);
+          });
+        });
+      });
+    });
+
+    app.use(express.static(distDir, { maxAge: '1h' }));
     app.get(/^(?!\/api\/).*/, (_req: Request, res: Response) => {
       res.sendFile(path.join(distDir, 'index.html'));
     });

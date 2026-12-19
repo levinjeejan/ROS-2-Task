@@ -12,32 +12,48 @@ import {
   Printer,
   X,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { PreviousTasksModal } from './components/PreviousTasksModal';
 import { TaskLibrarySidebar } from './components/TaskLibrarySidebar';
 import { TaskNavigator } from './components/TaskNavigator';
-import { SpaceInspectorDashboard } from './components/dashboard/SpaceInspectorDashboard';
-import { DEFAULT_TASK_ID, TASKS_REGISTRY, getTaskById } from './data/taskRegistry';
-import type { TaskDefinition, TaskId } from './data/taskTypes';
+import { DEFAULT_TASK_ID, TASK_CATALOG, getTaskMetaById } from './data/taskCatalog';
+import {
+  getCachedTaskBodyHtml,
+  loadTaskBodyHtml,
+  loadTaskStandaloneHtml,
+} from './data/taskHtmlLoaders';
+import type { TaskId, TaskMeta } from './data/taskTypes';
+import {
+  readSavedAppStateRaw,
+  resolveInitialAppState,
+  saveAppState,
+  type AppViewMode,
+} from './utils/appState';
 import { exportTaskSheetToPdf } from './utils/exportPdf';
 import { buildTaskSheetCss } from './utils/sheetCss';
 
-function loadInitialTaskId(): TaskId {
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const requested = params.get('task');
-    if (requested && TASKS_REGISTRY.some((t) => t.id === requested)) {
-      return requested as TaskId;
-    }
-  } catch {
-    // ignore URL errors
-  }
-  return DEFAULT_TASK_ID;
-}
+const LazySpaceInspectorDashboard = lazy(() =>
+  import('./components/dashboard/SpaceInspectorDashboard').then((m) => ({
+    default: m.SpaceInspectorDashboard,
+  }))
+);
+
+const SPACE_INSPECTOR_TASK_IDS: ReadonlySet<TaskId> = new Set<TaskId>([
+  'space-inspector',
+  'space-inspector-gazebo',
+]);
 
 function loadAllChecklists(): Record<TaskId, Record<string, boolean>> {
   const initial = {} as Record<TaskId, Record<string, boolean>>;
-  for (const task of TASKS_REGISTRY) {
+  for (const task of TASK_CATALOG) {
     try {
       const raw = localStorage.getItem(task.storageKey);
       initial[task.id] = raw ? (JSON.parse(raw) as Record<string, boolean>) : {};
@@ -48,36 +64,123 @@ function loadAllChecklists(): Record<TaskId, Record<string, boolean>> {
   return initial;
 }
 
-function loadInitialViewMode(): 'sheets' | 'dashboard' {
+function getInitialResolvedState() {
   try {
-    const params = new URLSearchParams(window.location.search);
-    return params.get('view') === 'dashboard' ? 'dashboard' : 'sheets';
+    return resolveInitialAppState({
+      search: window.location.search,
+      hash: window.location.hash,
+      savedRaw: readSavedAppStateRaw(),
+      validTaskIds: TASK_CATALOG.map((t) => t.id),
+      defaultTaskId: DEFAULT_TASK_ID,
+    });
   } catch {
-    return 'sheets';
+    return {
+      viewMode: 'sheets' as AppViewMode,
+      activeTaskId: DEFAULT_TASK_ID,
+      activeSectionId: null,
+      scrollY: 0,
+      sidebarOpen: true,
+    };
   }
 }
 
+function SheetLoadingSkeleton({ title }: { title: string }) {
+  return (
+    <div
+      data-testid="sheet-loading"
+      className="rounded-[12px] border border-[#C8CACD] bg-[#EAEBEC] p-8 shadow-[0_12px_32px_rgba(38,38,38,0.06)]"
+      aria-busy="true"
+      aria-label={`Loading ${title}`}
+    >
+      <div className="h-3 w-36 rounded bg-[#D8DADF]" />
+      <div className="mt-4 h-7 w-3/4 rounded bg-[#D8DADF]" />
+      <div className="mt-3 h-4 w-full max-w-xl rounded bg-[#E4E5E7]" />
+      <div className="mt-2 h-4 w-2/3 max-w-md rounded bg-[#E4E5E7]" />
+      <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="h-24 rounded-[10px] bg-[#E4E5E7]" />
+        <div className="h-24 rounded-[10px] bg-[#E4E5E7]" />
+        <div className="h-24 rounded-[10px] bg-[#E4E5E7]" />
+      </div>
+      <div className="mt-8 space-y-3">
+        <div className="h-4 w-full rounded bg-[#E4E5E7]" />
+        <div className="h-4 w-5/6 rounded bg-[#E4E5E7]" />
+        <div className="h-4 w-4/5 rounded bg-[#E4E5E7]" />
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
-  const [viewMode, setViewMode] = useState<'sheets' | 'dashboard'>(loadInitialViewMode);
-  const [activeTaskId, setActiveTaskId] = useState<TaskId>(loadInitialTaskId);
-  const activeTask = useMemo(() => getTaskById(activeTaskId), [activeTaskId]);
+  const initialRef = useRef(getInitialResolvedState());
+  const initialTask = getTaskMetaById(initialRef.current.activeTaskId);
+  const initialSectionId =
+    initialRef.current.activeSectionId &&
+    initialTask.sections.some((s) => s.id === initialRef.current.activeSectionId)
+      ? initialRef.current.activeSectionId
+      : initialTask.sections[0].id;
+
+  const [viewMode, setViewMode] = useState<AppViewMode>(initialRef.current.viewMode);
+  const [activeTaskId, setActiveTaskId] = useState<TaskId>(initialTask.id);
+  const activeTask = useMemo(() => getTaskMetaById(activeTaskId), [activeTaskId]);
 
   const [checkedByTask, setCheckedByTask] =
     useState<Record<TaskId, Record<string, boolean>>>(loadAllChecklists);
-  const [activeSectionId, setActiveSectionId] = useState<string>(
-    () => getTaskById(loadInitialTaskId()).sections[0].id
-  );
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [activeSectionId, setActiveSectionId] = useState<string>(initialSectionId);
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(initialRef.current.sidebarOpen);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [previousTasksOpen, setPreviousTasksOpen] = useState(false);
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [exportProgress, setExportProgress] = useState('');
   const [exportError, setExportError] = useState<string | null>(null);
+  const [downloadingHtmlId, setDownloadingHtmlId] = useState<TaskId | null>(null);
+
+  const [loadedSheet, setLoadedSheet] = useState<{ taskId: TaskId; html: string } | null>(
+    () => {
+      const cached = getCachedTaskBodyHtml(initialTask.id, {
+        interactiveReactCheckboxes: true,
+      });
+      return cached ? { taskId: initialTask.id, html: cached } : null;
+    }
+  );
+  const [sheetLoadError, setSheetLoadError] = useState<string | null>(null);
 
   const sheetContainerRef = useRef<HTMLDivElement>(null);
+  const pendingRestoreRef = useRef<{
+    taskId: TaskId;
+    scrollY: number;
+    sectionId: string | null;
+    preferHash: boolean;
+  } | null>(
+    initialRef.current.viewMode === 'sheets'
+      ? {
+          taskId: initialTask.id,
+          scrollY: initialRef.current.scrollY,
+          sectionId: initialRef.current.activeSectionId,
+          preferHash:
+            typeof window !== 'undefined' && window.location.hash.length > 1,
+        }
+      : null
+  );
+  const hasRestoredScrollRef = useRef(initialRef.current.viewMode !== 'sheets');
+  const latestStateRef = useRef({
+    viewMode,
+    activeTaskId,
+    activeSectionId,
+    sidebarOpen,
+  });
+
+  useEffect(() => {
+    latestStateRef.current = {
+      viewMode,
+      activeTaskId,
+      activeSectionId,
+      sidebarOpen,
+    };
+  }, [viewMode, activeTaskId, activeSectionId, sidebarOpen]);
 
   const checkedMap = checkedByTask[activeTask.id] ?? {};
+  const bodyHtml = loadedSheet?.taskId === activeTask.id ? loadedSheet.html : null;
 
   const sheetCss = useMemo(
     () =>
@@ -86,11 +189,6 @@ export default function App() {
         topRight: activeTask.pdfHeaderMeta,
         footerLabel: activeTask.footerLabel,
       }),
-    [activeTask]
-  );
-
-  const bodyHtml = useMemo(
-    () => activeTask.buildBodyHtml({ interactiveReactCheckboxes: true }),
     [activeTask]
   );
 
@@ -111,6 +209,69 @@ export default function App() {
 
   const activeSection = activeTask.sections[activeIndex];
 
+  // Dynamically load active task sheet HTML chunk when switching tasks (cached in memory)
+  useEffect(() => {
+    let cancelled = false;
+    setSheetLoadError(null);
+
+    const cached = getCachedTaskBodyHtml(activeTask.id, {
+      interactiveReactCheckboxes: true,
+    });
+    if (cached !== null) {
+      setLoadedSheet({ taskId: activeTask.id, html: cached });
+      return;
+    }
+
+    loadTaskBodyHtml(activeTask.id, { interactiveReactCheckboxes: true })
+      .then((html) => {
+        if (!cancelled) {
+          setLoadedSheet({ taskId: activeTask.id, html });
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setSheetLoadError(
+            err instanceof Error ? err.message : 'Unable to load task sheet.'
+          );
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTask.id]);
+
+  // Restore saved scroll position or URL #hash once initial sheet HTML mounts
+  useEffect(() => {
+    const pending = pendingRestoreRef.current;
+    if (!pending || pending.taskId !== activeTask.id || !bodyHtml) return;
+
+    pendingRestoreRef.current = null;
+    const rafId = window.requestAnimationFrame(() => {
+      if (pending.preferHash && pending.sectionId) {
+        const target = document.getElementById(pending.sectionId);
+        if (target) {
+          target.scrollIntoView({ behavior: 'auto', block: 'start' });
+          setActiveSectionId(pending.sectionId);
+        }
+      } else if (pending.scrollY > 0) {
+        window.scrollTo({ top: pending.scrollY, behavior: 'auto' });
+      } else if (
+        pending.sectionId &&
+        pending.sectionId !== activeTask.sections[0].id
+      ) {
+        const target = document.getElementById(pending.sectionId);
+        if (target) {
+          target.scrollIntoView({ behavior: 'auto', block: 'start' });
+        }
+      }
+      hasRestoredScrollRef.current = true;
+    });
+
+    return () => window.cancelAnimationFrame(rafId);
+  }, [activeTask.id, activeTask.sections, bodyHtml]);
+
+  // Keep document title in sync
   useEffect(() => {
     document.title =
       viewMode === 'dashboard'
@@ -118,24 +279,84 @@ export default function App() {
         : activeTask.title;
   }, [activeTask, viewMode]);
 
-  const handleSetViewMode = useCallback((nextMode: 'sheets' | 'dashboard') => {
-    setViewMode(nextMode);
-    try {
-      const url = new URL(window.location.href);
-      if (nextMode === 'dashboard') {
-        url.searchParams.set('view', 'dashboard');
-      } else {
-        url.searchParams.delete('view');
+  // Sync URL query params and persist current page in localStorage
+  const syncUrlAndPersist = useCallback(
+    (next: {
+      viewMode: AppViewMode;
+      activeTaskId: TaskId;
+      activeSectionId: string | null;
+      sidebarOpen: boolean;
+      scrollY: number;
+    }) => {
+      saveAppState(next);
+      try {
+        const url = new URL(window.location.href);
+        if (next.viewMode === 'dashboard') {
+          url.searchParams.set('view', 'dashboard');
+        } else {
+          url.searchParams.delete('view');
+        }
+        if (next.activeTaskId === DEFAULT_TASK_ID) {
+          url.searchParams.delete('task');
+        } else {
+          url.searchParams.set('task', next.activeTaskId);
+        }
+        window.history.replaceState({}, '', url.toString());
+      } catch {
+        // ignore history errors
       }
-      window.history.replaceState({}, '', url.toString());
-    } catch {
-      // ignore history errors
+    },
+    []
+  );
+
+  // Persist on state changes (guard scrollY so we don't clobber before initial restore)
+  useEffect(() => {
+    const scrollY = hasRestoredScrollRef.current
+      ? window.scrollY
+      : (pendingRestoreRef.current?.scrollY ?? 0);
+    syncUrlAndPersist({
+      viewMode,
+      activeTaskId,
+      activeSectionId,
+      sidebarOpen,
+      scrollY: viewMode === 'sheets' ? scrollY : 0,
+    });
+  }, [viewMode, activeTaskId, activeSectionId, sidebarOpen, syncUrlAndPersist]);
+
+  // Flush latest scroll position on pagehide / visibilitychange so reloads always keep exact spot
+  useEffect(() => {
+    const flushState = () => {
+      const snap = latestStateRef.current;
+      const scrollY =
+        snap.viewMode === 'sheets' && hasRestoredScrollRef.current
+          ? window.scrollY
+          : (pendingRestoreRef.current?.scrollY ?? 0);
+      saveAppState({
+        viewMode: snap.viewMode,
+        activeTaskId: snap.activeTaskId,
+        activeSectionId: snap.activeSectionId,
+        sidebarOpen: snap.sidebarOpen,
+        scrollY,
+      });
+    };
+    window.addEventListener('pagehide', flushState);
+    window.addEventListener('beforeunload', flushState);
+    return () => {
+      window.removeEventListener('pagehide', flushState);
+      window.removeEventListener('beforeunload', flushState);
+    };
+  }, []);
+
+  const handleSetViewMode = useCallback((nextMode: AppViewMode) => {
+    setViewMode(nextMode);
+    if (nextMode === 'sheets') {
+      hasRestoredScrollRef.current = true;
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
   const persistChecklistForTask = useCallback(
-    (task: TaskDefinition, next: Record<string, boolean>) => {
+    (task: TaskMeta, next: Record<string, boolean>) => {
       try {
         localStorage.setItem(task.storageKey, JSON.stringify(next));
       } catch {
@@ -168,29 +389,20 @@ export default function App() {
   }, [activeTask]);
 
   const handleSelectTask = useCallback((nextId: TaskId) => {
-    const nextTask = getTaskById(nextId);
+    const nextTask = getTaskMetaById(nextId);
+    pendingRestoreRef.current = null;
+    hasRestoredScrollRef.current = true;
     setActiveTaskId(nextId);
     setActiveSectionId(nextTask.sections[0].id);
     setDrawerOpen(false);
     setExportError(null);
-    try {
-      const url = new URL(window.location.href);
-      if (nextId === DEFAULT_TASK_ID) {
-        url.searchParams.delete('task');
-      } else {
-        url.searchParams.set('task', nextId);
-      }
-      window.history.replaceState({}, '', url.toString());
-    } catch {
-      // ignore history errors
-    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   // Sync interactive checklist inputs inside the rendered sheet DOM
   useEffect(() => {
     const root = sheetContainerRef.current;
-    if (!root) return;
+    if (!root || !bodyHtml) return;
     const inputs = root.querySelectorAll<HTMLInputElement>('input[data-checklist-id]');
     const onChange = (e: Event) => {
       const target = e.currentTarget as HTMLInputElement;
@@ -215,9 +427,13 @@ export default function App() {
     };
   }, [activeTask, bodyHtml, checkedMap, completedCount, handleToggleCheck]);
 
-  // Scroll-spy for active section highlight
+  // Scroll-spy + throttled scroll persistence
   useEffect(() => {
+    if (viewMode !== 'sheets' || !bodyHtml) return;
+
+    let saveTimer: number | null = null;
     const handleScroll = () => {
+      if (!hasRestoredScrollRef.current) return;
       const offset = 120;
       let currentId = activeTask.sections[0].id;
       for (const section of activeTask.sections) {
@@ -229,13 +445,29 @@ export default function App() {
         }
       }
       setActiveSectionId(currentId);
+
+      if (saveTimer !== null) window.clearTimeout(saveTimer);
+      saveTimer = window.setTimeout(() => {
+        const snap = latestStateRef.current;
+        saveAppState({
+          viewMode: snap.viewMode,
+          activeTaskId: snap.activeTaskId,
+          activeSectionId: currentId,
+          sidebarOpen: snap.sidebarOpen,
+          scrollY: window.scrollY,
+        });
+      }, 150);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [activeTask]);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (saveTimer !== null) window.clearTimeout(saveTimer);
+    };
+  }, [activeTask, bodyHtml, viewMode]);
 
   const scrollToSection = useCallback((sectionId: string) => {
+    hasRestoredScrollRef.current = true;
     setActiveSectionId(sectionId);
     setDrawerOpen(false);
     const el = document.getElementById(sectionId);
@@ -261,7 +493,7 @@ export default function App() {
   };
 
   const handleExportPdf = async () => {
-    if (isExportingPdf || !sheetContainerRef.current) return;
+    if (isExportingPdf || !sheetContainerRef.current || !bodyHtml) return;
     setExportError(null);
     setIsExportingPdf(true);
     setExportProgress('Preparing...');
@@ -291,22 +523,43 @@ export default function App() {
     }
   };
 
-  const handleDownloadTaskHtml = (taskToDownload: TaskDefinition = activeTask) => {
-    const html = taskToDownload.buildStandaloneHtml();
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = taskToDownload.htmlFilename;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
+  const handleDownloadTaskHtml = async (taskToDownload: TaskMeta = activeTask) => {
+    if (downloadingHtmlId === taskToDownload.id) return;
+    setDownloadingHtmlId(taskToDownload.id);
+    try {
+      const html = await loadTaskStandaloneHtml(taskToDownload.id);
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = taskToDownload.htmlFilename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setExportError(
+        err instanceof Error ? err.message : 'Could not generate HTML download.'
+      );
+    } finally {
+      setDownloadingHtmlId(null);
+    }
   };
 
   if (viewMode === 'dashboard') {
     return (
-      <SpaceInspectorDashboard onBackToSheets={() => handleSetViewMode('sheets')} />
+      <Suspense
+        fallback={
+          <div className="flex min-h-screen items-center justify-center bg-[#07090E] text-sm text-slate-300">
+            <div className="inline-flex items-center gap-2 font-mono">
+              <Loader2 className="h-4 w-4 animate-spin text-cyan-400" aria-hidden="true" />
+              <span>Loading Live Dashboard...</span>
+            </div>
+          </div>
+        }
+      >
+        <LazySpaceInspectorDashboard onBackToSheets={() => handleSetViewMode('sheets')} />
+      </Suspense>
     );
   }
 
@@ -381,7 +634,7 @@ export default function App() {
             <button
               type="button"
               onClick={handleExportPdf}
-              disabled={isExportingPdf}
+              disabled={isExportingPdf || !bodyHtml}
               data-testid="export-pdf-btn"
               className="inline-flex items-center gap-1.5 rounded-[9px] bg-[#F2541B] px-3.5 py-1.5 font-['Sora'] text-[12px] font-semibold text-[#EAEBEC] shadow-sm transition-colors hover:bg-[#FF5500] disabled:opacity-75 whitespace-nowrap cursor-pointer"
             >
@@ -412,15 +665,17 @@ export default function App() {
         )}
       </header>
 
-      {/* Previous Tasks Modal */}
-      <PreviousTasksModal
-        isOpen={previousTasksOpen}
-        tasks={TASKS_REGISTRY}
-        activeTaskId={activeTask.id}
-        onSelectTask={handleSelectTask}
-        onDownloadTaskHtml={handleDownloadTaskHtml}
-        onClose={() => setPreviousTasksOpen(false)}
-      />
+      {/* Previous Tasks Modal (lazy-mounted only when open) */}
+      {previousTasksOpen && (
+        <PreviousTasksModal
+          isOpen={previousTasksOpen}
+          tasks={TASK_CATALOG}
+          activeTaskId={activeTask.id}
+          onSelectTask={handleSelectTask}
+          onDownloadTaskHtml={handleDownloadTaskHtml}
+          onClose={() => setPreviousTasksOpen(false)}
+        />
+      )}
 
       {/* Mobile / Tablet Slide-Over Drawer */}
       {drawerOpen && (
@@ -436,7 +691,7 @@ export default function App() {
           />
           <div className="relative z-10 flex h-full w-[300px] max-w-[85vw] flex-col gap-3.5 overflow-y-auto bg-[#D8DADF] p-4 shadow-2xl">
             <TaskLibrarySidebar
-              tasks={TASKS_REGISTRY}
+              tasks={TASK_CATALOG}
               activeTaskId={activeTask.id}
               checkedByTask={checkedByTask}
               onSelectTask={handleSelectTask}
@@ -468,7 +723,7 @@ export default function App() {
           >
             <div className="flex flex-col gap-3.5">
               <TaskLibrarySidebar
-                tasks={TASKS_REGISTRY}
+                tasks={TASK_CATALOG}
                 activeTaskId={activeTask.id}
                 checkedByTask={checkedByTask}
                 onSelectTask={handleSelectTask}
@@ -556,15 +811,17 @@ export default function App() {
             </div>
 
             <div className="flex shrink-0 flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => handleSetViewMode('dashboard')}
-                data-testid="open-live-dashboard-btn"
-                className="inline-flex items-center gap-1.5 rounded-[9px] border border-[#0891B2] bg-[#0B0E17] px-3 py-1.5 font-['Sora'] text-[12px] font-semibold text-[#67E8F9] transition-colors hover:bg-[#111827] whitespace-nowrap cursor-pointer"
-              >
-                <Activity className="h-3.5 w-3.5 text-[#22D3EE]" aria-hidden="true" />
-                <span>Live Dashboard</span>
-              </button>
+              {SPACE_INSPECTOR_TASK_IDS.has(activeTask.id) && (
+                <button
+                  type="button"
+                  onClick={() => handleSetViewMode('dashboard')}
+                  data-testid="open-live-dashboard-btn"
+                  className="inline-flex items-center gap-1.5 rounded-[9px] border border-[#0891B2] bg-[#0B0E17] px-3 py-1.5 font-['Sora'] text-[12px] font-semibold text-[#67E8F9] transition-colors hover:bg-[#111827] whitespace-nowrap cursor-pointer"
+                >
+                  <Activity className="h-3.5 w-3.5 text-[#22D3EE]" aria-hidden="true" />
+                  <span>Live Dashboard</span>
+                </button>
+              )}
 
               <button
                 type="button"
@@ -573,16 +830,17 @@ export default function App() {
                 className="inline-flex items-center gap-1.5 rounded-[9px] border border-[#262626] bg-[#262626] px-3 py-1.5 font-['Sora'] text-[12px] font-semibold text-[#EAEBEC] transition-colors hover:bg-[#3A3D42] whitespace-nowrap cursor-pointer"
               >
                 <FolderClock className="h-3.5 w-3.5 text-[#F2541B]" aria-hidden="true" />
-                <span>Previous Tasks ({TASKS_REGISTRY.length})</span>
+                <span>Previous Tasks ({TASK_CATALOG.length})</span>
               </button>
 
               <button
                 type="button"
-                onClick={() => handleDownloadTaskHtml(activeTask)}
-                className="inline-flex items-center gap-1.5 rounded-[9px] border border-[#C8CACD] bg-[#EAEBEC] px-3 py-1.5 font-['Sora'] text-[12px] font-semibold text-[#262626] transition-colors hover:bg-[#E4E5E7] whitespace-nowrap cursor-pointer"
+                onClick={() => void handleDownloadTaskHtml(activeTask)}
+                disabled={downloadingHtmlId === activeTask.id}
+                className="inline-flex items-center gap-1.5 rounded-[9px] border border-[#C8CACD] bg-[#EAEBEC] px-3 py-1.5 font-['Sora'] text-[12px] font-semibold text-[#262626] transition-colors hover:bg-[#E4E5E7] disabled:opacity-60 whitespace-nowrap cursor-pointer"
               >
                 <FileCode2 className="h-3.5 w-3.5 text-[#5A5D62]" aria-hidden="true" />
-                <span>HTML</span>
+                <span>{downloadingHtmlId === activeTask.id ? 'Building...' : 'HTML'}</span>
               </button>
 
               <button
@@ -598,7 +856,15 @@ export default function App() {
 
           {/* Task Sheet */}
           <main ref={sheetContainerRef}>
-            <div dangerouslySetInnerHTML={{ __html: bodyHtml }} />
+            {sheetLoadError ? (
+              <div className="rounded-[12px] border border-[#E4A893] bg-[#F6DFD6] p-6 text-sm text-[#262626]">
+                Could not load this task sheet: {sheetLoadError}
+              </div>
+            ) : bodyHtml ? (
+              <div dangerouslySetInnerHTML={{ __html: bodyHtml }} />
+            ) : (
+              <SheetLoadingSkeleton title={activeTask.shortTitle} />
+            )}
           </main>
 
           <footer className="screen-footer">

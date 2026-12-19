@@ -25,7 +25,7 @@ import {
 } from '../utils/buildWearWatcherHtml';
 
 test('registry preserves industrial-arm-wear-watcher #07 (Wear Watcher) across all 9 sheets', () => {
-  assert.equal(DEFAULT_TASK_ID, 'space-inspector-gazebo');
+  assert.equal(DEFAULT_TASK_ID, 'obstacle-avoidance');
   assert.equal(TASKS_REGISTRY.length, 9);
   assert.equal(TASKS_REGISTRY[2].id, 'industrial-arm-wear-watcher');
   assert.ok(TASKS_REGISTRY[2].title.includes('Wear Watcher'));

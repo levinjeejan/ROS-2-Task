@@ -1,6 +1,3 @@
-import html2canvas from 'html2canvas-pro';
-import { jsPDF } from 'jspdf';
-
 const PAGE_WIDTH_PX = 794;
 const PAGE_HEIGHT_PX = 1123;
 const MAX_BODY_HEIGHT_PX = 945;
@@ -318,6 +315,12 @@ export async function exportTaskSheetToPdf({
       p.footCountLabel.textContent = `Page ${idx + 1} of ${totalPages}`;
       fixSvgPixelDimensions(p.pageEl);
     });
+
+    onProgress?.('Preparing PDF engine...');
+    const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+      import('html2canvas-pro'),
+      import('jspdf'),
+    ]);
 
     const pdf = new jsPDF({
       orientation: 'portrait',

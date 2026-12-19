@@ -1,16 +1,16 @@
 import { ArrowRight, CheckCircle2, FileCode2, FolderClock, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { TASK_TOPIC_GROUPS, groupTasksByTopic } from '../data/taskRegistry';
-import type { TaskDefinition, TaskId, TaskTopicId } from '../data/taskTypes';
+import { TASK_TOPIC_GROUPS, groupTasksByTopic } from '../data/taskCatalog';
+import type { TaskId, TaskMeta, TaskTopicId } from '../data/taskTypes';
 
 type TopicFilter = 'all' | TaskTopicId;
 
 interface PreviousTasksModalProps {
   isOpen: boolean;
-  tasks: TaskDefinition[];
+  tasks: TaskMeta[];
   activeTaskId: TaskId;
   onSelectTask: (taskId: TaskId) => void;
-  onDownloadTaskHtml: (task: TaskDefinition) => void;
+  onDownloadTaskHtml: (task: TaskMeta) => void;
   onClose: () => void;
 }
 

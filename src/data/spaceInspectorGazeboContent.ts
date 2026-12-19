@@ -245,7 +245,7 @@ export const SPACE_INSPECTOR_GZ_SENSORS_TABLE: SiGzSensorSpecRow[] = [
   { sensor: 'Thermal Camera', gazeboType: 'thermal (L16)', fovOrSpec: '240–450 K · res 0.01 K/lsb', resolution: '320 × 240', rate: '10 Hz', topic: '/inspector/thermal/image_raw' },
   { sensor: 'Depth Camera', gazeboType: 'depth_camera', fovOrSpec: 'Clip 0.2–12.0 m · 32FC1 + PC2', resolution: '320 × 240', rate: '10 Hz', topic: '/inspector/depth/image_raw' },
   { sensor: 'IMU', gazeboType: 'imu', fovOrSpec: 'Gyro σ 0.002 rad/s · Acc σ 0.02 m/s²', resolution: '3-axis + quat', rate: '50 Hz', topic: '/inspector/imu' },
-  { sensor: 'Range Sensor', gazeboType: 'gpu_lidar (1×1 beam)', fovOrSpec: '0.15–10.0 m · single front ray', resolution: '1 sample → Range', rate: '10 Hz', topic: '/inspector/range' },
+  { sensor: 'Range Sensor', gazeboType: 'gpu_lidar (1×1 beam)', fovOrSpec: '0.15–10.0 m · single front ray', resolution: '1 sample → Range', rate: '10 Hz', topic: '/inspector/range_scan → /inspector/range' },
   { sensor: 'Battery Monitor', gazeboType: 'LinearBatteryPlugin', fovOrSpec: '24 V · 4.0 Ah · load 18 W + thrusters', resolution: 'Voltage + SoC', rate: '2 Hz', topic: '/inspector/battery' },
   { sensor: '3D Odometry', gazeboType: 'OdometryPublisher', fovOrSpec: 'dimensions=3 · odom → base_link', resolution: 'Pose + twist', rate: '30 Hz', topic: '/inspector/odom' },
   { sensor: 'Robot Chassis', gazeboType: 'Rigid body', fovOrSpec: 'Mass 12.0 kg · Box 0.45×0.45×0.40 m', resolution: 'Ixx=0.36 Iyy=0.36 Izz=0.41', rate: '500 Hz physics', topic: 'base_link' },
@@ -253,7 +253,7 @@ export const SPACE_INSPECTOR_GZ_SENSORS_TABLE: SiGzSensorSpecRow[] = [
 
 export const SPACE_INSPECTOR_GZ_BRIDGE_TABLE: SiGzBridgeRow[] = [
   { rosTopic: '/clock', rosType: 'rosgraph_msgs/msg/Clock', ignTopic: '/clock', ignType: 'ignition.msgs.Clock', direction: '[', note: 'Sim time source' },
-  { rosTopic: '/inspector/rgb/image_raw', rosType: 'sensor_msgs/msg/Image', ignTopic: '/inspector/rgb/image_raw', ignType: 'ignition.msgs.Image', direction: '[', note: 'Use override_frame_id for optical frame' },
+  { rosTopic: '/inspector/rgb/image_raw', rosType: 'sensor_msgs/msg/Image', ignTopic: '/inspector/rgb/image_raw', ignType: 'ignition.msgs.Image', direction: '[', note: 'Dedicated bridge if using override_frame_id (global in Humble)' },
   { rosTopic: '/inspector/rgb/camera_info', rosType: 'sensor_msgs/msg/CameraInfo', ignTopic: '/inspector/rgb/camera_info', ignType: 'ignition.msgs.CameraInfo', direction: '[', note: 'Intrinsics K matrix' },
   { rosTopic: '/inspector/thermal/image_raw', rosType: 'sensor_msgs/msg/Image', ignTopic: '/inspector/thermal/image_raw', ignType: 'ignition.msgs.Image', direction: '[', note: '16-bit mono16 Kelvin' },
   { rosTopic: '/inspector/depth/image_raw', rosType: 'sensor_msgs/msg/Image', ignTopic: '/inspector/depth/image_raw', ignType: 'ignition.msgs.Image', direction: '[', note: '32FC1 metres' },
@@ -316,7 +316,7 @@ export const SPACE_INSPECTOR_GZ_TROUBLESHOOTING: TroubleshootingRow[] = [
   {
     symptom: 'Camera image is rotated or sideways in RViz2',
     cause: 'Gazebo cameras use X-forward/Z-up link axes, whereas RViz2 camera projection expects optical frame Z-forward/X-right/Y-down.',
-    fix: 'Add a static transform rpy=(-π/2, 0, -π/2) from *_link to *_optical_frame and pass override_frame_id in ros_gz_bridge.',
+    fix: 'Add a static transform rpy=(-π/2, 0, -π/2) from *_link to *_optical_frame; if overriding with override_frame_id in Humble, run a separate parameter_bridge per camera so IMU/odom frames are not overwritten.',
   },
   {
     symptom: 'PointCloud2 is invisible in RViz2',
